@@ -6,18 +6,20 @@
   <title>B 뷰어</title>
   <style>
     :root {
-      --bg-app: #f6f7f9;
+      --bg-app: #f7f8fa;
       --bg-surface: #ffffff;
-      --bg-subtle: #eef1f5;
-      --bg-hover: #e4e8ef;
-      --text-primary: #1a202c;
-      --text-secondary: #4a5568;
-      --text-muted: #6b7280;
-      --border-color: #dde3ea;
+      --bg-subtle: #eff2f6;
+      --bg-hover: #e4e9f0;
+      --text-primary: #18202c;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #dce3ec;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --accent-soft: #eff6ff;
       --accent-text: #1e40af;
+      --resume: #059669;
+      --resume-hover: #047857;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
       --warn-text: #92400e;
@@ -27,32 +29,31 @@
       --ok-bg: #ecfdf5;
       --ok-border: #a7f3d0;
       --ok-text: #065f46;
-      --highlight-bg: #fef08a;
-      --highlight-text: #1f2937;
-      --verse-font-size: 17px;
-      --verse-line-height: 1.85;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.2);
+      --hl-bg: #fef08a;
+      --hl-text: #1f2937;
+      --verse-font-size: 19px;
+      --verse-line-height: 1.9;
+      --shadow-card: 0 6px 28px rgba(15, 23, 42, 0.06);
+      --shadow-modal: 0 24px 50px rgba(15, 23, 42, 0.22);
     }
 
     [data-theme="sepia"] {
-      --bg-app: #f2eadc;
-      --bg-surface: #fbf6ec;
+      --bg-app: #f3ebdd;
+      --bg-surface: #fcf7ee;
       --bg-subtle: #ebe0cc;
-      --bg-hover: #e2d4bc;
-      --text-primary: #3b2f23;
+      --bg-hover: #e1d2b8;
+      --text-primary: #362a1e;
       --text-secondary: #5c4b39;
       --text-muted: #7a6650;
-      --border-color: #dfd1b8;
+      --border-color: #dfd0b6;
       --accent: #9a5b25;
       --accent-hover: #7c471b;
       --accent-soft: #f5e6d3;
       --accent-text: #7c471b;
-      --highlight-bg: #f6d58e;
-      --highlight-text: #2b2117;
+      --resume: #2f7d5b;
+      --resume-hover: #256449;
+      --hl-bg: #f6d58e;
+      --hl-text: #2b2117;
     }
 
     [data-theme="dark"] {
@@ -68,6 +69,8 @@
       --accent-hover: #3b82f6;
       --accent-soft: #1e3a5f;
       --accent-text: #bfdbfe;
+      --resume: #10b981;
+      --resume-hover: #059669;
       --warn-bg: #451a03;
       --warn-border: #78350f;
       --warn-text: #fde68a;
@@ -77,15 +80,15 @@
       --ok-bg: #064e3b;
       --ok-border: #065f46;
       --ok-text: #a7f3d0;
-      --highlight-bg: #854d0e;
-      --highlight-text: #fef9c3;
+      --hl-bg: #854d0e;
+      --hl-text: #fef9c3;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
       background: var(--bg-app);
       color: var(--text-primary);
       min-height: 100vh;
@@ -93,28 +96,24 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    button, input, select, textarea { font-family: inherit; }
     .hidden { display: none !important; }
-    .min-h-screen { min-height: 100vh; display: flex; flex-direction: column; }
-    .flex-1 { flex: 1 1 auto; }
     .min-w-0 { min-width: 0; }
-    .shrink-0 { flex-shrink: 0; }
+    .flex-1 { flex: 1 1 auto; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
     .whitespace-pre-line { white-space: pre-line; }
     .break-all { word-break: break-all; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
-    /* Layout Containers */
-    .container {
+    .container { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 16px; }
+    .container-home {
       width: 100%;
-      max-width: 1200px;
+      max-width: 560px;
       margin: 0 auto;
-      padding: 0 16px;
-    }
-    .container-narrow {
-      width: 100%;
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 36px 16px 48px;
+      padding: 40px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     /* Header */
@@ -126,321 +125,395 @@
       border-bottom: 1px solid var(--border-color);
     }
     .header-inner {
-      height: 56px;
+      height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
     .brand-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       background: transparent;
       border: 0;
-      padding: 0;
+      padding: 4px 2px;
       color: inherit;
       cursor: pointer;
-      text-align: left;
-      min-width: 0;
     }
-    .brand-btn:hover { opacity: 0.85; }
     .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       background: var(--accent);
       color: #fff;
-      font-weight: 700;
-      font-size: 14px;
+      font-weight: 800;
+      font-size: 17px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
-    .brand-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
-    .brand-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .brand-title { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
 
-    .privacy-bar {
-      background: var(--ok-bg);
-      border-bottom: 1px solid var(--ok-border);
-      color: var(--ok-text);
-      text-align: center;
-      font-size: 12px;
-      padding: 7px 12px;
-      line-height: 1.4;
-    }
-
-    /* Buttons & Controls */
-    button, input, select, textarea { font-family: inherit; }
+    /* Big Friendly Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 12px;
-      cursor: pointer;
-      transition: background 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
       border: 1px solid transparent;
-      line-height: 1.2;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s ease, transform 0.08s ease;
     }
-    .btn:active { transform: scale(0.99); }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-resume { background: var(--resume); color: #fff; }
+    .btn-resume:hover { background: var(--resume-hover); }
     .btn-soft {
       background: var(--bg-subtle);
       color: var(--text-primary);
       border-color: var(--border-color);
     }
     .btn-soft:hover { background: var(--bg-hover); }
-    .btn-sm { font-size: 12px; padding: 6px 10px; }
-    .btn-xs { font-size: 11px; padding: 4px 8px; }
-    .btn-icon { width: 32px; height: 32px; padding: 0; font-size: 14px; }
-    .btn-lg {
-      width: 100%;
-      padding: 16px 22px;
-      font-size: 17px;
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      min-height: 40px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 600;
     }
-    .btn-active {
-      background: var(--accent-soft) !important;
-      color: var(--accent-text) !important;
-      border-color: var(--accent) !important;
-    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .btn-sm { min-height: 36px; padding: 0 11px; font-size: 13px; border-radius: 9px; }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-err { background: var(--err-bg); color: var(--err-text); }
-
-    .input, .select, .textarea {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 7px 10px;
-      font-size: 13px;
-      outline: none;
-    }
-    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
-    .input-subtle { background: var(--bg-subtle); }
-
-    .theme-group {
+    .size-group {
       display: inline-flex;
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
       overflow: hidden;
+      background: var(--bg-subtle);
     }
-    .theme-group button {
+    .size-group button {
+      min-height: 42px;
+      min-width: 44px;
+      padding: 0 10px;
       background: transparent;
       border: 0;
       color: var(--text-primary);
-      padding: 6px 8px;
-      font-size: 12px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .theme-group button + button { border-left: 1px solid var(--border-color); }
-    .theme-group button.active { background: var(--accent-soft); color: var(--accent-text); }
+    .size-group button + button { border-left: 1px solid var(--border-color); }
+    .size-group button:hover { background: var(--bg-hover); }
 
-    /* Cards & Surfaces */
-    .surface {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-    }
-    .subtle-box {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-    }
-    code.inline-code {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 5px;
-      padding: 1px 6px;
-      font-size: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    /* Onboarding */
-    .hero { text-align: center; margin-bottom: 28px; }
-    .hero h1 { font-size: clamp(24px, 4vw, 32px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.3; }
-    .hero p { font-size: 15px; color: var(--text-secondary); margin: 0 auto; max-width: 640px; line-height: 1.6; }
-
-    .dropzone {
+    /* Home Screen */
+    .home-card {
+      width: 100%;
       background: var(--bg-surface);
       border: 2px dashed var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 36px 24px;
+      border-radius: 24px;
+      padding: 40px 26px 32px;
       text-align: center;
-      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .dropzone-active {
-      border-color: var(--accent) !important;
-      background: var(--accent-soft) !important;
+    .home-card.dropzone-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
-    .dropzone-inner { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .dropzone-note { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.55; }
-    .dropzone-divider {
-      border-top: 1px solid var(--border-color);
-      padding-top: 14px;
+    .home-title {
+      font-size: clamp(24px, 5vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      line-height: 1.3;
+    }
+    .home-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin: 0 0 8px;
+      line-height: 1.55;
+    }
+    .btn-hero {
+      width: 100%;
+      min-height: 68px;
+      font-size: 21px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+    }
+    .btn-hero-resume {
+      width: 100%;
+      min-height: 60px;
+      font-size: 18px;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.2);
+    }
+    .home-sublinks {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+    .privacy-line {
+      font-size: 13.5px;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-top: 18px;
+      text-align: center;
+      width: 100%;
+      line-height: 1.45;
     }
 
-    .loading-box {
+    .loading-bar {
+      width: 100%;
+      margin-top: 16px;
+      padding: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
     }
     .spinner {
-      width: 20px;
-      height: 20px;
-      border-radius: 9999px;
-      border: 2.5px solid var(--accent);
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 3px solid var(--accent);
       border-top-color: transparent;
       animation: spin 0.7s linear infinite;
       flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .format-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .format-card { padding: 16px; }
-    .format-card h3 { font-size: 14px; margin: 8px 0 6px; }
-    .format-card p { font-size: 12.5px; color: var(--text-secondary); margin: 0; line-height: 1.55; }
-
-    /* Helper Details */
-    details.helper-box {
+    details.help-details {
+      width: 100%;
+      margin-top: 22px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
+      border-radius: 14px;
       overflow: hidden;
     }
-    details.helper-box > summary {
-      padding: 16px 20px;
+    details.help-details > summary {
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
       cursor: pointer;
       list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-weight: 700;
+      text-align: center;
     }
-    details.helper-box > summary::-webkit-details-marker { display: none; }
-    .helper-body {
-      padding: 14px 20px 20px;
+    details.help-details > summary::-webkit-details-marker { display: none; }
+    .help-body {
+      padding: 14px 18px 18px;
       border-top: 1px solid var(--border-color);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .helper-body ul { margin: 6px 0 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
     .ps1-pre {
-      background: var(--bg-surface);
+      background: var(--bg-subtle);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 12px;
+      border-radius: 10px;
+      padding: 10px;
       font-size: 11px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      max-height: 210px;
+      max-height: 180px;
       overflow: auto;
       margin: 0;
     }
 
-    .site-footer {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    /* Reader */
-    .reader-toolbar {
+    /* Reader Toolbar — 3 big clear elements */
+    .reader-bar {
       position: sticky;
-      top: 56px;
+      top: 60px;
       z-index: 20;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
     }
-    .toolbar-inner {
-      padding: 8px 0;
+    .reader-bar-inner {
+      padding: 10px 0;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
-    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .quick-jump { display: flex; align-items: center; margin-left: 4px; }
-    .quick-jump input { border-top-right-radius: 0; border-bottom-right-radius: 0; width: 150px; height: 32px; font-size: 12px; }
-    .quick-jump button { border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 0; height: 32px; }
+    .nav-group { display: flex; align-items: center; gap: 6px; }
+    .search-group {
+      display: flex;
+      align-items: center;
+      flex: 1 1 220px;
+      min-width: 170px;
+    }
+    .search-group input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-size: 15px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-right: 0;
+      border-radius: 12px 0 0 12px;
+      outline: none;
+    }
+    .search-group input:focus { border-color: var(--accent); background: var(--bg-surface); }
+    .search-group button {
+      border-radius: 0 12px 12px 0;
+      min-height: 44px;
+      padding: 0 16px;
+    }
+    .cols-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cols-label { font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+    .seg button {
+      min-height: 42px;
+      min-width: 40px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg button + button { border-left: 1px solid var(--border-color); }
+    .seg button.active { background: var(--accent); color: #fff; }
 
     .compare-bar {
       background: var(--bg-subtle);
       border-top: 1px solid var(--border-color);
-      padding: 8px 0;
-      font-size: 12px;
+      padding: 10px 0;
     }
-    .compare-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .compare-label {
+    .compare-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .compare-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 auto; }
+    .compare-slot {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 4px 8px;
+      border-radius: 10px;
+      padding: 0 8px 0 10px;
+      min-height: 40px;
+    }
+    .compare-slot select {
+      border: 0;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      max-width: 170px;
       cursor: pointer;
     }
 
+    /* Dropdown Menu */
+    .menu-wrap { position: relative; }
+    .menu-popover {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 230px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      padding: 8px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .menu-item {
+      width: 100%;
+      min-height: 42px;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--text-primary);
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menu-item:hover { background: var(--bg-subtle); }
+    .menu-divider { height: 1px; background: var(--border-color); margin: 4px 0; }
+    .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 2px; }
+    .theme-row button {
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-row button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+    /* Reader Main Content */
     .reader-layout {
       display: flex;
-      gap: 18px;
-      padding: 18px 0 36px;
+      gap: 20px;
+      padding: 20px 0 48px;
       align-items: flex-start;
     }
     .scripture-col { flex: 1 1 auto; min-width: 0; }
     .chapter-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
+      gap: 10px;
+      padding-bottom: 12px;
       margin-bottom: 12px;
       border-bottom: 1px solid var(--border-color);
     }
-    .chapter-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
+    .chapter-head h2 { margin: 0; font-size: 24px; font-weight: 800; }
 
     .verses-list { display: flex; flex-direction: column; gap: 6px; }
     .verse-row {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      border-radius: 12px;
       border: 1px solid transparent;
       cursor: pointer;
       transition: background 0.12s ease;
@@ -450,15 +523,27 @@
       background: var(--accent-soft);
       border-color: var(--accent);
     }
+    .flash-verse { animation: flashHighlight 2.2s ease-out; }
+    @keyframes flashHighlight {
+      0% { background: var(--hl-bg); box-shadow: 0 0 0 2px var(--accent); }
+      65% { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
+      100% { background: var(--accent-soft); box-shadow: none; }
+    }
     .verse-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
-    .verse-num { font-size: 12px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .verse-actions { display: flex; align-items: center; gap: 4px; }
+    .verse-num {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .verse-actions { display: flex; align-items: center; gap: 6px; opacity: 0; transition: opacity 0.14s ease; }
+    .verse-row:hover .verse-actions, .verse-row.selected-verse .verse-actions { opacity: 1; }
     .verse-text {
       font-size: var(--verse-font-size);
       line-height: var(--verse-line-height);
@@ -466,59 +551,66 @@
       overflow-wrap: break-word;
       white-space: pre-line;
     }
-    .compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 4px;
-    }
+    .compare-grid { display: grid; gap: 14px; margin-top: 4px; }
+    .compare-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .compare-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .compare-tag { font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
+    .compare-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .compare-grid.stacked { grid-template-columns: 1fr !important; gap: 8px; }
+    .compare-cell { min-width: 0; }
+    .compare-grid:not(.stacked) .compare-cell + .compare-cell {
+      border-left: 1px solid var(--border-color);
+      padding-left: 14px;
+    }
+    .compare-grid.stacked .compare-cell {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .compare-tag { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .compare-grid.stacked .compare-tag { min-width: 82px; max-width: 120px; margin-bottom: 0; flex-shrink: 0; }
     .note-box {
       margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      border-radius: 10px;
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
       color: var(--warn-text);
-      font-size: 12px;
+      font-size: 14px;
       white-space: pre-line;
     }
     .strong-code {
       display: inline-block;
       font-size: 0.72em;
       font-weight: 700;
-      padding: 1px 4px;
-      margin: 0 1px;
-      border-radius: 4px;
+      padding: 1px 5px;
+      margin: 0 2px;
+      border-radius: 5px;
       background: var(--accent-soft);
       color: var(--accent-text);
       vertical-align: middle;
     }
-    mark.hl {
-      background: var(--highlight-bg);
-      color: var(--highlight-text);
-      padding: 0 2px;
-      border-radius: 3px;
-    }
+    mark.hl { background: var(--hl-bg); color: var(--hl-text); padding: 0 2px; border-radius: 4px; }
 
     .bottom-nav {
-      margin-top: 28px;
-      padding-top: 16px;
+      margin-top: 32px;
+      padding-top: 18px;
       border-top: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
     /* Side Panel */
     .side-panel {
-      width: 390px;
+      width: 370px;
       flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
       position: sticky;
-      top: 118px;
-      max-height: calc(100vh - 134px);
+      top: 134px;
+      max-height: calc(100vh - 150px);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -528,21 +620,32 @@
       flex: 1;
       background: transparent;
       border: 0;
-      border-bottom: 2px solid transparent;
-      padding: 11px 8px;
-      font-size: 12px;
+      border-bottom: 3px solid transparent;
+      min-height: 46px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
     }
     .side-tab.active { border-bottom-color: var(--accent); color: var(--accent-text); }
     .side-controls {
-      padding: 9px 10px;
+      padding: 10px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    .side-controls select {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 0 10px;
+      font-size: 13.5px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
     }
     .side-content {
       padding: 14px;
@@ -551,8 +654,8 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 13.5px;
-      line-height: 1.65;
+      font-size: 15px;
+      line-height: 1.7;
     }
 
     /* Modals */
@@ -570,29 +673,28 @@
     .modal {
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lg);
+      border-radius: 20px;
+      box-shadow: var(--shadow-modal);
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    .modal-sm { max-width: 400px; }
-    .modal-md { max-width: 560px; }
+    .modal-sm { max-width: 440px; }
     .modal-header {
-      padding: 12px 16px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
+      font-size: 18px;
+      font-weight: 800;
     }
     .modal-subbar {
-      padding: 10px 14px;
+      padding: 12px 16px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border-color);
       display: flex;
@@ -600,24 +702,34 @@
       align-items: center;
       gap: 8px;
     }
-    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
-
-    .picker-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .books-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .chapters-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .picker-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .books-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .chapters-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-err { background: var(--err-bg); color: var(--err-text); }
     .alert-err {
       background: var(--err-bg);
       border: 1px solid var(--err-border);
       color: var(--err-text);
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       line-height: 1.5;
     }
     .diag-pre {
       background: var(--bg-subtle);
-      border-radius: var(--radius-sm);
+      border-radius: 10px;
       padding: 10px;
       font-size: 11px;
       line-height: 1.5;
@@ -628,7 +740,7 @@
     /* Toasts */
     .toast-wrap {
       position: fixed;
-      bottom: 18px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
@@ -640,388 +752,173 @@
     }
     .toast {
       pointer-events: auto;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 600;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
       border: 1px solid var(--border-color);
       background: var(--bg-surface);
       color: var(--text-primary);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-      animation: toastIn 0.18s ease-out;
-    }
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
     }
 
     /* Responsive */
-    @media (max-width: 960px) {
-      .reader-layout { flex-direction: column; }
-      .side-panel { width: 100%; position: static; max-height: 55vh; }
-      .compare-grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 680px) {
-      .format-grid { grid-template-columns: 1fr; }
-      .compare-grid, .compare-grid.cols-3 { grid-template-columns: 1fr; }
-      .picker-layout { grid-template-columns: 1fr; }
-      .brand-sub, .hide-sm { display: none; }
-      .quick-jump { display: none; }
-    }
-
-    .verse-actions { display: flex; align-items: center; gap: 4px; opacity: 0; transition: opacity 0.14s ease; }
-    .verse-row:hover .verse-actions, .verse-row.selected-verse .verse-actions { opacity: 1; }
-    .flash-verse {
-      animation: flashHighlight 2.2s ease-out;
-    }
-    @keyframes flashHighlight {
-      0% { background: var(--highlight-bg); box-shadow: 0 0 0 2px var(--accent); }
-      65% { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
-      100% { background: var(--accent-soft); box-shadow: none; }
-    }
-    .inline-search-form {
-      display: flex;
-      align-items: center;
-      flex: 1 1 200px;
-      max-width: 340px;
-      min-width: 140px;
-    }
-    .inline-search-form input {
-      width: 100%;
-      height: 32px;
-      font-size: 12.5px;
-      border-top-right-radius: 0;
-      border-bottom-right-radius: 0;
-    }
-    .inline-search-form button {
-      height: 32px;
-      border-top-left-radius: 0;
-      border-bottom-left-radius: 0;
-      border-left: 0;
-    }
-    .menu-wrap { position: relative; }
-    .menu-popover {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 6px);
-      min-width: 170px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      box-shadow: var(--shadow-lg);
-      padding: 6px;
-      z-index: 40;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .menu-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: 0;
-      color: var(--text-primary);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .menu-item:hover { background: var(--bg-subtle); }
-    @media (max-width: 680px) {
-      .inline-search-form { max-width: none; order: 3; flex: 1 1 100%; }
-    }
-
-    .compare-grid.cols-1 { grid-template-columns: 1fr; }
-    .compare-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .compare-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .compare-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .compare-grid.stacked { grid-template-columns: 1fr !important; gap: 6px; }
-    .compare-cell {
-      min-width: 0;
-      padding-right: 8px;
-    }
-    .compare-grid:not(.stacked) .compare-cell + .compare-cell {
-      border-left: 1px solid var(--border-color);
-      padding-left: 12px;
-    }
-    .compare-grid.stacked .compare-cell {
-      display: flex;
-      gap: 10px;
-      align-items: baseline;
-      padding: 2px 0;
-      border-left: 0 !important;
-    }
-    .compare-grid.stacked .compare-tag {
-      min-width: 82px;
-      max-width: 110px;
-      margin-bottom: 0;
-      flex-shrink: 0;
-    }
-    .col-count-group {
-      display: inline-flex;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      overflow: hidden;
-      height: 32px;
-    }
-    .col-count-group button {
-      background: transparent;
-      border: 0;
-      color: var(--text-primary);
-      padding: 0 9px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .col-count-group button + button { border-left: 1px solid var(--border-color); }
-    .col-count-group button.active {
-      background: var(--accent);
-      color: #fff;
-    }
-    .compare-slots {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      flex: 1 1 auto;
-    }
-    .compare-slot {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 3px 6px 3px 8px;
-    }
-    .compare-slot select {
-      border: 0;
-      background: transparent;
-      color: var(--text-primary);
-      font-size: 12px;
-      font-weight: 600;
-      outline: none;
-      max-width: 150px;
-      cursor: pointer;
-    }
     @media (max-width: 1120px) {
       .compare-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @media (max-width: 760px) {
+    @media (max-width: 960px) {
+      .reader-layout { flex-direction: column; }
+      .side-panel { width: 100%; position: static; max-height: 55vh; }
+    }
+    @media (max-width: 720px) {
       .compare-grid.cols-2, .compare-grid.cols-3, .compare-grid.cols-4 { grid-template-columns: 1fr; }
       .compare-grid:not(.stacked) .compare-cell + .compare-cell {
         border-left: 0;
         border-top: 1px dashed var(--border-color);
         padding-left: 0;
-        padding-top: 6px;
+        padding-top: 8px;
       }
+      .picker-layout { grid-template-columns: 1fr; }
+      .cols-label { display: none; }
+      .hide-xs { display: none; }
     }
   </style>
 </head>
 <body>
-  <div id="app" class="min-h-screen">
-    <!-- Header -->
+  <div class="min-h-screen" style="display:flex;flex-direction:column;min-height:100vh;">
+    <!-- Simple Header -->
     <header class="site-header">
       <div class="container header-inner">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-          <button id="btnGoHome" class="brand-btn" title="첫 화면으로 이동">
-            <span class="brand-icon">B</span>
-            <div class="min-w-0">
-              <div class="brand-title truncate">B 뷰어</div>
-              <div class="brand-sub truncate">내 PC의 .bdb / .cdb / .sdb 데이터 파일을 브라우저에서 바로 열어 보는 도구</div>
-            </div>
-          </button>
-          <span id="modeBadge" class="badge hidden shrink-0"></span>
-        </div>
+        <button id="btnGoHome" class="brand-btn" title="처음 화면">
+          <span class="brand-icon">B</span>
+          <span class="brand-title">B 뷰어</span>
+        </button>
 
-        <div class="header-actions">
-          <button id="btnHeaderPickFolder" class="btn btn-soft btn-sm hidden" title="데이터 폴더 변경">📁 <span class="hide-sm">폴더 선택</span></button>
-          <button id="btnOpenSettings" class="btn btn-soft btn-sm" title="글자 크기·줄간격·테마">Aa <span class="hide-sm">설정</span></button>
-          <div class="theme-group hide-sm" role="group" aria-label="테마 전환">
-            <button data-theme-btn="light" title="라이트 테마">☀️</button>
-            <button data-theme-btn="sepia" title="세피아 테마">📜</button>
-            <button data-theme-btn="dark" title="다크 테마">🌙</button>
+        <div class="header-right">
+          <div class="size-group" role="group" aria-label="글자 크기">
+            <button id="btnFontDec" title="글자 작게">가-</button>
+            <button id="btnFontInc" title="글자 크게">가+</button>
           </div>
           <div id="moreMenuWrap" class="menu-wrap hidden">
-            <button id="btnMoreMenu" class="btn btn-soft btn-icon" title="부가 기능 (북마크·파일/진단)">⋯</button>
+            <button id="btnMoreMenu" class="btn btn-soft" aria-label="더보기">⋯ <span class="hide-xs">더보기</span></button>
             <div id="moreMenu" class="menu-popover hidden">
-              <button id="btnOpenFiles" class="menu-item">📂 파일 / 포맷 진단</button>
-              <button id="btnOpenBookmarks" class="menu-item">🔖 북마크 · 메모</button>
+              <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
+              <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
+              <button id="btnMenuBookmarks" class="menu-item">🔖 저장한 북마크 · 메모</button>
+              <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
+              <div class="menu-divider"></div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
+              <div class="theme-row">
+                <button data-theme-btn="light">밝게</button>
+                <button data-theme-btn="sepia">편한색</button>
+                <button data-theme-btn="dark">어둡게</button>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- Hidden File Inputs -->
     <input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
     <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3" class="hidden" />
 
-    <!-- Privacy Notice -->
-    <div class="privacy-bar">
-      🔒 <strong>모든 파일은 내 브라우저 안에서만 처리되며 외부 서버로 전송되지 않습니다.</strong> (저작물 본문 미포함 · 정적 단일 HTML)
-    </div>
-
-    <!-- Main -->
     <main class="flex-1">
-      <!-- ONBOARDING VIEW -->
-      <section id="onboardingView" class="container-narrow">
-        <div class="hero">
-          <h1>내 PC의 .bdb · .cdb · .sdb 파일을<br />가장 쉽게 열어보세요</h1>
-          <p>
-            PC에 이미 보유한
-            <code class="inline-code">.bdb</code>
-            <code class="inline-code">.cdb</code>
-            <code class="inline-code">.sdb</code>
-            파일을 브라우저에서 안전하게 열람·대조·검색할 수 있습니다.
-          </p>
-        </div>
+      <!-- HOME SCREEN (3-second ultra-simple) -->
+      <section id="onboardingView" class="container-home">
+        <div id="dropZone" class="home-card">
+          <div>
+            <h1 class="home-title">가진 파일을<br />가장 쉽게 열어보세요</h1>
+            <p class="home-desc">컴퓨터에 저장된 폴더를 고르기만 하면 바로 열려요.</p>
+          </div>
 
-        <div id="dropZone" class="dropzone">
-          <div class="dropzone-inner">
-            <button id="btnPickFolder" class="btn btn-accent btn-lg">
-              <span>📁</span><span>데이터 폴더 선택하기</span>
-            </button>
-            <p class="dropzone-note">
-              폴더 안의 <strong>.bdb</strong>(본문 데이터), <strong>.cdb</strong>(주석), <strong>.sdb</strong>(원어/스트롱코드) 파일을 자동 분류해 불러옵니다.<br />
-              Chrome · Edge에서는 최근 폴더를 기억해 다음 방문 시 클릭 한 번으로 다시 열 수 있습니다.
-            </p>
+          <button id="btnReopenRecent" class="btn btn-resume btn-hero-resume hidden">
+            <span>▶</span><span id="recentFolderLabel">보던 곳 이어 보기</span>
+          </button>
 
-            <div id="recentFolderWrap" class="hidden">
-              <button id="btnReopenRecent" class="btn btn-sm btn-active">
-                <span>🕘</span><span id="recentFolderLabel">최근 폴더 다시 열기</span>
-              </button>
-            </div>
+          <button id="btnPickFolder" class="btn btn-primary btn-hero">
+            <span>📁</span><span>폴더 열기</span>
+          </button>
 
-            <div class="dropzone-divider">
-              <button id="btnPickFiles" class="btn btn-soft">📄 개별 파일 선택 / 드래그 앤 드롭</button>
-              <button id="btnStartDemo" class="btn btn-soft">👀 화면 구성 미리보기 (빈 안내)</button>
-            </div>
-            <p style="font-size:11px;color:var(--text-muted);margin:0;">
-              * 파일이 없어도 "화면 구성 미리보기"로 버튼·대조·검색 UI를 먼저 체험할 수 있습니다 (데이터 본문 미포함).
-            </p>
+          <div class="home-sublinks">
+            <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
+            <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
           </div>
         </div>
 
-        <div id="loadingBox" class="surface loading-box hidden">
+        <div class="privacy-line">
+          🔒 <strong>안심하고 쓰세요.</strong> 모든 파일은 내 컴퓨터 안에서만 열리고 밖으로 전송되지 않아요.
+        </div>
+
+        <div id="loadingBox" class="loading-bar hidden">
           <div class="spinner"></div>
           <div class="min-w-0 flex-1">
-            <div id="loadingTitle" style="font-size:13.5px;font-weight:700;">파일 분석 중...</div>
-            <div id="loadingSub" class="truncate" style="font-size:12px;color:var(--text-muted);"></div>
+            <div id="loadingTitle" style="font-size:15px;font-weight:700;">파일을 읽는 중이에요...</div>
+            <div id="loadingSub" class="truncate" style="font-size:13px;color:var(--text-muted);">잠시만 기다려 주세요.</div>
           </div>
         </div>
 
-        <div class="format-grid">
-          <div class="surface format-card">
-            <span class="badge">.bdb · .btx</span>
-            <h3>본문 데이터</h3>
-            <p>SQLite3 및 UTF-8/CP949 텍스트 형식을 자동 감지합니다. 2개 이상이면 나란히 대조 보기가 가능합니다.</p>
-          </div>
-          <div class="surface format-card">
-            <span class="badge">.cdb · .ctx</span>
-            <h3>주석 데이터</h3>
-            <p>현재 읽고 있는 책·장·절과 자동으로 연동되어 우측(모바일은 하단) 패널에 함께 표시됩니다.</p>
-          </div>
-          <div class="surface format-card">
-            <span class="badge">.sdb</span>
-            <h3>원어 / 스트롱코드</h3>
-            <p>원어 코드(H/G 번호)를 강조 표시합니다. 미지원 바이너리/암호화 파일은 안전하게 진단 정보로 안내합니다.</p>
-          </div>
-        </div>
-
-        <details class="helper-box">
-          <summary>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:20px;">🧭</span>
-              <div>
-                <div style="font-size:14.5px;">내 PC에서 데이터 폴더(.bdb/.cdb/.sdb)가 어디에 있나요?</div>
-                <div style="font-size:12px;font-weight:400;color:var(--text-muted);">흔한 설치 경로 안내 + 1~3초 자동 찾기 스크립트(.ps1)</div>
-              </div>
-            </div>
-            <span style="font-size:12px;color:var(--text-muted);">▼</span>
-          </summary>
-          <div class="helper-body">
+        <!-- All technical hints hidden inside this gentle collapsible -->
+        <details class="help-details">
+          <summary>도움이 필요하신가요?</summary>
+          <div class="help-body">
             <div>
-              <div style="font-size:12px;font-weight:700;color:var(--text-secondary);">1. 흔히 설치되어 있는 폴더 경로</div>
-              <ul>
-                <li><code class="inline-code">C:\</code> 또는 <code class="inline-code">D:\</code> 드라이브 최상위의 데이터 폴더</li>
-                <li>기존 Windows 뷰어 프로그램이 설치되어 있던 폴더 내부</li>
-                <li><strong>문서(Documents)</strong>, <strong>바탕화면(Desktop)</strong>, <strong>다운로드(Downloads)</strong> 폴더 내부</li>
-                <li>USB / 외장하드 최상위 폴더 (예: <code class="inline-code">E:\</code> 하위)</li>
+              <strong>1. 폴더 위치를 모르겠어요</strong>
+              <ul style="margin:6px 0 0;padding-left:20px;">
+                <li>보통 <strong>바탕화면</strong>, <strong>문서</strong>, <strong>다운로드</strong> 폴더 또는 <strong>C:\</strong>, <strong>D:\</strong> 드라이브에 들어 있어요.</li>
+                <li>그래도 안 보이면 아래 버튼으로 자동 찾기 도구를 받아 실행해 보세요.</li>
               </ul>
             </div>
-
-            <div class="subtle-box" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
-              <div>
-                <div style="font-size:13.5px;font-weight:700;">2. Windows 경로 자동 찾기 스크립트 (.ps1)</div>
-                <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0;line-height:1.5;">
-                  <code class="inline-code">Windows</code> · <code class="inline-code">Program Files</code> · <code class="inline-code">$Recycle.Bin</code> · <code class="inline-code">AppData</code>를 제외하고
-                  1~2단계 빠르게 스캔 → 없을 때만 3~4단계 확장하여 폴더 경로를 클립보드에 복사하고 탐색기를 열어줍니다.
-                </p>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <button id="btnCopyPs1" class="btn btn-accent btn-sm">📋 스크립트 복사</button>
-                <button id="btnDownloadPs1" class="btn btn-soft btn-sm">⬇️ Find-BDB.ps1 다운로드</button>
-              </div>
-              <pre id="ps1Preview" class="ps1-pre font-mono"></pre>
-              <div style="font-size:11px;color:var(--text-muted);line-height:1.5;">
-                사용법: 다운로드한 <strong>Find-BDB.ps1</strong>을 우클릭 → <strong>"PowerShell로 실행"</strong> 하거나, 스크립트를 복사해 PowerShell 창에 붙여넣고 Enter를 누르세요. (읽기 전용 · 파일 변경/전송 없음)
-              </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button id="btnCopyPs1" class="btn btn-soft btn-sm">찾기 명령어 복사</button>
+              <button id="btnDownloadPs1" class="btn btn-soft btn-sm">자동 찾기 파일 받기</button>
+            </div>
+            <pre id="ps1Preview" class="ps1-pre font-mono"></pre>
+            <div style="font-size:12px;color:var(--text-muted);">
+              * 파일을 고르거나 열어 보는 과정에는 인터넷으로 파일이 전송되지 않습니다. 본문 데이터는 포함되어 있지 않습니다.
             </div>
           </div>
         </details>
-
-        <footer class="site-footer">
-          이 뷰어는 사용자가 이미 보유한 로컬 파일만 열어보는 정적 도구이며, 어떠한 데이터 본문도 내장하거나 배포하지 않습니다.<br />
-          지인에게 공유할 때는 <strong>이 HTML 파일 하나(또는 배포 링크)만</strong> 전달하시고, 저작권 있는 데이터 파일(.bdb/.cdb/.sdb)은 함께 공유하지 마세요.
-        </footer>
       </section>
 
-      <!-- READER VIEW -->
-      <section id="readerView" class="hidden flex-1">
-        <div class="reader-toolbar">
-          <div class="container toolbar-inner">
-            <div class="toolbar-group" style="flex:1 1 auto;">
-              <button id="btnPrevChapter" class="btn btn-soft btn-icon" title="이전 장 (키보드 ←)">←</button>
-              <button id="btnOpenPicker" class="btn btn-soft btn-sm" style="height:32px;font-weight:700;">
+      <!-- READER SCREEN (3 big clear controls) -->
+      <section id="readerView" class="hidden">
+        <div class="reader-bar">
+          <div class="container reader-bar-inner">
+            <!-- 1. Prev / [Book · Chapter] / Next -->
+            <div class="nav-group">
+              <button id="btnPrevChapter" class="btn btn-soft" style="padding:0 12px;" title="이전 장">&lt; 이전</button>
+              <button id="btnOpenPicker" class="btn btn-soft" style="min-width:136px;">
                 <span id="currentRefLabel">창세기 1장</span>
-                <span style="font-size:10px;color:var(--text-muted);">▼</span>
+                <span style="font-size:11px;color:var(--text-muted);">▼</span>
               </button>
-              <button id="btnNextChapter" class="btn btn-soft btn-icon" title="다음 장 (키보드 →)">→</button>
-
-              <form id="formInlineSearch" class="inline-search-form">
-                <input id="inputInlineSearch" type="text" class="input input-subtle" placeholder="단어/구절 검색 (여러 단어 AND, Ctrl+K)" />
-                <button type="submit" class="btn btn-accent btn-xs">검색</button>
-              </form>
-
-              <form id="formQuickJump" class="quick-jump" title="예: 창 1:1, 시23, 요3:16">
-                <input id="inputQuickJump" type="text" class="input input-subtle" style="width:118px;" placeholder="창 1:1 이동" />
-                <button type="submit" class="btn btn-soft btn-xs">이동</button>
-              </form>
+              <button id="btnNextChapter" class="btn btn-soft" style="padding:0 12px;" title="다음 장">다음 &gt;</button>
             </div>
 
-            <div class="toolbar-group">
-              <select id="selectPrimaryDoc" class="select input-subtle" style="height:32px;max-width:148px;font-size:12px;" title="기본 본문 파일"></select>
-              <div class="col-count-group" role="group" aria-label="동시 비교 열 개수" title="1~4개 파일 동시 비교">
+            <!-- 2. Word Search -->
+            <form id="formInlineSearch" class="search-group">
+              <input id="inputInlineSearch" type="text" placeholder="단어 찾기 (띄어쓰기로 여러 단어)" />
+              <button type="submit" class="btn btn-primary">찾기</button>
+            </form>
+
+            <!-- 3. Compare Count 1 / 2 / 3 / 4 -->
+            <div class="cols-group">
+              <span class="cols-label">같이 보기</span>
+              <div class="seg" role="group" aria-label="같이 보기 개수">
                 <button data-cols-btn="1" class="active">1</button>
                 <button data-cols-btn="2">2</button>
                 <button data-cols-btn="3">3</button>
                 <button data-cols-btn="4">4</button>
               </div>
-              <button id="btnToggleSidePanel" class="btn btn-soft btn-sm" style="height:32px;" title="주석 / 원어코드 패널">📚 <span class="hide-sm">주석·원어</span></button>
             </div>
           </div>
 
+          <!-- Compare File Pickers -->
           <div id="compareBar" class="compare-bar hidden">
-            <div class="container" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="container compare-bar-inner">
               <div id="compareSlots" class="compare-slots"></div>
-              <div class="col-count-group" role="group" aria-label="비교 보기 방식" style="height:28px;">
-                <button id="btnLayoutSide" class="active" style="font-size:11px;">나란히</button>
-                <button id="btnLayoutStack" style="font-size:11px;">절별 묶음</button>
+              <div class="seg" role="group" aria-label="보기 모양">
+                <button id="btnLayoutSide" class="active" style="min-height:36px;font-size:13px;">나란히</button>
+                <button id="btnLayoutStack" style="min-height:36px;font-size:13px;">위아래</button>
               </div>
             </div>
           </div>
@@ -1031,30 +928,30 @@
           <div class="scripture-col">
             <div class="chapter-head">
               <h2 id="chapterTitle">창세기 1장</h2>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <button id="btnCopyChapter" class="btn btn-soft btn-xs" title="이 장 전체 복사">장 복사</button>
-                <span id="verseCountBadge" style="font-size:12px;color:var(--text-muted);"></span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select id="selectPrimaryDoc" class="btn btn-soft btn-sm" style="max-width:170px;" title="보고 있는 파일 선택"></select>
+                <button id="btnCopyChapter" class="btn btn-soft btn-sm">이 장 복사</button>
               </div>
             </div>
 
             <div id="versesContainer" class="verses-list"></div>
 
             <div class="bottom-nav">
-              <button id="btnPrevChapterBottom" class="btn btn-soft btn-sm">← 이전 장</button>
-              <button id="btnOpenPickerBottom" class="btn btn-soft btn-xs">책 / 장 빠른 선택</button>
-              <button id="btnNextChapterBottom" class="btn btn-soft btn-sm">다음 장 →</button>
+              <button id="btnPrevChapterBottom" class="btn btn-soft">&lt; 이전 장</button>
+              <button id="btnOpenPickerBottom" class="btn btn-ghost">다른 책 · 장 고르기</button>
+              <button id="btnNextChapterBottom" class="btn btn-soft">다음 장 &gt;</button>
             </div>
           </div>
 
-          <aside id="sidePanel" class="surface side-panel hidden">
+          <aside id="sidePanel" class="side-panel hidden">
             <div class="side-tabs">
-              <button id="tabCommentary" class="side-tab active">주석 (.cdb)</button>
-              <button id="tabStrong" class="side-tab">원어/스트롱 (.sdb)</button>
-              <button id="btnCloseSidePanel" class="btn btn-xs" style="background:transparent;color:var(--text-muted);padding:0 12px;" title="패널 닫기">✕</button>
+              <button id="tabCommentary" class="side-tab active">주석</button>
+              <button id="tabStrong" class="side-tab">원어</button>
+              <button id="btnCloseSidePanel" class="btn btn-ghost" style="padding:0 12px;" title="닫기">✕</button>
             </div>
             <div class="side-controls">
-              <select id="selectSideSource" class="select flex-1 min-w-0" style="font-size:12px;padding:5px 8px;"></select>
-              <span id="sideRefBadge" class="badge shrink-0">창 1:1</span>
+              <select id="selectSideSource"></select>
+              <span id="sideRefBadge" class="badge">창 1:1</span>
             </div>
             <div id="sidePanelContent" class="side-content"></div>
           </aside>
@@ -1066,65 +963,59 @@
     <div id="modalPicker" class="modal-backdrop hidden">
       <div class="modal">
         <div class="modal-header">
-          <span>권 / 장 이동</span>
-          <button data-close-modal="modalPicker" class="btn btn-soft btn-xs">✕</button>
+          <span>책 · 장 고르기</span>
+          <button data-close-modal="modalPicker" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <div class="modal-subbar">
-          <div style="display:inline-flex;border:1px solid var(--border-color);border-radius:8px;overflow:hidden;">
-            <button id="pickerTabOT" class="btn btn-accent btn-xs" style="border-radius:0;border:0;">1~39권</button>
-            <button id="pickerTabNT" class="btn btn-soft btn-xs" style="border-radius:0;border:0;">40~66권</button>
+          <div class="seg">
+            <button id="pickerTabOT" class="active" style="min-height:38px;padding:0 14px;">1 ~ 39권</button>
+            <button id="pickerTabNT" style="min-height:38px;padding:0 14px;">40 ~ 66권</button>
           </div>
-          <form id="formModalJump" style="display:flex;flex:1;min-width:170px;">
-            <input id="inputModalJump" type="text" class="input flex-1 min-w-0" style="border-top-right-radius:0;border-bottom-right-radius:0;font-size:12px;" placeholder="직접 입력: 창 5:3, 시23, 요 3:16" />
-            <button type="submit" class="btn btn-accent btn-xs" style="border-top-left-radius:0;border-bottom-left-radius:0;">이동</button>
+          <form id="formModalJump" style="display:flex;flex:1;min-width:170px;gap:6px;">
+            <input id="inputModalJump" type="text" placeholder="예: 창 1:1, 시 23" style="flex:1;min-width:0;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:14px;" />
+            <button type="submit" class="btn btn-primary btn-sm" style="min-height:38px;">이동</button>
           </form>
         </div>
         <div class="modal-body picker-layout">
           <div>
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">1. 책 선택</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">1. 책 선택</div>
             <div id="pickerBooksGrid" class="books-grid"></div>
           </div>
           <div>
-            <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;"><span id="pickerSelectedBookLabel">창세기</span> — 2. 장 선택</div>
+            <div style="font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:8px;"><span id="pickerSelectedBookLabel">창세기</span> — 2. 장 선택</div>
             <div id="pickerChaptersGrid" class="chapters-grid"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL: Search -->
+    <!-- MODAL: Search Results -->
     <div id="modalSearch" class="modal-backdrop hidden">
       <div class="modal">
         <div class="modal-header">
-          <span>초고속 본문 검색</span>
-          <button data-close-modal="modalSearch" class="btn btn-soft btn-xs">✕</button>
+          <span>단어 찾기 결과</span>
+          <button data-close-modal="modalSearch" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <form id="formSearch" class="modal-subbar">
-          <input id="inputSearchQuery" type="text" class="input flex-1 min-w-0" placeholder="단어 또는 여러 단어 입력 (공백 구분 시 AND 검색)" />
-          <select id="selectSearchScope" class="select" style="font-size:12px;">
-            <option value="current">현재 역본만</option>
-            <option value="all">모든 역본</option>
+          <input id="inputSearchQuery" type="text" placeholder="찾을 단어 입력 (띄어쓰기로 여러 단어)" style="flex:1;min-width:140px;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:15px;" />
+          <select id="selectSearchScope" class="btn btn-soft btn-sm" style="min-height:42px;">
+            <option value="current">지금 보는 파일만</option>
+            <option value="all">열린 파일 전체</option>
           </select>
-          <button type="submit" class="btn btn-accent btn-sm">검색</button>
+          <button type="submit" class="btn btn-primary" style="min-height:42px;">찾기</button>
         </form>
-        <div id="recentSearchesBar" class="hidden" style="padding:6px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--border-color);background:var(--bg-surface);"></div>
-        <div id="searchMeta" style="padding:8px 16px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--border-color);">검색어를 입력하면 불러온 로컬 파일에서 즉시 검색합니다.</div>
+        <div id="recentSearchesBar" class="hidden" style="padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-bottom:1px solid var(--border-color);"></div>
+        <div id="searchMeta" style="padding:8px 16px;font-size:13px;color:var(--text-muted);border-bottom:1px solid var(--border-color);">찾고 싶은 단어를 입력해 주세요.</div>
         <div id="searchResults" class="modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
 
-    <!-- MODAL: Bookmarks -->
+    <!-- MODAL: Bookmarks & Notes -->
     <div id="modalBookmarks" class="modal-backdrop hidden">
-      <div class="modal modal-md">
+      <div class="modal modal-sm">
         <div class="modal-header">
-          <span>북마크 & 간단 메모 (로컬 저장)</span>
-          <div style="display:flex;gap:6px;">
-            <button id="btnExportBookmarks" class="btn btn-soft btn-xs">내보내기</button>
-            <button data-close-modal="modalBookmarks" class="btn btn-soft btn-xs">✕</button>
-          </div>
-        </div>
-        <div style="padding:7px 16px;font-size:11.5px;color:var(--text-muted);background:var(--bg-subtle);border-bottom:1px solid var(--border-color);">
-          이 브라우저의 <code class="inline-code">localStorage</code>에만 저장되며 외부 서버로 전송되지 않습니다.
+          <span>저장한 북마크 · 메모</span>
+          <button data-close-modal="modalBookmarks" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <div id="bookmarksList" class="modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
@@ -1134,68 +1025,33 @@
     <div id="modalNote" class="modal-backdrop hidden">
       <div class="modal modal-sm">
         <div class="modal-header">
-          <span id="noteModalTitle">메모 작성</span>
-          <button data-close-modal="modalNote" class="btn btn-soft btn-xs">✕</button>
+          <span id="noteModalTitle">메모 쓰기</span>
+          <button data-close-modal="modalNote" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-          <textarea id="textareaNote" rows="5" class="textarea" style="width:100%;resize:vertical;" placeholder="이 절에 남길 개인 메모를 입력하세요 (내 브라우저에만 저장됩니다)"></textarea>
+          <textarea id="textareaNote" rows="5" placeholder="여기에 메모를 적어 두세요. (내 컴퓨터에만 저장돼요)" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:15px;"></textarea>
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <button id="btnDeleteNote" class="btn btn-xs" style="background:transparent;color:var(--err-text);padding:4px 2px;">메모 삭제</button>
-            <div style="display:flex;gap:6px;">
-              <button data-close-modal="modalNote" class="btn btn-soft btn-sm">취소</button>
-              <button id="btnSaveNote" class="btn btn-accent btn-sm">저장</button>
+            <button id="btnDeleteNote" class="btn btn-ghost" style="color:var(--err-text);">지우기</button>
+            <div style="display:flex;gap:8px;">
+              <button data-close-modal="modalNote" class="btn btn-soft">취소</button>
+              <button id="btnSaveNote" class="btn btn-primary">저장</button>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL: Files & Diagnostics -->
+    <!-- MODAL: File Info & Diagnostics (tucked under More menu) -->
     <div id="modalFiles" class="modal-backdrop hidden">
       <div class="modal">
         <div class="modal-header">
-          <span>불러온 파일 & 포맷 진단</span>
-          <div style="display:flex;gap:6px;">
-            <button id="btnAddMoreFiles" class="btn btn-accent btn-xs">+ 파일 추가</button>
-            <button data-close-modal="modalFiles" class="btn btn-soft btn-xs">✕</button>
+          <span>불러온 파일 정보</span>
+          <div style="display:flex;gap:8px;">
+            <button id="btnAddMoreFiles" class="btn btn-primary btn-sm">+ 파일 추가</button>
+            <button data-close-modal="modalFiles" class="btn btn-soft btn-sm">닫기</button>
           </div>
         </div>
         <div id="filesList" class="modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
-      </div>
-    </div>
-
-    <!-- MODAL: Settings -->
-    <div id="modalSettings" class="modal-backdrop hidden">
-      <div class="modal modal-sm">
-        <div class="modal-header">
-          <span>가독성 설정</span>
-          <button data-close-modal="modalSettings" class="btn btn-soft btn-xs">✕</button>
-        </div>
-        <div class="modal-body" style="display:flex;flex-direction:column;gap:18px;">
-          <div>
-            <div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:8px;">화면 테마</div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-              <button data-theme-btn="light" class="btn btn-soft btn-sm">☀️ 라이트</button>
-              <button data-theme-btn="sepia" class="btn btn-soft btn-sm">📜 세피아</button>
-              <button data-theme-btn="dark" class="btn btn-soft btn-sm">🌙 다크</button>
-            </div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">
-              <span>글자 크기</span><span id="labelFontSize">17px</span>
-            </div>
-            <input id="rangeFontSize" type="range" min="13" max="28" step="1" value="17" style="width:100%;" />
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">
-              <span>줄간격</span><span id="labelLineHeight">1.85</span>
-            </div>
-            <input id="rangeLineHeight" type="range" min="1.35" max="2.4" step="0.05" value="1.85" style="width:100%;" />
-          </div>
-          <div style="padding-top:10px;border-top:1px solid var(--border-color);display:flex;justify-content:flex-end;">
-            <button id="btnResetSettings" class="btn btn-soft btn-xs">기본값 복원</button>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1206,9 +1062,6 @@
   (function () {
     'use strict';
 
-    // ------------------------------------------------------------------
-    // 1. 66권 표준 목차 메타데이터 (저작물 본문 0자)
-    // ------------------------------------------------------------------
     const BOOKS = [
       { id: 1, name: '창세기', abbr: '창', en: 'Gen', ch: 50, t: 'OT' },
       { id: 2, name: '출애굽기', abbr: '출', en: 'Exo', ch: 40, t: 'OT' },
@@ -1287,11 +1140,7 @@
       BOOK_LOOKUP.set(k.toLowerCase(), id);
     });
 
-    // ------------------------------------------------------------------
-    // 2. PowerShell 자동 찾기 스크립트 (.ps1)
-    // ------------------------------------------------------------------
-    const PS1_SCRIPT = `# Find-BDB.ps1 - BDB/CDB/SDB 데이터 폴더 초고속 찾기
-# 읽기 전용 스크립트: 파일을 수정·삭제·전송하지 않습니다.
+    const PS1_SCRIPT = `# Find-BDB.ps1 - 데이터 폴더 자동 찾기 (읽기 전용)
 $ErrorActionPreference = 'SilentlyContinue'
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 $exclude = @('Windows','Program Files','Program Files (x86)','$Recycle.Bin','System Volume Information','AppData','ProgramData','PerfLogs','Recovery')
@@ -1328,31 +1177,19 @@ $drives = (Get-PSDrive -PSProvider FileSystem | Where-Object { $_.Free -ne $null
 $userDirs = @($env:USERPROFILE, [Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('MyDocuments'), (Join-Path $env:USERPROFILE 'Downloads'))
 $roots = @($drives + $userDirs | Select-Object -Unique)
 
-Write-Host "데이터 폴더(.bdb/.cdb/.sdb) 검색 중..." -ForegroundColor Cyan
 $results = Scan-Depth $roots 2
-if ($results.Count -eq 0) {
-  Write-Host "1차 검색에서 발견되지 않아 하위 폴더(깊이 4)까지 확장 검색합니다..." -ForegroundColor Yellow
-  $results = Scan-Depth $roots 4
-}
-
+if ($results.Count -eq 0) { $results = Scan-Depth $roots 4 }
 $sw.Stop()
 if ($results.Count -gt 0) {
-  Write-Host ("\`n발견 완료! (" + [math]::Round($sw.Elapsed.TotalSeconds, 2) + "초 소요)") -ForegroundColor Green
-  for ($i = 0; $i -lt $results.Count; $i++) {
-    Write-Host ("  [" + ($i + 1) + "] " + $results[$i])
-  }
   $target = $results[0]
   Set-Clipboard -Value $target
-  Write-Host ("\`n첫 번째 경로가 클립보드에 복사되었습니다: " + $target) -ForegroundColor Cyan
+  Write-Host ("발견: " + $target) -ForegroundColor Green
   Start-Process explorer.exe -ArgumentList ('"' + $target + '"')
 } else {
-  Write-Host "\`n데이터 폴더를 찾지 못했습니다. 외장 드라이브나 압축 파일(.zip) 안에 있는지 확인해 주세요." -ForegroundColor Red
+  Write-Host "폴더를 찾지 못했습니다." -ForegroundColor Red
 }
-Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
+Read-Host "엔터 키를 누르면 닫힙니다"`;
 
-    // ------------------------------------------------------------------
-    // 3. 상태 및 저장소
-    // ------------------------------------------------------------------
     const STORAGE_KEY_SETTINGS = 'b_viewer_settings_v1';
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
@@ -1375,11 +1212,10 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 17, lineHeight: 1.85 },
+      settings: { theme: 'light', fontSize: 19, lineHeight: 1.9 },
       bookmarks: {},
       savedSession: null,
       recentSearches: [],
-      restoringSession: false,
       sqlPromise: null
     };
 
@@ -1387,11 +1223,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
 
     function escapeHtml(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function formatBytes(bytes) {
@@ -1407,10 +1240,10 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       else if (type === 'ok') el.style.cssText = 'background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-text);';
       el.textContent = msg;
       $('toastWrap').appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+      setTimeout(() => el.remove(), 2600);
     }
 
-    async function copyText(text, okMsg = '복사되었습니다.') {
+    async function copyText(text, okMsg = '복사했어요.') {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);
@@ -1420,17 +1253,13 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       } catch (_) {}
       try {
         const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand('copy');
-        ta.remove();
-        showToast(ok ? okMsg : '복사에 실패했습니다.', ok ? 'ok' : 'error');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        showToast(ok ? okMsg : '복사하지 못했어요.', ok ? 'ok' : 'error');
         return ok;
       } catch (_) {
-        showToast('복사에 실패했습니다.', 'error');
+        showToast('복사하지 못했어요.', 'error');
         return false;
       }
     }
@@ -1441,25 +1270,19 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         if (raw) {
           const p = JSON.parse(raw);
           if (['light', 'sepia', 'dark'].includes(p.theme)) state.settings.theme = p.theme;
-          if (p.fontSize >= 13 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
-          if (p.lineHeight >= 1.35 && p.lineHeight <= 2.4) state.settings.lineHeight = Number(p.lineHeight);
+          if (p.fontSize >= 14 && p.fontSize <= 32) state.settings.fontSize = Number(p.fontSize);
+          if (p.lineHeight >= 1.4 && p.lineHeight <= 2.4) state.settings.lineHeight = Number(p.lineHeight);
         }
       } catch (_) {}
       applySettings();
     }
-
     function saveSettings() {
       try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {}
     }
-
     function applySettings() {
       document.documentElement.setAttribute('data-theme', state.settings.theme);
       document.documentElement.style.setProperty('--verse-font-size', state.settings.fontSize + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
-      $('rangeFontSize').value = state.settings.fontSize;
-      $('labelFontSize').textContent = state.settings.fontSize + 'px';
-      $('rangeLineHeight').value = state.settings.lineHeight;
-      $('labelLineHeight').textContent = state.settings.lineHeight.toFixed(2);
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
       });
@@ -1471,7 +1294,6 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         if (raw) state.bookmarks = JSON.parse(raw) || {};
       } catch (_) {}
     }
-
     function saveBookmarks() {
       try { localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(state.bookmarks)); } catch (_) {}
     }
@@ -1492,16 +1314,12 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     function saveSession() {
       try {
         if (state.isDemo) {
-          // Keep demo out of overriding real user's last file names, only save recentSearches
           const prev = state.savedSession || {};
-          const payload = { ...prev, recentSearches: state.recentSearches.slice(0, 5) };
-          localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(payload));
+          localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ ...prev, recentSearches: state.recentSearches.slice(0, 5) }));
           return;
         }
         const docs = getValidSources('bdb');
         const idToName = new Map(docs.map(d => [d.id, d.name]));
-        const compareNames = state.compareIds.map(id => idToName.get(id)).filter(Boolean);
-        const primaryDocName = idToName.get(state.primaryDocId) || '';
         const payload = {
           book: state.book,
           chapter: state.chapter,
@@ -1509,8 +1327,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
           scrollY: state.view === 'reader' ? Math.round(window.scrollY || 0) : (state.savedSession?.scrollY || 0),
           compareCount: state.compareCount,
           compareLayout: state.compareLayout,
-          compareNames,
-          primaryDocName,
+          compareNames: state.compareIds.map(id => idToName.get(id)).filter(Boolean),
+          primaryDocName: idToName.get(state.primaryDocId) || '',
           sidePanelOpen: state.sidePanelOpen,
           sideTab: state.sideTab,
           recentSearches: state.recentSearches.slice(0, 5),
@@ -1531,29 +1349,18 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
 
     function renderRecentSearches() {
       const bar = $('recentSearchesBar');
-      if (!bar) return;
-      if (!state.recentSearches.length) {
-        bar.classList.add('hidden');
-        bar.innerHTML = '';
-        return;
-      }
+      if (!state.recentSearches.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
       bar.classList.remove('hidden');
-      bar.innerHTML = '<span style="font-size:11px;font-weight:700;color:var(--text-muted);">최근:</span>';
+      bar.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--text-muted);">최근 찾은 단어:</span>';
       state.recentSearches.forEach(term => {
         const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'btn btn-soft btn-xs';
-        chip.textContent = term;
-        chip.addEventListener('click', () => {
-          $('inputSearchQuery').value = term;
-          runSearch();
-        });
+        chip.type = 'button'; chip.className = 'btn btn-soft btn-sm'; chip.textContent = term;
+        chip.addEventListener('click', () => { $('inputSearchQuery').value = term; runSearch(); });
         bar.appendChild(chip);
       });
     }
 
-
-    // IndexedDB recent folder handle (Chrome/Edge)
+    // IndexedDB recent folder handle
     function openHandleDB() {
       return new Promise((resolve, reject) => {
         try {
@@ -1583,7 +1390,7 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     }
 
     // ------------------------------------------------------------------
-    // 4. 파일 포맷 감지 & Lazy SQLite3 / 평문 파서
+    // File Format Detection & Parser (supports 01창 1:1 prefix + header lines + SQLite3)
     // ------------------------------------------------------------------
     function bytesToHexDump(u8, limit = 64) {
       const slice = u8.slice(0, limit);
@@ -1615,17 +1422,14 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     }
 
     function decodeTextSafe(u8, magic) {
-      if (magic === 'utf16le-bom') return { text: new TextDecoder('utf-16le').decode(u8.slice(2)), encoding: 'UTF-16 LE (BOM)' };
-      if (magic === 'utf16be-bom') return { text: new TextDecoder('utf-16be').decode(u8.slice(2)), encoding: 'UTF-16 BE (BOM)' };
-      if (magic === 'utf8-bom') return { text: new TextDecoder('utf-8').decode(u8.slice(3)), encoding: 'UTF-8 (BOM / 서명있음)' };
+      if (magic === 'utf16le-bom') return { text: new TextDecoder('utf-16le').decode(u8.slice(2)), encoding: 'UTF-16 LE' };
+      if (magic === 'utf16be-bom') return { text: new TextDecoder('utf-16be').decode(u8.slice(2)), encoding: 'UTF-16 BE' };
+      if (magic === 'utf8-bom') return { text: new TextDecoder('utf-8').decode(u8.slice(3)), encoding: 'UTF-8 (BOM)' };
       try {
         return { text: new TextDecoder('utf-8', { fatal: true }).decode(u8), encoding: 'UTF-8' };
       } catch (_) {
-        try {
-          return { text: new TextDecoder('euc-kr').decode(u8), encoding: 'EUC-KR / CP949' };
-        } catch (__) {
-          return { text: new TextDecoder('utf-8', { fatal: false }).decode(u8), encoding: 'UTF-8 폴백' };
-        }
+        try { return { text: new TextDecoder('euc-kr').decode(u8), encoding: 'EUC-KR / CP949' }; }
+        catch (__) { return { text: new TextDecoder('utf-8', { fatal: false }).decode(u8), encoding: 'UTF-8 폴백' }; }
       }
     }
 
@@ -1651,49 +1455,90 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       return BOOK_LOOKUP.get(s.replace(/\s+/g, '').replace(/[.\[\]()]/g, '').toLowerCase()) || null;
     }
 
+    function resolveBookWithPrefix(prefixStr, nameStr, headerBook) {
+      const p = prefixStr ? prefixStr.trim() : '';
+      const n = nameStr ? nameStr.trim() : '';
+      if (p && n) {
+        const combined = resolveBookId(p + n);
+        if (combined) return combined;
+      }
+      const byName = resolveBookId(n);
+      if (byName) return byName;
+      if (p) {
+        const pn = parseInt(p, 10);
+        if (pn >= 1 && pn <= 66) return pn;
+      }
+      if (headerBook >= 1 && headerBook <= 66 && /^[가-힣a-zA-Z]{1,4}$/.test(n)) {
+        return headerBook;
+      }
+      return null;
+    }
+
     function parsePlainText(text) {
       const data = new Map();
       let count = 0;
       const lines = text.split(/\r?\n/);
+      const reBookHeader = /^(\d{1,3})$/;
       const reTab4 = /^([^\t]+)\t(\d{1,3})\t(\d{1,3})\t(.+)$/;
       const reNum = /^(\d{1,2})\s+(\d{1,3})\s+(\d{1,3})\s+(.+)$/;
-      const reRef = /^([가-힣a-zA-Z0-9]{1,10})\s*(\d+)\s*[:.,^장]\s*(\d+)(?:\s*절)?\s+(.+)$/;
+      // Handles 01창 1:1 본문, 01 창 1 : 1 본문, 01Gen 1:1 text, 66계 22:21 본문, 창 1:1 본문
+      const reRef = /^(?:(\d{1,3})\s*)?([가-힣a-zA-Z][가-힣a-zA-Z0-9]{0,11})\s*(\d+)\s*[:.,^장]\s*(\d+)(?:\s*절)?\s+(.+)$/;
+      const reRefOnly = /^(?:(\d{1,3})\s*)?([가-힣a-zA-Z][가-힣a-zA-Z0-9]{0,11})\s*(\d+)\s*[:.,^장]\s*(\d+)(?:\s*절)?$/;
+
       let lastB = 0, lastC = 0, lastV = 0;
+      let headerBook = 0;
 
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
+        const line = lines[i].replace(/^\uFEFF/, '').trim();
         if (!line) continue;
+
+        const mh = line.match(reBookHeader);
+        if (mh) {
+          const n = parseInt(mh[1], 10);
+          if (n >= 1 && n <= 66) { headerBook = n; lastB = 0; lastC = 0; lastV = 0; }
+          continue;
+        }
+
         let m = line.match(reTab4);
         if (m) {
-          const bId = resolveBookId(m[1]);
+          const rawBook = m[1].trim();
+          const bId = resolveBookId(rawBook) || resolveBookId(rawBook.replace(/^\d{1,3}\s*/, ''));
           if (bId && addVerse(data, bId, +m[2], +m[3], m[4])) { lastB = bId; lastC = +m[2]; lastV = +m[3]; count++; continue; }
         }
+
         m = line.match(reNum);
         if (m && +m[1] >= 1 && +m[1] <= 66 && addVerse(data, +m[1], +m[2], +m[3], m[4])) {
           lastB = +m[1]; lastC = +m[2]; lastV = +m[3]; count++; continue;
         }
+
         m = line.match(reRef);
         if (m) {
-          const bId = resolveBookId(m[1]);
-          if (bId && addVerse(data, bId, +m[2], +m[3], m[4])) { lastB = bId; lastC = +m[2]; lastV = +m[3]; count++; continue; }
+          const bId = resolveBookWithPrefix(m[1], m[2], headerBook);
+          if (bId && addVerse(data, bId, +m[3], +m[4], m[5])) { lastB = bId; lastC = +m[3]; lastV = +m[4]; count++; continue; }
         }
+
+        m = line.match(reRefOnly);
+        if (m) {
+          const bId = resolveBookWithPrefix(m[1], m[2], headerBook);
+          if (bId) { lastB = bId; lastC = +m[3]; lastV = +m[4]; continue; }
+        }
+
         if (lastB && lastC && lastV) {
           const cMap = data.get(lastB)?.get(lastC);
           if (cMap?.has(lastV)) cMap.set(lastV, cMap.get(lastV) + '\n' + line);
+          else if (addVerse(data, lastB, lastC, lastV, line)) count++;
         }
       }
       return { data, count };
     }
 
-    // SQLite3 파일을 실제로 열 때만 sql.js를 지연 로드 (초기 페이지 로드 시 외부 CDN 요청 0)
     function loadScriptOnce(src) {
       return new Promise((resolve, reject) => {
         if (typeof window.initSqlJs === 'function') return resolve();
         const s = document.createElement('script');
-        s.src = src;
-        s.async = true;
+        s.src = src; s.async = true;
         s.onload = () => resolve();
-        s.onerror = () => reject(new Error('SQLite 엔진(sql.js)을 불러오지 못했습니다. SQLite3 형식(.bdb/.cdb/.sdb)을 처음 열 때는 인터넷 연결이 필요합니다.'));
+        s.onerror = () => reject(new Error('이 파일 형식을 열기 위한 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'));
         document.head.appendChild(s);
       });
     }
@@ -1704,12 +1549,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         await loadScriptOnce(SQLJS_CDN_BASE + 'sql-wasm.js');
         return window.initSqlJs({ locateFile: f => SQLJS_CDN_BASE + f });
       })();
-      try {
-        return await state.sqlPromise;
-      } catch (e) {
-        state.sqlPromise = null;
-        throw e;
-      }
+      try { return await state.sqlPromise; }
+      catch (e) { state.sqlPromise = null; throw e; }
     }
 
     function pickBestColumn(cols, cands) {
@@ -1727,35 +1568,24 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         const tables = tablesRes.length ? tablesRes[0].values.map(r => String(r[0])) : [];
         const schemaSummary = [];
         let best = null;
-
         for (const t of tables) {
           const info = db.exec(`PRAGMA table_info("${t.replace(/"/g, '""')}")`);
           const cols = info.length ? info[0].values.map(r => String(r[1])) : [];
           schemaSummary.push(`${t}(${cols.join(', ')})`);
-
           const bookCol = pickBestColumn(cols, ['book', 'b', 'bnumber', 'book_id', 'bookid', 'bk', 'bnum']);
           const chCol = pickBestColumn(cols, ['chapter', 'c', 'cnumber', 'ch', 'chap', 'chapter_id', 'cnum']);
           const vCol = pickBestColumn(cols, ['verse', 'v', 'vnumber', 'vs', 'ver', 'verse_id', 'vnum', 'fverse']);
           const textCol = pickBestColumn(cols, ['btext', 'ctext', 'stext', 'text', 'content', 'scripture', 'commentary', 'body', 'desc', 't', 'data', 'msg']);
-
           if (bookCol && chCol && textCol) {
-            let score = 10 + (vCol ? 10 : 0) + (/doc|verse|comment|strong|script|text|data/i.test(t) ? 5 : 0);
+            const score = 10 + (vCol ? 10 : 0) + (/doc|verse|comment|strong|script|text|data/i.test(t) ? 5 : 0);
             if (!best || score > best.score) best = { table: t, bookCol, chCol, vCol, textCol, score };
           }
         }
-
-        if (!best) {
-          return { ok: false, error: 'SQLite3 파일은 열렸으나 데이터/주석 테이블 구조(책·장·절·본문)를 자동 인식하지 못했습니다.', schemaSummary };
-        }
-
+        if (!best) return { ok: false, error: '이 파일의 표 구조를 자동으로 알아보지 못했어요.', schemaSummary };
         const safeT = best.table.replace(/"/g, '""');
-        const selCols = best.vCol
-          ? `"${best.bookCol}", "${best.chCol}", "${best.vCol}", "${best.textCol}"`
-          : `"${best.bookCol}", "${best.chCol}", 1, "${best.textCol}"`;
+        const selCols = best.vCol ? `"${best.bookCol}","${best.chCol}","${best.vCol}","${best.textCol}"` : `"${best.bookCol}","${best.chCol}",1,"${best.textCol}"`;
         const q = db.exec(`SELECT ${selCols} FROM "${safeT}"`);
-        const data = new Map();
-        let count = 0;
-
+        const data = new Map(); let count = 0;
         if (q.length) {
           for (const row of q[0].values) {
             const bId = resolveBookId(row[0]);
@@ -1764,11 +1594,7 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
             if (bId && ch && row[3] != null && addVerse(data, bId, ch, v, String(row[3]))) count++;
           }
         }
-        return {
-          ok: count > 0, data, count, schemaSummary,
-          matched: `${best.table} [${best.bookCol}, ${best.chCol}, ${best.vCol || '없음→1'}, ${best.textCol}]`,
-          error: count > 0 ? null : '테이블에서 유효한 유효한 항목 데이터를 찾지 못했습니다.'
-        };
+        return { ok: count > 0, data, count, schemaSummary, matched: `${best.table}`, error: count > 0 ? null : '읽을 수 있는 내용이 없어요.' };
       } finally { db.close(); }
     }
 
@@ -1795,59 +1621,48 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       };
 
       if (magic === 'zip') {
-        base.error = 'ZIP 압축 파일입니다. 압축을 먼저 푼 뒤 안의 .bdb / .cdb / .sdb 파일을 선택해 주세요.';
-        base.kind = 'unsupported';
-        return base;
+        base.error = '압축 파일이에요. 먼저 압축을 푼 뒤 폴더를 골라 주세요.';
+        base.kind = 'unsupported'; return base;
       }
       if (magic === 'gzip') {
-        base.error = 'GZIP 압축 바이너리 파일입니다. 현재 지원하지 않는 압축 형식입니다.';
-        base.kind = 'unsupported';
-        return base;
+        base.error = '아직 열 수 없는 압축 형식이에요.';
+        base.kind = 'unsupported'; return base;
       }
       if (magic === 'sqlite3') {
-        base.format = 'SQLite3 DB';
-        base.encoding = 'SQLite3 Binary';
+        base.format = 'DB 파일'; base.encoding = 'Binary DB';
         try {
           const res = await parseSqlite(u8);
           base.diagnostics.schema = res.schemaSummary || [];
           base.diagnostics.matched = res.matched || null;
           if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; }
           else base.error = res.error;
-        } catch (err) {
-          base.error = err.message || 'SQLite3 파일 분석 중 오류가 발생했습니다.';
-        }
+        } catch (err) { base.error = err.message || '파일을 열지 못했어요.'; }
         return base;
       }
       if (magic !== 'utf16le-bom' && magic !== 'utf16be-bom' && isLikelyBinaryText(u8)) {
-        base.format = '알 수 없는 바이너리/암호화';
-        base.encoding = '바이너리';
-        base.error = '현재 지원하지 않는 암호화 또는 전용 바이너리 형식입니다. 깨진 글자를 표시하지 않도록 안전하게 차단했습니다.';
+        base.format = '미지원 형식'; base.encoding = 'Binary';
+        base.error = '현재 지원하지 않는 암호화 또는 특수 형식 파일이에요.';
         return base;
       }
 
       const decoded = decodeTextSafe(u8, magic);
-      base.format = '평문 텍스트';
-      base.encoding = decoded.encoding;
+      base.format = '글자 파일'; base.encoding = decoded.encoding;
       const parsed = parsePlainText(decoded.text);
-      if (parsed.count > 0) {
-        base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count;
-      } else {
-        base.error = `인코딩(${decoded.encoding})은 읽었으나 "창 1:1 본문" 형식의 데이터 항목을 찾지 못했습니다.`;
-      }
+      if (parsed.count > 0) { base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count; }
+      else base.error = '읽을 수 있는 본문 줄(예: 01창 1:1 내용 또는 창 1:1 내용)을 찾지 못했어요.';
       return base;
     }
 
     async function handleFileList(fileList) {
       const targetExts = new Set(['bdb', 'cdb', 'sdb', 'btx', 'ctx', 'txt', 'db', 'sqlite', 'sqlite3']);
       const files = Array.from(fileList).filter(f => targetExts.has((f.name.split('.').pop() || '').toLowerCase()));
-      if (!files.length) { showToast('선택한 위치에 .bdb / .cdb / .sdb 파일이 없습니다.', 'error'); return; }
+      if (!files.length) { showToast('이 폴더에 열 수 있는 파일이 없어요.', 'error'); return; }
 
       $('loadingBox').classList.remove('hidden');
       let okCount = 0, errCount = 0;
       const added = [];
-
       for (let i = 0; i < files.length; i++) {
-        $('loadingTitle').textContent = `파일 분석 중 (${i + 1} / ${files.length})`;
+        $('loadingTitle').textContent = `파일을 읽는 중이에요 (${i + 1} / ${files.length})`;
         $('loadingSub').textContent = files[i].name;
         const parsed = await processFile(files[i]);
         added.push(parsed);
@@ -1860,20 +1675,20 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
 
       syncAfterLoad(true);
-      showToast(`${okCount}개 로드 완료` + (errCount ? `, ${errCount}개 진단 필요` : ''), okCount ? 'ok' : 'error');
+      showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
       if (okCount === 0 && errCount > 0) openModal('modalFiles');
     }
 
     // ------------------------------------------------------------------
-    // 5. 화면 구성 미리보기 (저작권 본문 0자 — UI 구조 안내 전용)
+    // Demo Mode (no copyrighted text)
     // ------------------------------------------------------------------
     function startDemoMode() {
       state.isDemo = true;
       const mkDemoDoc = (label) => {
         const m = new Map(), b = new Map(), c = new Map();
-        c.set(1, `[미리보기 안내 - ${label}] 실제 데이터 본문은 저작권 보호를 위해 포함되어 있지 않습니다. 내 PC의 .bdb 파일을 불러오면 이 자리에 해당 역본의 본문이 표시됩니다.`);
-        c.set(2, `[UI 기능 안내] 상단 '대조' 버튼으로 여러 역본을 나란히 비교하거나, '주석·원어' 버튼으로 .cdb / .sdb 연동 패널을 열 수 있습니다.`);
-        c.set(3, `[검색·북마크 안내] 각 절의 복사·북마크·메모 버튼은 모두 내 브라우저(localStorage)에서만 동작하며 서버로 전송되지 않습니다.`);
+        c.set(1, `[미리 보기 - ${label}] 실제 본문은 들어 있지 않아요. 내 컴퓨터의 폴더를 열면 이곳에 내용이 보여요.`);
+        c.set(2, `[쉬운 기능] 위의 '단어 찾기'에 원하는 말을 쓰고 엔터를 누르면 바로 찾아줘요.`);
+        c.set(3, `[같이 보기] 위의 1 / 2 / 3 / 4 버튼을 누르면 여러 파일을 한꺼번에 비교해서 볼 수 있어요.`);
         b.set(1, c); m.set(1, b);
         return m;
       };
@@ -1882,24 +1697,22 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         c.set(1, txt); b.set(1, c); m.set(1, b);
         return m;
       };
-
       state.sources = [
-        { id: 'demo_bdb_1', name: '샘플_A (빈 안내).bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoDoc('파일 A'), verseCount: 3 },
-        { id: 'demo_bdb_2', name: '샘플_B (빈 안내).bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoDoc('파일 B'), verseCount: 3 },
-        { id: 'demo_bdb_3', name: '샘플_C (빈 안내).bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoDoc('파일 C'), verseCount: 3 },
-        { id: 'demo_bdb_4', name: '샘플_D (빈 안내).bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoDoc('파일 D'), verseCount: 3 },
-        { id: 'demo_cdb', name: '샘플주석 (빈 안내).cdb', ext: 'cdb', kind: 'cdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoSide('[주석 패널 미리보기] 실제 주석 파일(.cdb)을 불러오면 현재 권·장·절에 맞는 내용이 이곳에 자동 연동됩니다.'), verseCount: 1 },
-        { id: 'demo_sdb', name: '샘플원어 (빈 안내).sdb', ext: 'sdb', kind: 'sdb', size: 0, format: '데모(본문 없음)', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: 'UI 미리보기 전용' }, data: mkDemoSide('[원어/스트롱코드 미리보기] H0001 G0001 같은 원어 코드가 강조 표시됩니다. 실제 .sdb 파일을 불러오면 내용이 표시됩니다.'), verseCount: 1 }
+        { id: 'demo_1', name: '샘플_A.bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoDoc('파일 A'), verseCount: 3 },
+        { id: 'demo_2', name: '샘플_B.bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoDoc('파일 B'), verseCount: 3 },
+        { id: 'demo_3', name: '샘플_C.bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoDoc('파일 C'), verseCount: 3 },
+        { id: 'demo_4', name: '샘플_D.bdb', ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoDoc('파일 D'), verseCount: 3 },
+        { id: 'demo_cdb', name: '샘플주석.cdb', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoSide('[주석 미리 보기] 주석 파일을 함께 열면 지금 보는 곳의 설명이 나타나요.'), verseCount: 1 },
+        { id: 'demo_sdb', name: '샘플원어.sdb', ext: 'sdb', kind: 'sdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null, matched: null }, data: mkDemoSide('[원어 미리 보기] H0001 G0001 같은 번호가 보기 좋게 표시돼요.'), verseCount: 1 }
       ];
       state.compareCount = 2;
-      state.compareIds = ['demo_bdb_1', 'demo_bdb_2', 'demo_bdb_3', 'demo_bdb_4'];
-      state.sidePanelOpen = true;
+      state.compareIds = ['demo_1', 'demo_2', 'demo_3', 'demo_4'];
       state.book = 1; state.chapter = 1; state.selectedVerse = 1;
-      syncAfterLoad();
+      syncAfterLoad(false);
     }
 
     // ------------------------------------------------------------------
-    // 6. 렌더링
+    // Rendering
     // ------------------------------------------------------------------
     function getValidSources(kind) { return state.sources.filter(s => s.status === 'ok' && s.kind === kind); }
     function highlightStrong(escaped) { return escaped.replace(/\b([HG]\d{1,5})\b/g, '<span class="strong-code">$1</span>'); }
@@ -1912,15 +1725,13 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       if (!state.compareIds.length) state.compareIds.push(state.primaryDocId || docs[0].id);
       while (state.compareIds.length < target && docs.length > state.compareIds.length) {
         const next = docs.find(d => !state.compareIds.includes(d.id));
-        if (next) state.compareIds.push(next.id);
-        else break;
+        if (next) state.compareIds.push(next.id); else break;
       }
-      // If user asks for more columns than loaded docs, fill remaining with primary so dropdowns stay editable
       if (state.compareIds.length > target) state.compareIds = state.compareIds.slice(0, target);
       if (state.compareIds.length) state.primaryDocId = state.compareIds[0];
     }
 
-    function applySavedSessionToLoadedFiles() {
+    function applySavedSession() {
       if (state.isDemo || !state.savedSession) return false;
       const ss = state.savedSession;
       const docs = getValidSources('bdb');
@@ -1928,16 +1739,13 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       if (ss.compareLayout === 'side' || ss.compareLayout === 'stack') state.compareLayout = ss.compareLayout;
       if (typeof ss.sidePanelOpen === 'boolean') state.sidePanelOpen = ss.sidePanelOpen;
       if (ss.sideTab === 'cdb' || ss.sideTab === 'sdb') state.sideTab = ss.sideTab;
-
       if (Array.isArray(ss.compareNames) && ss.compareNames.length) {
-        const mapped = ss.compareNames
-          .map(nm => docs.find(d => d.name === nm)?.id)
-          .filter(Boolean);
+        const mapped = ss.compareNames.map(nm => docs.find(d => d.name === nm)?.id).filter(Boolean);
         if (mapped.length) state.compareIds = mapped;
       }
       if (ss.primaryDocName) {
-        const found = docs.find(d => d.name === ss.primaryDocName);
-        if (found) state.primaryDocId = found.id;
+        const f = docs.find(d => d.name === ss.primaryDocName);
+        if (f) state.primaryDocId = f.id;
       }
       if (ss.book >= 1 && ss.book <= 66) state.book = ss.book;
       if (ss.chapter >= 1) state.chapter = ss.chapter;
@@ -1945,9 +1753,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       return true;
     }
 
-    function syncAfterLoad(restoreFromSaved = false) {
-      let didRestore = false;
-      if (restoreFromSaved) didRestore = applySavedSessionToLoadedFiles();
+    function syncAfterLoad(restore = false) {
+      const didRestore = restore ? applySavedSession() : false;
       const docs = getValidSources('bdb');
       if (docs.length && !docs.some(b => b.id === state.primaryDocId)) state.primaryDocId = docs[0].id;
       ensureCompareSlots();
@@ -1967,13 +1774,13 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       }
       if (docs.length || getValidSources('cdb').length || getValidSources('sdb').length) switchView('reader');
       renderToolbar(); renderChapter(); renderSidePanel(); renderFilesModal();
+
       if (didRestore && state.savedSession && state.view === 'reader') {
         const targetY = Number(state.savedSession.scrollY || 0);
         const targetV = Number(state.savedSession.verse || 1);
         setTimeout(() => {
-          if (targetY > 40) {
-            window.scrollTo({ top: targetY, behavior: 'auto' });
-          } else if (targetV > 1) {
+          if (targetY > 40) window.scrollTo({ top: targetY, behavior: 'auto' });
+          else if (targetV > 1) {
             const el = document.getElementById(`verse-${targetV}`);
             if (el) el.scrollIntoView({ behavior: 'auto', block: 'center' });
           }
@@ -1986,14 +1793,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const isR = view === 'reader';
       $('onboardingView').classList.toggle('hidden', isR);
       $('readerView').classList.toggle('hidden', !isR);
-      $('btnHeaderPickFolder').classList.toggle('hidden', !isR);
       $('moreMenuWrap').classList.toggle('hidden', !isR && !state.sources.length);
       $('moreMenu').classList.add('hidden');
-
-      const badge = $('modeBadge');
-      if (isR && state.isDemo) { badge.textContent = '화면 구성 미리보기'; badge.classList.remove('hidden'); }
-      else if (isR) { badge.textContent = `${state.sources.filter(s => s.status === 'ok').length}개 파일`; badge.classList.remove('hidden'); }
-      else badge.classList.add('hidden');
     }
 
     function renderToolbar() {
@@ -2002,41 +1803,36 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       $('chapterTitle').textContent = `${bObj.name} ${state.chapter}장`;
 
       const docs = getValidSources('bdb');
-      const sel = $('selectPrimaryDoc');
-      sel.innerHTML = '';
+      const sel = $('selectPrimaryDoc'); sel.innerHTML = '';
       if (!docs.length) {
-        const o = document.createElement('option'); o.value = ''; o.textContent = '역본(.bdb) 없음'; sel.appendChild(o);
+        const o = document.createElement('option'); o.textContent = '파일 없음'; sel.appendChild(o);
       } else {
-        docs.forEach(b => {
-          const o = document.createElement('option');
-          o.value = b.id;
-          o.textContent = b.name.replace(/\.[^.]+$/, '');
-          if (b.id === state.primaryDocId) o.selected = true;
+        docs.forEach(d => {
+          const o = document.createElement('option'); o.value = d.id;
+          o.textContent = d.name.replace(/\.[^.]+$/, '');
+          if (d.id === state.primaryDocId) o.selected = true;
           sel.appendChild(o);
         });
       }
+      sel.classList.toggle('hidden', state.compareCount > 1 || docs.length < 2);
 
       document.querySelectorAll('[data-cols-btn]').forEach(btn => {
         btn.classList.toggle('active', +btn.getAttribute('data-cols-btn') === state.compareCount);
       });
-      $('selectPrimaryDoc').classList.toggle('hidden', state.compareCount > 1);
       $('compareBar').classList.toggle('hidden', state.compareCount <= 1 || !docs.length);
       $('btnLayoutSide').classList.toggle('active', state.compareLayout === 'side');
       $('btnLayoutStack').classList.toggle('active', state.compareLayout === 'stack');
 
-      const slots = $('compareSlots');
-      slots.innerHTML = '';
+      const slots = $('compareSlots'); slots.innerHTML = '';
       if (state.compareCount > 1 && docs.length) {
         for (let i = 0; i < state.compareCount; i++) {
-          const wrap = document.createElement('div');
-          wrap.className = 'compare-slot';
+          const wrap = document.createElement('div'); wrap.className = 'compare-slot';
           const lbl = document.createElement('span');
-          lbl.style.cssText = 'font-size:11px;font-weight:700;color:var(--text-muted);';
-          lbl.textContent = `열 ${i + 1}`;
+          lbl.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-muted);';
+          lbl.textContent = `${i + 1}번`;
           const selSlot = document.createElement('select');
           docs.forEach(d => {
-            const o = document.createElement('option');
-            o.value = d.id;
+            const o = document.createElement('option'); o.value = d.id;
             o.textContent = d.name.replace(/\.[^.]+$/, '');
             if (state.compareIds[i] === d.id) o.selected = true;
             selSlot.appendChild(o);
@@ -2055,17 +1851,14 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         }
       }
 
-      $('btnToggleSidePanel').classList.toggle('btn-active', state.sidePanelOpen);
       $('sidePanel').classList.toggle('hidden', !state.sidePanelOpen);
     }
 
     function renderChapter() {
-      const container = $('versesContainer');
-      container.innerHTML = '';
+      const container = $('versesContainer'); container.innerHTML = '';
       const docs = getValidSources('bdb');
       if (!docs.length) {
-        container.innerHTML = '<div class="surface" style="padding:28px;text-align:center;font-size:13.5px;color:var(--text-secondary);">불러온 본문 데이터(.bdb) 파일이 없습니다. 상단 <strong>파일/진단</strong>에서 파일을 추가해 주세요.</div>';
-        $('verseCountBadge').textContent = '';
+        container.innerHTML = '<div style="padding:36px;text-align:center;font-size:15px;color:var(--text-secondary);background:var(--bg-surface);border:1px solid var(--border-color);border-radius:16px;">아직 열린 본문 파일이 없어요. 오른쪽 위 <strong>더보기 → 다른 폴더 열기</strong>를 눌러 보세요.</div>';
         return;
       }
 
@@ -2077,11 +1870,10 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const vSet = new Set();
       active.forEach(s => { const cm = s.data.get(state.book)?.get(state.chapter); if (cm) for (const v of cm.keys()) vSet.add(v); });
       const verses = Array.from(vSet).sort((a, b) => a - b);
-      $('verseCountBadge').textContent = verses.length ? `${verses.length}절` : '데이터 없음';
-
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+
       if (!verses.length) {
-        container.innerHTML = `<div class="surface" style="padding:28px;text-align:center;font-size:13.5px;color:var(--text-secondary);">선택한 역본에 <strong>${escapeHtml(bObj.name)} ${state.chapter}장</strong> 데이터가 없습니다.</div>`;
+        container.innerHTML = `<div style="padding:36px;text-align:center;font-size:15px;color:var(--text-secondary);background:var(--bg-surface);border:1px solid var(--border-color);border-radius:16px;">이 파일에는 <strong>${escapeHtml(bObj.name)} ${state.chapter}장</strong> 내용이 없어요.</div>`;
         return;
       }
 
@@ -2104,27 +1896,27 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         const left = document.createElement('div'); left.style.cssText = 'display:flex;align-items:center;gap:6px;';
         const num = document.createElement('span'); num.className = 'verse-num'; num.textContent = String(v);
         left.appendChild(num);
-        if (bm?.bookmarked) { const sp = document.createElement('span'); sp.textContent = '🔖'; sp.style.fontSize = '12px'; left.appendChild(sp); }
-        if (bm?.note) { const nm = document.createElement('span'); nm.className = 'badge'; nm.textContent = '메모'; nm.style.fontSize = '10px'; left.appendChild(nm); }
+        if (bm?.bookmarked) { const sp = document.createElement('span'); sp.textContent = '🔖'; left.appendChild(sp); }
+        if (bm?.note) { const nm = document.createElement('span'); nm.className = 'badge'; nm.textContent = '메모'; left.appendChild(nm); }
 
         const acts = document.createElement('div'); acts.className = 'verse-actions';
-        const btnCopy = document.createElement('button'); btnCopy.className = 'btn btn-soft btn-xs'; btnCopy.textContent = '복사';
+        const btnCopy = document.createElement('button'); btnCopy.className = 'btn btn-soft btn-sm'; btnCopy.textContent = '복사';
         btnCopy.addEventListener('click', () => {
           const lines = active.map(s => {
             const t = s.data.get(state.book)?.get(state.chapter)?.get(v) || '';
             return isCmp ? `[${s.name.replace(/\.[^.]+$/, '')}] ${t}` : t;
           }).filter(Boolean).join('\n');
-          copyText(`${bObj.abbr} ${state.chapter}:${v} ${lines}`, `${bObj.abbr} ${state.chapter}:${v} 복사됨`);
+          copyText(`${bObj.abbr} ${state.chapter}:${v} ${lines}`, `${bObj.abbr} ${state.chapter}:${v} 복사했어요.`);
         });
-        const btnBm = document.createElement('button'); btnBm.className = 'btn btn-soft btn-xs'; btnBm.textContent = bm?.bookmarked ? '해제' : '북마크';
+        const btnBm = document.createElement('button'); btnBm.className = 'btn btn-soft btn-sm'; btnBm.textContent = bm?.bookmarked ? '해제' : '저장';
         btnBm.addEventListener('click', () => {
           const cur = state.bookmarks[key] || { book: state.book, chapter: state.chapter, verse: v, bookmarked: false, note: '' };
           cur.bookmarked = !cur.bookmarked; cur.updatedAt = new Date().toISOString();
           if (!cur.bookmarked && !cur.note) delete state.bookmarks[key]; else state.bookmarks[key] = cur;
           saveBookmarks(); renderChapter();
-          showToast(cur.bookmarked ? '북마크에 저장했습니다.' : '북마크를 해제했습니다.');
+          showToast(cur.bookmarked ? '북마크에 저장했어요.' : '북마크를 해제했어요.');
         });
-        const btnNote = document.createElement('button'); btnNote.className = 'btn btn-soft btn-xs'; btnNote.textContent = bm?.note ? '메모보기' : '메모';
+        const btnNote = document.createElement('button'); btnNote.className = 'btn btn-soft btn-sm'; btnNote.textContent = '메모';
         btnNote.addEventListener('click', () => openNoteModal(state.book, state.chapter, v));
 
         acts.append(btnCopy, btnBm, btnNote);
@@ -2133,16 +1925,14 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
 
         if (isCmp) {
           const grid = document.createElement('div');
-          const cls = state.compareLayout === 'stack' ? 'stacked' : `cols-${Math.min(4, active.length)}`;
-          grid.className = 'compare-grid ' + cls;
+          grid.className = 'compare-grid ' + (state.compareLayout === 'stack' ? 'stacked' : `cols-${Math.min(4, active.length)}`);
           active.forEach(s => {
             const cell = document.createElement('div'); cell.className = 'compare-cell';
             const tag = document.createElement('div'); tag.className = 'compare-tag truncate'; tag.textContent = s.name.replace(/\.[^.]+$/, '');
             const txt = document.createElement('div'); txt.className = 'verse-text';
             const raw = s.data.get(state.book)?.get(state.chapter)?.get(v) || '';
-            txt.innerHTML = raw ? highlightStrong(escapeHtml(raw)) : '<span style="font-size:12px;color:var(--text-muted);">(해당 절 없음)</span>';
-            cell.append(tag, txt);
-            grid.appendChild(cell);
+            txt.innerHTML = raw ? highlightStrong(escapeHtml(raw)) : '<span style="font-size:13px;color:var(--text-muted);">(내용 없음)</span>';
+            cell.append(tag, txt); grid.appendChild(cell);
           });
           row.appendChild(grid);
         } else {
@@ -2171,8 +1961,8 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const sel = $('selectSideSource'); sel.innerHTML = '';
       const content = $('sidePanelContent');
       if (!list.length) {
-        const o = document.createElement('option'); o.textContent = isCdb ? '주석(.cdb) 없음' : '원어코드(.sdb) 없음'; sel.appendChild(o);
-        content.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:28px 10px;">불러온 ${isCdb ? '주석(.cdb)' : '원어코드(.sdb)'} 파일이 없습니다.<br />상단 <strong>파일/진단 → + 파일 추가</strong>로 불러오세요.</div>`;
+        const o = document.createElement('option'); o.textContent = isCdb ? '주석 파일 없음' : '원어 파일 없음'; sel.appendChild(o);
+        content.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:14px;padding:30px 10px;">열린 ${isCdb ? '주석' : '원어'} 파일이 없어요.</div>`;
         return;
       }
       if (!list.some(s => s.id === state.sideSourceId)) state.sideSourceId = list[0].id;
@@ -2183,29 +1973,26 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const active = list.find(s => s.id === state.sideSourceId) || list[0];
       const chMap = active.data.get(state.book)?.get(state.chapter);
       if (!chMap?.size) {
-        content.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12.5px;padding:28px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장에 해당하는 항목이 없습니다.</div>`;
+        content.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:14px;padding:30px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`;
         return;
       }
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
       if (selTxt) {
-        html += `<div style="padding:12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:4px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line">${highlightStrong(escapeHtml(selTxt))}</div></div>`;
-      } else {
-        html += `<div style="font-size:11.5px;color:var(--text-muted);">선택된 ${state.selectedVerse}절 항목이 없어, 이 장의 다른 항목을 표시합니다.</div>`;
+        html += `<div style="padding:12px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:13px;font-weight:700;color:var(--accent-text);margin-bottom:4px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line">${highlightStrong(escapeHtml(selTxt))}</div></div>`;
       }
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
-        html += `<div class="subtle-box" style="padding:10px;"><div style="font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:12.5px;">${highlightStrong(escapeHtml(chMap.get(vk)))}</div></div>`;
+        html += `<div style="padding:10px;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:13.5px;">${highlightStrong(escapeHtml(chMap.get(vk)))}</div></div>`;
       });
       content.innerHTML = html;
     }
 
     // ------------------------------------------------------------------
-    // 7. 이동·검색·북마크·진단
+    // Navigation & Search
     // ------------------------------------------------------------------
     function navigateTo(bookId, ch, v = 1) {
-      const bObj = BOOK_MAP_BY_ID.get(bookId);
-      if (!bObj) return;
+      const bObj = BOOK_MAP_BY_ID.get(bookId); if (!bObj) return;
       state.book = bookId;
       state.chapter = Math.max(1, Math.min(bObj.ch, ch));
       state.selectedVerse = Math.max(1, v || 1);
@@ -2214,17 +2001,14 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         const el = document.getElementById(`verse-${v}`);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.classList.remove('flash-verse');
-          void el.offsetWidth;
-          el.classList.add('flash-verse');
+          el.classList.remove('flash-verse'); void el.offsetWidth; el.classList.add('flash-verse');
         }
       }, 60);
       else window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function stepChapter(delta) {
-      const bObj = BOOK_MAP_BY_ID.get(state.book);
-      if (!bObj) return;
+      const bObj = BOOK_MAP_BY_ID.get(state.book); if (!bObj) return;
       let nc = state.chapter + delta, nb = state.book;
       if (nc < 1) { if (nb > 1) { nb--; nc = BOOK_MAP_BY_ID.get(nb).ch; } else return; }
       else if (nc > bObj.ch) { if (nb < 66) { nb++; nc = 1; } else return; }
@@ -2232,17 +2016,16 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     }
 
     function handleQuickJump(str) {
-      const s = String(str || '').trim();
-      if (!s) return false;
+      const s = String(str || '').trim(); if (!s) return false;
       if (/^\d+$/.test(s)) { navigateTo(state.book, state.chapter, +s); return true; }
       let m = s.match(/^(\d+)\s*[:.,^장]\s*(\d*)$/);
       if (m) { navigateTo(state.book, +m[1], m[2] ? +m[2] : 1); return true; }
-      m = s.match(/^([가-힣a-zA-Z0-9]+?)\s*(\d*)(?:\s*[:.,^장]\s*(\d+))?$/);
+      m = s.match(/^(?:(\d{1,3})\s*)?([가-힣a-zA-Z][가-힣a-zA-Z0-9]*)\s*(\d*)(?:\s*[:.,^장]\s*(\d+))?$/);
       if (m) {
-        const bId = resolveBookId(m[1]);
-        if (bId) { navigateTo(bId, m[2] ? +m[2] : 1, m[3] ? +m[3] : 1); return true; }
+        const bId = resolveBookWithPrefix(m[1], m[2], 0);
+        if (bId) { navigateTo(bId, m[3] ? +m[3] : 1, m[4] ? +m[4] : 1); return true; }
       }
-      showToast('형식을 확인해 주세요. (예: 창 1:1, 시23, 요3:16)', 'error');
+      showToast('예: 창 1:1 또는 시 23 처럼 입력해 주세요.', 'error');
       return false;
     }
 
@@ -2256,26 +2039,23 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     function closeModal(id) { $(id).classList.add('hidden'); }
 
     function renderPicker() {
-      $('pickerTabOT').className = state.pickerTestament === 'OT' ? 'btn btn-accent btn-xs' : 'btn btn-soft btn-xs';
-      $('pickerTabNT').className = state.pickerTestament === 'NT' ? 'btn btn-accent btn-xs' : 'btn btn-soft btn-xs';
-      $('pickerTabOT').style.borderRadius = '0'; $('pickerTabNT').style.borderRadius = '0';
-
+      $('pickerTabOT').classList.toggle('active', state.pickerTestament === 'OT');
+      $('pickerTabNT').classList.toggle('active', state.pickerTestament === 'NT');
       const bg = $('pickerBooksGrid'); bg.innerHTML = '';
       BOOKS.filter(b => b.t === state.pickerTestament).forEach(b => {
         const btn = document.createElement('button');
-        btn.className = 'btn btn-xs truncate ' + (b.id === state.pickerBook ? 'btn-accent' : 'btn-soft');
-        btn.textContent = b.name; btn.title = b.name;
+        btn.className = 'btn btn-sm truncate ' + (b.id === state.pickerBook ? 'btn-primary' : 'btn-soft');
+        btn.style.minHeight = '42px'; btn.textContent = b.name;
         btn.addEventListener('click', () => { state.pickerBook = b.id; renderPicker(); });
         bg.appendChild(btn);
       });
-
       const sb = BOOK_MAP_BY_ID.get(state.pickerBook) || BOOKS[0];
       $('pickerSelectedBookLabel').textContent = sb.name;
       const cg = $('pickerChaptersGrid'); cg.innerHTML = '';
       for (let i = 1; i <= sb.ch; i++) {
         const btn = document.createElement('button');
-        btn.className = 'btn btn-xs ' + (sb.id === state.book && i === state.chapter ? 'btn-accent' : 'btn-soft');
-        btn.textContent = String(i);
+        btn.className = 'btn btn-sm ' + (sb.id === state.book && i === state.chapter ? 'btn-primary' : 'btn-soft');
+        btn.style.minHeight = '42px'; btn.textContent = String(i);
         btn.addEventListener('click', () => { navigateTo(sb.id, i, 1); closeModal('modalPicker'); });
         cg.appendChild(btn);
       }
@@ -2286,7 +2066,7 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const scope = $('selectSearchScope').value;
       const box = $('searchResults'), meta = $('searchMeta');
       box.innerHTML = '';
-      if (!q) { renderRecentSearches(); meta.textContent = '검색어를 입력해 주세요. (여러 단어는 공백으로 구분하면 모두 포함된 항목만 찾습니다)'; return; }
+      if (!q) { renderRecentSearches(); meta.textContent = '찾고 싶은 단어를 입력해 주세요.'; return; }
 
       addRecentSearch(q);
       const terms = q.split(/\s+/).filter(Boolean);
@@ -2301,11 +2081,9 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
           for (const [ch, cm] of bm.entries()) {
             for (const [v, txt] of cm.entries()) {
               const lower = txt.toLowerCase();
-              let matched = true;
-              for (let ti = 0; ti < termsLower.length; ti++) {
-                if (!lower.includes(termsLower[ti])) { matched = false; break; }
-              }
-              if (matched) {
+              let ok = true;
+              for (let i = 0; i < termsLower.length; i++) { if (!lower.includes(termsLower[i])) { ok = false; break; } }
+              if (ok) {
                 total++;
                 if (hits.length < 200) hits.push({ s, bId, ch, v, txt });
                 if (hits.length >= 200 && total >= 600) break outer;
@@ -2314,23 +2092,14 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
           }
         }
       }
-
-      const modeText = terms.length > 1 ? ` · AND 조건(${terms.length}개 단어)` : '';
-      meta.textContent = total
-        ? `"${q}" 검색 결과: ${total}건${modeText}` + (total > 200 ? ' (상위 200건 표시)' : '')
-        : `"${q}"에 대한 검색 결과가 없습니다.`;
-
-      const sortedTerms = [...terms].sort((a, b) => b.length - a.length);
-      const pattern = sortedTerms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-      const re = new RegExp(pattern, 'gi');
+      meta.textContent = total ? `"${q}" — ${total}곳에서 찾았어요` + (total > 200 ? ' (앞 200곳 표시)' : '') : `"${q}" 단어를 찾지 못했어요.`;
+      const re = new RegExp([...terms].sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
 
       hits.forEach(h => {
         const bObj = BOOK_MAP_BY_ID.get(h.bId);
         const btn = document.createElement('button');
-        btn.className = 'subtle-box';
-        btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;';
-        const highlighted = escapeHtml(h.txt).replace(re, m => `<mark class="hl">${m}</mark>`);
-        btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:12px;color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:11px;color:var(--text-muted);">${escapeHtml(h.s.name.replace(/\.[^.]+$/, ''))}</span></div><div style="font-size:12.5px;line-height:1.5;color:var(--text-primary);">${highlighted}</div>`;
+        btn.style.cssText = 'width:100%;text-align:left;padding:12px 14px;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:12px;';
+        btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><strong style="font-size:14px;color:var(--accent);">${escapeHtml(bObj?.name || '')} ${h.ch}:${h.v}</strong><span style="font-size:12px;color:var(--text-muted);">${escapeHtml(h.s.name.replace(/\.[^.]+$/, ''))}</span></div><div style="font-size:15px;line-height:1.55;color:var(--text-primary);">${escapeHtml(h.txt).replace(re, m => `<mark class="hl">${m}</mark>`)}</div>`;
         btn.addEventListener('click', () => { state.primaryDocId = h.s.id; navigateTo(h.bId, h.ch, h.v); closeModal('modalSearch'); });
         box.appendChild(btn);
       });
@@ -2341,65 +2110,60 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       const bObj = BOOK_MAP_BY_ID.get(book);
       $('noteModalTitle').textContent = `${bObj?.name || ''} ${chapter}:${verse} 메모`;
       $('textareaNote').value = state.bookmarks[`${book}:${chapter}:${verse}`]?.note || '';
-      openModal('modalNote');
-      setTimeout(() => $('textareaNote').focus(), 40);
+      openModal('modalNote'); setTimeout(() => $('textareaNote').focus(), 40);
     }
 
     function renderBookmarksModal() {
       const box = $('bookmarksList'); box.innerHTML = '';
       const entries = Object.values(state.bookmarks).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
       if (!entries.length) {
-        box.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--text-muted);padding:28px 0;">저장된 북마크나 메모가 없습니다.</div>';
+        box.innerHTML = '<div style="text-align:center;font-size:14px;color:var(--text-muted);padding:28px 0;">아직 저장한 북마크나 메모가 없어요.</div>';
         return;
       }
       entries.forEach(item => {
         const bObj = BOOK_MAP_BY_ID.get(item.book);
         const card = document.createElement('div');
-        card.className = 'subtle-box';
-        card.style.cssText = 'padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;';
+        card.style.cssText = 'padding:12px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;';
         const left = document.createElement('button');
         left.style.cssText = 'background:transparent;border:0;text-align:left;cursor:pointer;flex:1;min-width:0;color:inherit;padding:0;';
-        left.innerHTML = `<div style="font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:2px;">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}</div>${item.note ? `<div class="whitespace-pre-line" style="font-size:12px;color:var(--text-secondary);">${escapeHtml(item.note)}</div>` : '<div style="font-size:11px;color:var(--text-muted);">북마크</div>'}`;
+        left.innerHTML = `<div style="font-size:14px;font-weight:700;color:var(--accent);">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}</div>${item.note ? `<div class="whitespace-pre-line" style="font-size:13.5px;color:var(--text-secondary);margin-top:3px;">${escapeHtml(item.note)}</div>` : ''}`;
         left.addEventListener('click', () => { navigateTo(item.book, item.chapter, item.verse); closeModal('modalBookmarks'); });
-        const del = document.createElement('button'); del.className = 'btn btn-soft btn-xs'; del.textContent = '삭제';
+        const del = document.createElement('button'); del.className = 'btn btn-soft btn-sm'; del.textContent = '삭제';
         del.addEventListener('click', () => { delete state.bookmarks[`${item.book}:${item.chapter}:${item.verse}`]; saveBookmarks(); renderBookmarksModal(); renderChapter(); });
-        card.append(left, del);
-        box.appendChild(card);
+        card.append(left, del); box.appendChild(card);
       });
     }
 
     function renderFilesModal() {
       const box = $('filesList'); box.innerHTML = '';
       if (!state.sources.length) {
-        box.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--text-muted);padding:28px 0;">불러온 파일이 없습니다.</div>';
+        box.innerHTML = '<div style="text-align:center;font-size:14px;color:var(--text-muted);padding:28px 0;">불러온 파일이 없어요.</div>';
         return;
       }
       state.sources.forEach(src => {
         const ok = src.status === 'ok';
         const card = document.createElement('div');
-        card.className = 'surface';
-        card.style.cssText = 'padding:12px;display:flex;flex-direction:column;gap:8px;';
+        card.style.cssText = 'padding:12px;background:var(--bg-surface);border:1px solid var(--border-color);border-radius:12px;display:flex;flex-direction:column;gap:8px;';
         card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div class="min-w-0">
-              <div class="truncate" style="font-size:13.5px;font-weight:700;">${escapeHtml(src.name)}</div>
-              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(src.kind.toUpperCase())} · ${escapeHtml(src.format)} · ${formatBytes(src.size)}</div>
+              <div class="truncate" style="font-size:14px;font-weight:700;">${escapeHtml(src.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${escapeHtml(src.format)} · ${formatBytes(src.size)}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <span class="badge ${ok ? 'badge-ok' : 'badge-err'}">${ok ? `정상 (${src.verseCount.toLocaleString()}건)` : '진단 필요'}</span>
-              <button data-remove-src="${escapeHtml(src.id)}" class="btn btn-soft btn-xs">제거</button>
+              <span class="badge ${ok ? 'badge-ok' : 'badge-err'}">${ok ? `${src.verseCount.toLocaleString()}줄` : '확인 필요'}</span>
+              <button data-remove-src="${escapeHtml(src.id)}" class="btn btn-soft btn-sm">빼기</button>
             </div>
           </div>
           ${src.error ? `<div class="alert-err">${escapeHtml(src.error)}</div>` : ''}
-          ${(!ok || src.diagnostics.schema?.length || src.diagnostics.hex) ? `
-            <details style="font-size:11.5px;" ${!ok ? 'open' : ''}>
-              <summary style="cursor:pointer;font-weight:600;color:var(--text-secondary);">파일 헤더 / 포맷 진단 보기</summary>
+          ${(!ok || src.diagnostics.hex) ? `
+            <details style="font-size:12px;" ${!ok ? 'open' : ''}>
+              <summary style="cursor:pointer;color:var(--text-muted);">자세한 정보 보기</summary>
               <div class="diag-pre font-mono">
-                <div><strong>형식:</strong> ${escapeHtml(src.format)} / <strong>인코딩:</strong> ${escapeHtml(src.encoding)} / <strong>크기:</strong> ${formatBytes(src.size)}</div>
-                ${src.diagnostics.matched ? `<div><strong>매칭 스키마:</strong> ${escapeHtml(src.diagnostics.matched)}</div>` : ''}
-                ${src.diagnostics.schema?.length ? `<div><strong>SQLite 테이블:</strong> ${escapeHtml(src.diagnostics.schema.join(' | '))}</div>` : ''}
-                ${src.diagnostics.hex ? `<div class="break-all"><strong>첫 64바이트(HEX):</strong> ${escapeHtml(src.diagnostics.hex)}</div>` : ''}
-                ${src.diagnostics.ascii ? `<div class="break-all"><strong>ASCII:</strong> ${escapeHtml(src.diagnostics.ascii)}</div>` : ''}
+                <div>형식: ${escapeHtml(src.format)} / 인코딩: ${escapeHtml(src.encoding)}</div>
+                ${src.diagnostics.schema?.length ? `<div>표: ${escapeHtml(src.diagnostics.schema.join(' | '))}</div>` : ''}
+                ${src.diagnostics.hex ? `<div class="break-all">앞부분(16진수): ${escapeHtml(src.diagnostics.hex)}</div>` : ''}
+                ${src.diagnostics.ascii ? `<div class="break-all">앞부분(문자): ${escapeHtml(src.diagnostics.ascii)}</div>` : ''}
               </div>
             </details>` : ''}
         `;
@@ -2409,13 +2173,13 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         btn.addEventListener('click', () => {
           state.sources = state.sources.filter(s => s.id !== btn.getAttribute('data-remove-src'));
           if (!state.sources.length) { closeModal('modalFiles'); switchView('onboarding'); }
-          else syncAfterLoad();
+          else syncAfterLoad(false);
         });
       });
     }
 
     // ------------------------------------------------------------------
-    // 8. 폴더 선택 / 이벤트 바인딩
+    // Folder Picking & Events
     // ------------------------------------------------------------------
     async function pickFolderSmart() {
       if (typeof window.showDirectoryPicker === 'function') {
@@ -2428,8 +2192,7 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
           if (err && err.name === 'AbortError') return;
         }
       }
-      $('inputFolder').value = '';
-      $('inputFolder').click();
+      $('inputFolder').value = ''; $('inputFolder').click();
     }
 
     async function readDirectoryHandle(dirHandle) {
@@ -2448,37 +2211,38 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
     async function initRecentFolder() {
       const handle = await getRecentDirHandle();
       if (handle && handle.name) {
-        let resumeSuffix = '';
-        if (state.savedSession && state.savedSession.book) {
+        let label = `보던 곳 이어 보기 (${handle.name})`;
+        if (state.savedSession?.book) {
           const bo = BOOK_MAP_BY_ID.get(state.savedSession.book);
-          if (bo) resumeSuffix = ` (${bo.abbr} ${state.savedSession.chapter}:${state.savedSession.verse || 1} 이어보기)`;
+          if (bo) label = `보던 곳 이어 보기 · ${bo.name} ${state.savedSession.chapter}장`;
         }
-        $('recentFolderLabel').textContent = `이전 폴더 이어 열기: ${handle.name}${resumeSuffix}`;
-        $('recentFolderWrap').classList.remove('hidden');
+        $('recentFolderLabel').textContent = label;
+        $('btnReopenRecent').classList.remove('hidden');
         $('btnReopenRecent').addEventListener('click', async () => {
           try {
             const perm = await handle.requestPermission({ mode: 'read' });
             if (perm === 'granted') await readDirectoryHandle(handle);
-            else showToast('폴더 읽기 권한이 거부되었습니다.', 'error');
-          } catch (_) { showToast('폴더를 다시 열 수 없습니다. 폴더 선택 버튼을 이용해 주세요.', 'error'); }
+            else showToast('폴더 열기 허용이 필요해요.', 'error');
+          } catch (_) { showToast('아래 [폴더 열기] 버튼을 눌러 주세요.', 'error'); }
         });
       }
     }
 
     function bindEvents() {
       $('ps1Preview').textContent = PS1_SCRIPT;
-      $('btnCopyPs1').addEventListener('click', () => copyText(PS1_SCRIPT, 'PowerShell 스크립트가 복사되었습니다.'));
+      $('btnCopyPs1').addEventListener('click', () => copyText(PS1_SCRIPT, '복사했어요.'));
       $('btnDownloadPs1').addEventListener('click', () => {
         const blob = new Blob(['\uFEFF' + PS1_SCRIPT], { type: 'text/plain;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'Find-BDB.ps1';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('Find-BDB.ps1 다운로드를 시작했습니다.', 'ok');
+        showToast('파일을 받았어요.', 'ok');
       });
 
       $('btnGoHome').addEventListener('click', () => switchView('onboarding'));
       $('btnPickFolder').addEventListener('click', pickFolderSmart);
+      $('btnMenuPickFolder').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); pickFolderSmart(); });
       $('btnPickFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
       $('btnAddMoreFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
       $('btnStartDemo').addEventListener('click', startDemoMode);
@@ -2490,31 +2254,32 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dropzone-active'); }));
       dz.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) handleFileList(e.dataTransfer.files); });
 
-      $('btnHeaderPickFolder').addEventListener('click', pickFolderSmart);
-      $('btnMoreMenu').addEventListener('click', e => {
-        e.stopPropagation();
-        $('moreMenu').classList.toggle('hidden');
+      $('btnFontDec').addEventListener('click', () => {
+        state.settings.fontSize = Math.max(14, state.settings.fontSize - 2);
+        saveSettings(); applySettings();
       });
-      document.addEventListener('click', e => {
-        if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
+      $('btnFontInc').addEventListener('click', () => {
+        state.settings.fontSize = Math.min(32, state.settings.fontSize + 2);
+        saveSettings(); applySettings();
       });
-      $('formInlineSearch').addEventListener('submit', e => {
-        e.preventDefault();
-        const q = $('inputInlineSearch').value.trim();
-        $('inputSearchQuery').value = q;
-        openModal('modalSearch');
-        if (q) runSearch();
+
+      $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); });
+      document.addEventListener('click', e => { if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden'); });
+
+      $('btnMenuSidePanel').addEventListener('click', () => {
+        $('moreMenu').classList.add('hidden');
+        state.sidePanelOpen = !state.sidePanelOpen;
+        renderToolbar(); renderSidePanel(); saveSession();
       });
-      $('btnOpenBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
-      $('btnOpenFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
-      $('btnOpenSettings').addEventListener('click', () => openModal('modalSettings'));
+      $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
+      $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
+
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => {
+        state.settings.theme = btn.getAttribute('data-theme-btn'); saveSettings(); applySettings();
+      }));
+
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
       document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.add('hidden'); }));
-
-      document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => { state.settings.theme = btn.getAttribute('data-theme-btn'); saveSettings(); applySettings(); }));
-      $('rangeFontSize').addEventListener('input', e => { state.settings.fontSize = +e.target.value; saveSettings(); applySettings(); });
-      $('rangeLineHeight').addEventListener('input', e => { state.settings.lineHeight = +e.target.value; saveSettings(); applySettings(); });
-      $('btnResetSettings').addEventListener('click', () => { state.settings = { theme: 'light', fontSize: 17, lineHeight: 1.85 }; saveSettings(); applySettings(); showToast('기본 설정으로 복원했습니다.'); });
 
       $('btnPrevChapter').addEventListener('click', () => stepChapter(-1));
       $('btnNextChapter').addEventListener('click', () => stepChapter(1));
@@ -2525,50 +2290,39 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       $('pickerTabOT').addEventListener('click', () => { state.pickerTestament = 'OT'; renderPicker(); });
       $('pickerTabNT').addEventListener('click', () => { state.pickerTestament = 'NT'; renderPicker(); });
 
-      $('formQuickJump').addEventListener('submit', e => { e.preventDefault(); if (handleQuickJump($('inputQuickJump').value)) $('inputQuickJump').value = ''; });
+      $('formInlineSearch').addEventListener('submit', e => {
+        e.preventDefault();
+        $('inputSearchQuery').value = $('inputInlineSearch').value.trim();
+        openModal('modalSearch');
+        if ($('inputSearchQuery').value) runSearch();
+      });
+      $('formSearch').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
       $('formModalJump').addEventListener('submit', e => { e.preventDefault(); if (handleQuickJump($('inputModalJump').value)) { $('inputModalJump').value = ''; closeModal('modalPicker'); } });
 
       $('selectPrimaryDoc').addEventListener('change', e => { state.primaryDocId = e.target.value; renderChapter(); saveSession(); });
-      document.querySelectorAll('[data-cols-btn]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const n = +btn.getAttribute('data-cols-btn');
-          const docs = getValidSources('bdb');
-          if (n > 1 && docs.length < 2) {
-            showToast('2개 이상 비교하려면 .bdb 파일을 2개 이상 불러와 주세요.');
-            return;
-          }
-          state.compareCount = n;
-          ensureCompareSlots();
-          renderToolbar();
-          renderChapter(); saveSession();
-        });
-      });
-      $('btnLayoutSide').addEventListener('click', () => {
-        state.compareLayout = 'side';
-        renderToolbar(); renderChapter(); saveSession();
-      });
-      $('btnLayoutStack').addEventListener('click', () => {
-        state.compareLayout = 'stack';
-        renderToolbar(); renderChapter(); saveSession();
-      });
-      $('btnToggleSidePanel').addEventListener('click', () => { state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
-      $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); });
+      document.querySelectorAll('[data-cols-btn]').forEach(btn => btn.addEventListener('click', () => {
+        const n = +btn.getAttribute('data-cols-btn');
+        const docs = getValidSources('bdb');
+        if (n > 1 && docs.length < 2) { showToast('같이 보려면 파일이 2개 이상 있어야 해요.'); return; }
+        state.compareCount = n; ensureCompareSlots(); renderToolbar(); renderChapter(); saveSession();
+      }));
+      $('btnLayoutSide').addEventListener('click', () => { state.compareLayout = 'side'; renderToolbar(); renderChapter(); saveSession(); });
+      $('btnLayoutStack').addEventListener('click', () => { state.compareLayout = 'stack'; renderToolbar(); renderChapter(); saveSession(); });
+
+      $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
       $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('selectSideSource').addEventListener('change', e => { state.sideSourceId = e.target.value; renderSidePanel(); });
 
       $('btnCopyChapter').addEventListener('click', () => {
         const docs = getValidSources('bdb');
-        const p = docs.find(b => b.id === state.primaryDocId) || docs[0];
-        if (!p) return;
+        const p = docs.find(b => b.id === state.primaryDocId) || docs[0]; if (!p) return;
         const bObj = BOOK_MAP_BY_ID.get(state.book);
-        const cm = p.data.get(state.book)?.get(state.chapter);
-        if (!cm?.size) return;
+        const cm = p.data.get(state.book)?.get(state.chapter); if (!cm?.size) return;
         const lines = Array.from(cm.keys()).sort((a, b) => a - b).map(v => `${v} ${cm.get(v)}`).join('\n');
-        copyText(`${bObj.name} ${state.chapter}장\n${lines}`, `${bObj.name} ${state.chapter}장 전체 복사됨`);
+        copyText(`${bObj.name} ${state.chapter}장\n${lines}`, `${bObj.name} ${state.chapter}장을 복사했어요.`);
       });
 
-      $('formSearch').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
       $('btnSaveNote').addEventListener('click', () => {
         if (!state.noteTarget) return;
         const { book, chapter, verse } = state.noteTarget;
@@ -2577,32 +2331,21 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
         const cur = state.bookmarks[key] || { book, chapter, verse, bookmarked: false, note: '' };
         cur.note = note; cur.updatedAt = new Date().toISOString();
         if (!cur.note && !cur.bookmarked) delete state.bookmarks[key]; else state.bookmarks[key] = cur;
-        saveBookmarks(); closeModal('modalNote'); renderChapter();
-        showToast('메모가 로컬에 저장되었습니다.', 'ok');
+        saveBookmarks(); closeModal('modalNote'); renderChapter(); showToast('메모를 저장했어요.', 'ok');
       });
       $('btnDeleteNote').addEventListener('click', () => {
         if (!state.noteTarget) return;
         const key = `${state.noteTarget.book}:${state.noteTarget.chapter}:${state.noteTarget.verse}`;
         if (state.bookmarks[key]) { state.bookmarks[key].note = ''; if (!state.bookmarks[key].bookmarked) delete state.bookmarks[key]; saveBookmarks(); }
-        closeModal('modalNote'); renderChapter(); showToast('메모가 삭제되었습니다.');
-      });
-      $('btnExportBookmarks').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state.bookmarks, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = 'b_viewer_bookmarks_notes.json';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('북마크·메모를 JSON 파일로 저장했습니다.', 'ok');
+        closeModal('modalNote'); renderChapter(); showToast('메모를 지웠어요.');
       });
 
       window.addEventListener('keydown', e => {
         const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target && e.target.tagName) || '');
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault();
-          if (state.view === 'reader') openModal('modalSearch');
-          return;
+          e.preventDefault(); if (state.view === 'reader') openModal('modalSearch'); return;
         }
-        if (e.key === 'Escape') { ['modalPicker', 'modalSearch', 'modalBookmarks', 'modalNote', 'modalFiles', 'modalSettings'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { ['modalPicker', 'modalSearch', 'modalBookmarks', 'modalNote', 'modalFiles'].forEach(closeModal); return; }
         if (!typing && state.view === 'reader') {
           if (e.key === 'ArrowLeft') stepChapter(-1);
           else if (e.key === 'ArrowRight') stepChapter(1);
@@ -2621,9 +2364,7 @@ Read-Host "\`n엔터 키를 누르면 창이 닫힙니다"`;
       clearTimeout(_scrollTimer);
       _scrollTimer = setTimeout(saveSession, 260);
     }, { passive: true });
-    window.addEventListener('beforeunload', () => {
-      if (state.view === 'reader' && !state.isDemo) saveSession();
-    });
+    window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
   })();
   </script>
 </body>
