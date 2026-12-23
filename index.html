@@ -628,6 +628,11 @@
               <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
               <div class="menu-divider"></div>
+              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
+                <span>한자 숨기기</span>
+                <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+              </label>
+              <div class="menu-divider"></div>
               <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
               <div class="theme-row">
                 <button data-theme-btn="light">밝게</button>
@@ -999,7 +1004,9 @@
       krv: '개역한글', kor_old: '개역한글', korold: '개역한글', k_old: '개역한글',
       rnksv: '새번역', nks: '새번역', sae: '새번역', kor_new: '새번역', kornew: '새번역',
       klb: '현대인의', modern: '현대인의',
-      easy: '쉬운말', esy: '쉬운말', kor_easy: '쉬운말', koreasy: '쉬운말',
+      easyword: '쉬운말', easy_word: '쉬운말', ew: '쉬운말', kor_ew: '쉬운말', korew: '쉬운말',
+      easy: '쉬운', esy: '쉬운', esyk: '쉬운', ez: '쉬운', kcb: '쉬운',
+      kor_easy: '쉬운', koreasy: '쉬운', kor_esy: '쉬운', koresy: '쉬운',
       kor_std: '표준새번역', korstd: '표준새번역', std: '표준새번역',
       hb: '공동번역', cnb: '공동번역', common: '공동번역', kor_com: '공동번역',
       kjb: '흠정역', kjv_kor: '흠정역', kor_kjv: '흠정역',
@@ -1041,11 +1048,17 @@
       const lower = stripped.toLowerCase();
       const compact = lower.replace(/[\s\-_.0-9]+/g, '');
       const withUnder = lower.replace(/[\s\-]+/g, '_').replace(/_?\d+$/g, '');
+      const tokens = lower.split(/[\s\-_.]+/).filter(Boolean);
+
+      // '쉬운말' vs '쉬운' 명확히 구분 (금지어 제거 후에도 섞이지 않도록 우선 판별)
+      const hasEasyWord = compact.includes('쉬운말') || compact.includes('easyword') || tokens.includes('ew') || tokens.includes('kew') || tokens.includes('korew') || withUnder === 'kor_ew';
+      if (hasEasyWord) return '쉬운말';
+      const hasEasy = compact.includes('쉬운') || compact.includes('easy') || compact.includes('esy') || tokens.includes('ez') || tokens.includes('kcb');
+      if (hasEasy) return '쉬운';
 
       if (TRANS_NAME_MAP[withUnder]) return TRANS_NAME_MAP[withUnder];
       if (TRANS_NAME_MAP[compact]) return TRANS_NAME_MAP[compact];
-      // 부분 토큰 매칭 (예: k_nkrv_2024, kor_easy_v2)
-      const tokens = lower.split(/[\s\-_.]+/).filter(Boolean);
+      // 부분 토큰 매칭 (예: k_nkrv_2024, kor_rev_v2)
       for (const tk of tokens) {
         if (TRANS_NAME_MAP[tk]) return TRANS_NAME_MAP[tk];
       }
@@ -1056,6 +1069,91 @@
       }
       const fallback = sanitizeDisplayText(stripped.replace(/\d+$/g, '')) || sanitizeDisplayText(base) || '번역본';
       return fallback;
+    }
+
+    function shortFileTag(fileName) {
+      const stem = String(fileName || '').replace(/\.[^.]+$/, '');
+      const cleaned = sanitizeDisplayText(stem) || stem;
+      return cleaned.length > 20 ? cleaned.slice(0, 20).trim() : cleaned;
+    }
+
+    function detectHasHanja(dataMap, sampleLimit = 100) {
+      if (!dataMap || typeof dataMap.values !== 'function') return false;
+      let checked = 0;
+      let hanjaCount = 0;
+      const reHanja = /[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g;
+      for (const chMap of dataMap.values()) {
+        if (!chMap || typeof chMap.values !== 'function') continue;
+        for (const vMap of chMap.values()) {
+          if (!vMap || typeof vMap.values !== 'function') continue;
+          for (const txt of vMap.values()) {
+            if (typeof txt === 'string') {
+              const m = txt.match(reHanja);
+              if (m) hanjaCount += m.length;
+              if (hanjaCount >= 3) return true;
+            }
+            checked++;
+            if (checked >= sampleLimit) return hanjaCount >= 3;
+          }
+        }
+      }
+      return hanjaCount >= 3;
+    }
+
+    function getSourceSortRank(s) {
+      if (s.kind !== 'bdb') return 10;
+      if (s.status !== 'ok') return 9;
+      const base = autoPrettyName(s.name, s.headerTitle);
+      const isCustom = !!(state.customNames && state.customNames[s.name]);
+      if (!s.hasHanja && (s.displayName === '개역개정' || (!isCustom && base === '개역개정'))) return 0;
+      if (s.hasHanja && (s.displayName === '개역개정판(한자)' || (!isCustom && base === '개역개정'))) return 3;
+      if (s.hasHanja) return 2;
+      return 1;
+    }
+
+    function sortSourcesByPreference() {
+      state.sources.sort((a, b) => {
+        const ra = getSourceSortRank(a);
+        const rb = getSourceSortRank(b);
+        if (ra !== rb) return ra - rb;
+        return String(a.displayName || a.name).localeCompare(String(b.displayName || b.name), 'ko');
+      });
+    }
+
+    function deduplicateDisplayNames() {
+      const valid = state.sources.filter(s => s.status === 'ok' && s.kind !== 'cdb' && s.kind !== 'sdb');
+      // 1) 기본 이름 재계산 (사용자 지정 이름 우선, 한자 포함 개역개정은 자동 구분)
+      valid.forEach(s => {
+        const isCustom = !!(state.customNames && state.customNames[s.name]);
+        let nm = autoPrettyName(s.name, s.headerTitle);
+        if (!isCustom && s.hasHanja && nm === '개역개정') {
+          nm = '개역개정판(한자)';
+        }
+        s.displayName = nm;
+      });
+      // 2) 같은 표시 이름이 2개 이상이면 짧은 원본 파일명을 붙여 중복 방지
+      const counts = new Map();
+      valid.forEach(s => {
+        const key = s.displayName;
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const used = new Set();
+      valid.forEach(s => {
+        const base = s.displayName;
+        if ((counts.get(base) || 0) > 1) {
+          const tag = shortFileTag(s.name);
+          let candidate = tag ? `${base} (${tag})` : base;
+          if (used.has(candidate)) {
+            let n = 2;
+            while (used.has(`${candidate} #${n}`)) n++;
+            candidate = `${candidate} #${n}`;
+          }
+          s.displayName = candidate;
+          used.add(candidate);
+        } else {
+          used.add(base);
+        }
+      });
     }
 
     const PS1_SCRIPT = `# Find-BDB.ps1 - 데이터 폴더 자동 찾기 (읽기 전용)
@@ -1114,7 +1212,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85 },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false },
       bookmarks: {},
       customNames: {},
       savedSession: null,
@@ -1212,6 +1310,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
       });
+      const chkHanja = $('chkHideHanja');
+      if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
+    }
+
+    function stripHanja(str) {
+      if (!str) return '';
+      return String(str)
+        // 괄호 안 한자 제거 (예: 단어(漢字), (神, 天地), （天地）)
+        .replace(/[\(（][\s\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u00B7\u3001\u3002,.;:/\-]*[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF][\s\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u00B7\u3001\u3002,.;:/\-]*[\)）]/g, '')
+        // 남은 단일/연속 한자 문자 제거
+        .replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/g, '')
+        // 빈 괄호 제거
+        .replace(/[\(（]\s*[\)）]/g, '')
+        // 중복 공백 정리 (줄바꿈 유지)
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/ +([,.;:!?])/g, '$1')
+        .trim();
+    }
+
+    function formatVerseText(raw) {
+      if (!raw) return '';
+      return state.settings.hideHanja ? stripHanja(raw) : raw;
     }
 
     function saveSession() {
@@ -1479,7 +1599,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ext, kind: guessKindFromExt(ext), size: u8.length,
         format: magic, encoding: '-', status: 'error', error: null,
         diagnostics: { hex: dump.hex, ascii: dump.ascii, schema: null },
-        data: new Map(), verseCount: 0
+        data: new Map(), verseCount: 0, hasHanja: false
       };
 
       if (magic === 'zip') { base.error = '압축 파일이에요. 먼저 압축을 풀어 주세요.'; base.kind = 'unsupported'; return base; }
@@ -1491,7 +1611,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           base.diagnostics.schema = res.schemaSummary || [];
           base.headerTitle = res.headerTitle || '';
           base.displayName = autoPrettyName(name, base.headerTitle);
-          if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; }
+          if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false; }
           else base.error = res.error;
         } catch (err) { base.error = err.message || '파일을 열지 못했어요.'; }
         return base;
@@ -1506,7 +1626,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const parsed = parsePlainText(decoded.text);
       base.headerTitle = parsed.headerTitle || '';
       base.displayName = autoPrettyName(name, base.headerTitle);
-      if (parsed.count > 0) { base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count; }
+      if (parsed.count > 0) { base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(parsed.data, 100) : false; }
       else base.error = '읽을 수 있는 본문 줄(예: 01창 1:1 내용 또는 창 1:1 내용)을 찾지 못했어요.';
       return base;
     }
@@ -1528,6 +1648,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (state.isDemo) { state.sources = []; state.isDemo = false; }
       const existing = new Map(state.sources.map((s, idx) => [s.name, idx]));
       added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
+      deduplicateDisplayNames();
+      sortSourcesByPreference();
       syncAfterLoad(true);
       showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
       if (okCount === 0 && errCount > 0) openModal('modalFiles');
@@ -1551,7 +1673,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       };
       state.sources = [
         { id: 'd1', name: 'krv.bdb', displayName: autoPrettyName('krv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('개역한글'), verseCount: 22 },
-        { id: 'd2', name: 'easy.bdb', displayName: autoPrettyName('easy.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('쉬운말'), verseCount: 22 },
+        { id: 'd2', name: 'easy.bdb', displayName: autoPrettyName('easy.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('쉬운'), verseCount: 22 },
         { id: 'd3', name: 'rnksv.bdb', displayName: autoPrettyName('rnksv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('새번역'), verseCount: 22 },
         { id: 'd4', name: 'niv.bdb', displayName: autoPrettyName('niv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('NIV'), verseCount: 22 },
         { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요.']])]])]]), verseCount: 1 },
@@ -1700,7 +1822,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bCopy = document.createElement('button'); bCopy.className = 'btn btn-soft btn-xs'; bCopy.textContent = '복사';
       bCopy.addEventListener('click', e => {
         e.stopPropagation();
-        const txt = doc.data.get(state.book)?.get(state.chapter)?.get(v) || '';
+        const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
         copyText(`(${bObj.abbr} ${state.chapter}:${v}) ${txt}`, `${bObj.abbr} ${state.chapter}:${v} 복사했어요.`);
       });
       const bBm = document.createElement('button'); bBm.className = 'btn btn-soft btn-xs'; bBm.textContent = bm?.bookmarked ? '해제' : '저장';
@@ -1752,7 +1874,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const row = document.createElement('div'); row.className = `byverse-row pane-${(idx % 4) + 1}`;
             const tag = document.createElement('div'); tag.className = 'byverse-tag truncate'; tag.textContent = doc.displayName;
             const txt = document.createElement('div'); txt.className = 'byverse-text';
-            const raw = doc.data.get(state.book)?.get(state.chapter)?.get(v) || '';
+            const raw = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
             txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? highlightStrong(escapeHtml(raw)) : '<span style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
             row.append(tag, txt); card.appendChild(row);
           });
@@ -1795,7 +1917,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           verses.forEach(v => {
             const key = `${state.book}:${state.chapter}:${v}`;
             const bm = state.bookmarks[key];
-            const raw = doc.data.get(state.book)?.get(state.chapter)?.get(v) || '';
+            const raw = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
             const item = document.createElement('div');
             item.className = 'verse-item' + (state.selectedVerse === v ? ' selected-verse' : '');
             item.setAttribute('data-verse-num', String(v));
@@ -1847,10 +1969,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
-      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line">${highlightStrong(escapeHtml(selTxt))}</div></div>`;
+      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line">${highlightStrong(escapeHtml(formatVerseText(selTxt)))}</div></div>`;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
-        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:13px;">${highlightStrong(escapeHtml(chMap.get(vk)))}</div></div>`;
+        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:13px;">${highlightStrong(escapeHtml(formatVerseText(chMap.get(vk))))}</div></div>`;
       });
       content.innerHTML = html;
     }
@@ -1934,7 +2056,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const bObj = BOOK_MAP_BY_ID.get(h.bId);
         const btn = document.createElement('button');
         btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
-        const highlighted = re ? escapeHtml(h.txt).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(h.txt);
+        const dispTxt = formatVerseText(h.txt);
+        const highlighted = re ? escapeHtml(dispTxt).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(dispTxt);
         btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:13px;color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(h.s.displayName)}</span></div><div style="font-size:14px;line-height:1.5;color:var(--text-primary);">${highlighted}</div>`;
         btn.addEventListener('click', () => {
           if (state.compareCount === 1) state.primaryDocId = h.s.id;
@@ -2067,7 +2190,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const val = sanitizeDisplayText(inp.value);
           if (!val) { delete state.customNames[src.name]; src.displayName = autoPrettyName(src.name, src.headerTitle); }
           else { state.customNames[src.name] = val; src.displayName = val; }
-          saveCustomNames(); renderToolbar(); renderView(); renderSidePanel(); showToast('이름을 바꿨어요.', 'ok');
+          saveCustomNames(); deduplicateDisplayNames(); sortSourcesByPreference(); renderToolbar(); renderView(); renderSidePanel(); showToast('이름을 바꿨어요.', 'ok');
         });
         wrap.append(inp, btn); row.append(orig, wrap); box.appendChild(row);
       });
@@ -2201,6 +2324,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnMenuSidePanel').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
       $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
+      $('chkHideHanja').addEventListener('change', e => {
+        state.settings.hideHanja = !!e.target.checked;
+        saveSettings();
+        renderView();
+        renderSidePanel();
+        if (state.lastSearchHits && state.lastSearchHits.length) renderSearchResults();
+        showToast(state.settings.hideHanja ? '한자를 숨겨요. (원본은 그대로)' : '한자를 다시 보여 줘요.');
+      });
 
       document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => { state.settings.theme = btn.getAttribute('data-theme-btn'); saveSettings(); applySettings(); }));
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
