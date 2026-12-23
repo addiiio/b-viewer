@@ -619,6 +619,7 @@
 
         <div class="header-right">
           <button id="btnOpenSearchTop" class="btn btn-primary btn-sm hidden" title="단어 찾기 (Ctrl+K)">🔍 단어 찾기</button>
+          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창</button>
           <div id="moreMenuWrap" class="menu-wrap hidden">
             <button id="btnMoreMenu" class="btn btn-soft btn-sm">⋯ 더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
@@ -667,6 +668,7 @@
         <div class="home-sublinks">
           <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
+          <button id="btnPopoutHome" class="btn btn-ghost btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창으로 열기</button>
         </div>
       </div>
 
@@ -2291,6 +2293,33 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
 
+    function isStandaloneWindow() {
+      try {
+        return window.name === 'bViewerPopup' ||
+          (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches);
+      } catch (_) {
+        return window.name === 'bViewerPopup';
+      }
+    }
+
+    function applyPopoutVisibility() {
+      const standalone = isStandaloneWindow();
+      document.querySelectorAll('.btn-popout').forEach(el => {
+        el.classList.toggle('hidden', standalone);
+      });
+    }
+
+    function openStandaloneWindow() {
+      const w = window.open(window.location.href, 'bViewerPopup', 'popup=yes,width=1280,height=840');
+      if (!w) {
+        showToast('팝업이 차단됐어요. 주소창 오른쪽에서 팝업을 허용한 뒤 다시 눌러 주세요.', 'error');
+        return false;
+      }
+      try { w.focus(); } catch (_) {}
+      showToast('새 단독 창으로 열렸습니다.', 'ok');
+      return true;
+    }
+
     function bindEvents() {
       $('ps1Preview').textContent = PS1_SCRIPT;
       $('btnCopyPs1').addEventListener('click', () => copyText(PS1_SCRIPT, '복사했어요.'));
@@ -2316,6 +2345,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       dz.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) handleFileList(e.dataTransfer.files); });
 
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
+      document.querySelectorAll('.btn-popout').forEach(btn => btn.addEventListener('click', openStandaloneWindow));
       $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); });
       document.addEventListener('click', e => { if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden'); });
 
@@ -2428,6 +2458,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     loadStorage();
     bindEvents();
+    applyPopoutVisibility();
     initRecentFolder();
     window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
   })();
