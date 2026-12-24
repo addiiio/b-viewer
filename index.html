@@ -43,6 +43,14 @@
       --tb-gap: 6px;
       --tb-menu-font: 14px;
       --verse-line-height: 1.85;
+      --verse-gap: 7px;
+      --verse-pad-y: 3px;
+      --byverse-gap: 3px;
+      --byverse-pad-y: 6px;
+      --ui-body: 14px;
+      --ui-font: 13.5px;
+      --ui-sm: 12px;
+      --ui-title: 16.5px;
       --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.06);
       --shadow-modal: 0 24px 50px rgba(15, 23, 42, 0.22);
     }
@@ -196,11 +204,12 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      height: 36px;
-      padding: 0 12px;
+      min-height: 36px;
+      height: auto;
+      padding: 5px 12px;
       border-radius: 8px;
       border: 1px solid transparent;
-      font-size: 13.5px;
+      font-size: var(--ui-font);
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -219,17 +228,18 @@
     .btn-soft:hover { background: var(--bg-hover); }
     .btn-ghost { background: transparent; color: var(--text-secondary); }
     .btn-ghost:hover { background: var(--bg-subtle); color: var(--text-primary); }
-    .btn-sm { height: 32px; padding: 0 10px; font-size: 12.5px; border-radius: 7px; }
-    .btn-xs { height: 28px; padding: 0 8px; font-size: 12px; border-radius: 6px; }
+    .btn-sm { min-height: 32px; height: auto; padding: 4px 10px; font-size: var(--ui-font); border-radius: 7px; }
+    .btn-xs { min-height: 28px; height: auto; padding: 3px 8px; font-size: var(--ui-sm); border-radius: 6px; }
 
     .ctrl-select, .ctrl-input {
-      height: 36px;
+      min-height: 36px;
+      height: auto;
       border: 1px solid var(--border-color);
       border-radius: 8px;
       background: var(--bg-surface);
       color: var(--text-primary);
-      font-size: 13.5px;
-      padding: 0 8px;
+      font-size: var(--ui-font);
+      padding: 4px 8px;
       outline: none;
     }
     .ctrl-select:focus, .ctrl-input:focus { border-color: var(--accent); }
@@ -278,13 +288,33 @@
       font-size: 13.5px; color: var(--ok-text); background: var(--ok-bg); border: 1px solid var(--ok-border);
       padding: 10px 14px; border-radius: 12px; margin-top: 18px; text-align: center; width: 100%; line-height: 1.45;
     }
-    .loading-bar {
-      width: 100%; margin-top: 16px; padding: 14px 16px; background: var(--bg-surface);
-      border: 1px solid var(--border-color); border-radius: 14px; display: flex; align-items: center; gap: 12px;
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
     }
+    [data-theme="dark"] .loading-overlay {
+      background: rgba(15, 23, 42, 0.72);
+    }
+    [data-theme="sepia"] .loading-overlay {
+      background: rgba(235, 226, 210, 0.76);
+    }
+    .loading-overlay.hidden { display: none; }
+    .loading-card {
+      min-width: 220px; max-width: min(360px, 88vw);
+      padding: 22px 26px; border-radius: 16px;
+      background: var(--bg-surface); color: var(--text-primary);
+      border: 1px solid var(--border-color); box-shadow: var(--shadow-modal);
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+    }
+    .loading-title { font-size: var(--ui-font); font-weight: 700; color: var(--text-primary); line-height: 1.4; }
+    .loading-sub { font-size: var(--ui-sm); color: var(--text-muted); max-width: 100%; line-height: 1.4; }
     .spinner {
-      width: 22px; height: 22px; border-radius: 999px; border: 3px solid var(--accent);
-      border-top-color: transparent; animation: spin 0.7s linear infinite; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 4px solid var(--border-color);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite; flex-shrink: 0;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -519,14 +549,15 @@
     }
 
     .pane-head select {
-      height: 30px;
-      font-size: 13px;
+      min-height: 30px;
+      height: auto;
+      font-size: var(--ui-font);
       font-weight: 700;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background: var(--bg-surface);
       color: var(--text-primary);
-      padding: 0 8px;
+      padding: 3px 8px;
       max-width: 240px;
       cursor: pointer;
     }
@@ -558,8 +589,8 @@
     .verse-item {
       display: block;
       position: relative;
-      padding: 4px 6px;
-      margin-bottom: 10px;
+      padding: var(--verse-pad-y) 6px;
+      margin-bottom: var(--verse-gap);
       border-radius: 8px;
       cursor: text;
       user-select: text;
@@ -613,7 +644,7 @@
     .ctx-menu.hidden { display: none; }
     .ctx-menu-head {
       padding: 5px 10px;
-      font-size: 11.5px;
+      font-size: var(--ui-sm);
       font-weight: 700;
       color: var(--text-muted);
       border-bottom: 1px solid var(--border-color);
@@ -625,9 +656,9 @@
       background: transparent;
       border: 0;
       color: var(--text-primary);
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 7px;
-      font-size: 13.5px;
+      font-size: var(--ui-font);
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -644,7 +675,8 @@
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
       color: var(--warn-text);
-      font-size: 13px;
+      font-size: var(--ui-body);
+      line-height: 1.55;
       white-space: pre-line;
     }
 
@@ -670,12 +702,12 @@
     .byverse-card.selected-verse { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .byverse-row {
       display: block;
-      padding: 7px 10px;
+      padding: var(--byverse-pad-y) 10px;
       border-radius: 6px;
-      margin-bottom: 4px;
+      margin-bottom: var(--byverse-gap);
     }
     .byverse-row:last-child { margin-bottom: 0; }
-    .byverse-tag { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; }
+    .byverse-tag { display: inline-block; font-size: var(--ui-sm); font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; }
     .byverse-text {
       display: block;
       font-size: var(--verse-font-size);
@@ -708,32 +740,33 @@
     .side-tabs { display: flex; align-items: center; border-bottom: 1px solid var(--border-color); }
     .side-tab {
       flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent;
-      height: 40px; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+      min-height: 40px; height: auto; padding: 6px 4px; font-size: var(--ui-font); font-weight: 700; color: var(--text-muted); cursor: pointer;
     }
     .side-tab.active { border-bottom-color: var(--accent); color: var(--accent-text); }
     .side-controls { padding: 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
-    .side-controls select { flex: 1; min-width: 0; height: 32px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: 12.5px; padding: 0 6px; }
-    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.65; }
+    .side-controls select { flex: 1; min-width: 0; min-height: 32px; height: auto; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 4px 6px; }
+    .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: var(--ui-body); line-height: 1.65; }
 
     /* Dropdown Menu */
     .menu-wrap { position: relative; }
     .menu-popover {
-      position: absolute; right: 0; top: calc(100% + 6px); width: 232px;
+      position: absolute; right: 0; top: calc(100% + 6px); min-width: 232px; max-width: min(320px, 92vw);
+      max-height: 78vh; overflow-y: auto;
       background: var(--bg-surface); border: 1px solid var(--border-color);
       border-radius: 12px; box-shadow: var(--shadow-modal); padding: 7px; z-index: 45;
       display: flex; flex-direction: column; gap: 3px;
     }
     .menu-item {
-      width: 100%; height: 38px; text-align: left; background: transparent; border: 0;
-      color: var(--text-primary); padding: 0 10px; border-radius: 8px; font-size: var(--tb-menu-font);
-      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      width: 100%; min-height: 36px; height: auto; text-align: left; background: transparent; border: 0;
+      color: var(--text-primary); padding: 6px 10px; border-radius: 8px; font-size: var(--tb-menu-font);
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap;
     }
     .menu-item:hover { background: var(--bg-subtle); }
     .menu-divider { height: 1px; background: var(--border-color); margin: 4px 0; }
     .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 3px 2px; }
     .theme-row button {
-      height: 32px; border-radius: 7px; border: 1px solid var(--border-color);
-      background: var(--bg-subtle); color: var(--text-primary); font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 32px; height: auto; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); color: var(--text-primary); font-size: var(--ui-sm); font-weight: 700; cursor: pointer;
     }
     .theme-row button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 
@@ -750,20 +783,20 @@
     .modal-sm { max-width: 460px; }
     .modal-header {
       padding: 12px 16px; border-bottom: 1px solid var(--border-color);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--ui-title); font-weight: 800;
     }
     .modal-subbar {
       padding: 10px 14px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color);
       display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
     }
-    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; font-size: var(--ui-body); line-height: 1.55; }
 
     .seg {
       display: inline-flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--bg-subtle);
     }
     .seg button {
-      height: 32px; padding: 0 10px; border: 0; background: transparent; color: var(--text-primary);
-      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      min-height: 32px; height: auto; padding: 4px 10px; border: 0; background: transparent; color: var(--text-primary);
+      font-size: var(--ui-font); font-weight: 700; cursor: pointer;
     }
     .seg button + button { border-left: 1px solid var(--border-color); }
     .seg button.active { background: var(--accent); color: #fff; }
@@ -774,28 +807,28 @@
 
     .scope-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .scope-chip {
-      height: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border-color);
-      background: var(--bg-surface); color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer;
+      min-height: 28px; height: auto; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-color);
+      background: var(--bg-surface); color: var(--text-secondary); font-size: var(--ui-sm); font-weight: 700; cursor: pointer;
     }
     .scope-chip:hover { background: var(--bg-hover); }
     .scope-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     .book-count-bar { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-surface); }
     .book-count-chip {
-      font-size: 11.5px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft);
+      font-size: var(--ui-sm); padding: 3px 9px; border-radius: 999px; background: var(--accent-soft);
       color: var(--accent-text); font-weight: 700; border: 0; cursor: pointer;
     }
     .book-count-chip.active { background: var(--accent); color: #fff; }
 
-    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--accent-soft); color: var(--accent-text); }
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: var(--ui-sm); font-weight: 700; background: var(--accent-soft); color: var(--accent-text); }
     .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
     .badge-err { background: var(--err-bg); color: var(--err-text); }
-    .alert-err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); padding: 9px 11px; border-radius: 8px; font-size: 12.5px; }
-    .diag-pre { background: var(--bg-subtle); border-radius: 8px; padding: 9px; font-size: 11px; overflow-x: auto; margin-top: 6px; }
+    .alert-err { background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); padding: 9px 11px; border-radius: 8px; font-size: var(--ui-body); }
+    .diag-pre { background: var(--bg-subtle); border-radius: 8px; padding: 9px; font-size: var(--ui-sm); overflow-x: auto; margin-top: 6px; }
 
     .toast-wrap { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
     .toast {
-      pointer-events: auto; padding: 9px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+      pointer-events: auto; padding: 9px 18px; border-radius: 10px; font-size: var(--ui-font); font-weight: 700; max-width: 90vw;
       border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
     }
@@ -843,14 +876,6 @@
 
       <div class="privacy-line">
         🔒 <strong>안심하고 쓰세요.</strong> 모든 파일은 내 컴퓨터 안에서만 열리고 밖으로 전송되지 않아요.
-      </div>
-
-      <div id="loadingBox" class="loading-bar hidden">
-        <div class="spinner"></div>
-        <div class="min-w-0 flex-1">
-          <div id="loadingTitle" style="font-size:15px;font-weight:700;">파일을 읽는 중이에요...</div>
-          <div id="loadingSub" class="truncate" style="font-size:13px;color:var(--text-muted);">잠시만 기다려 주세요.</div>
-        </div>
       </div>
 
       <details class="help-details">
@@ -946,7 +971,7 @@
                 <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
               </label>
               <div class="menu-divider"></div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
+              <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
               <div class="theme-row">
                 <button data-theme-btn="light">밝게</button>
                 <button data-theme-btn="sepia">편한색</button>
@@ -996,11 +1021,11 @@
         </div>
         <div class="modal-body picker-layout">
           <div>
-            <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:7px;">1. 책 선택</div>
+            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;">1. 책 선택</div>
             <div id="pickerBooksGrid" class="books-grid"></div>
           </div>
           <div>
-            <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:7px;"><span id="pickerSelectedBookLabel">창세기</span> — 2. 장 선택</div>
+            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;"><span id="pickerSelectedBookLabel">창세기</span> — 2. 장 선택</div>
             <div id="pickerChaptersGrid" class="chapters-grid"></div>
           </div>
         </div>
@@ -1016,7 +1041,7 @@
         </div>
         <form id="formSearch" class="modal-subbar">
           <input id="inputSearchQuery" type="text" class="ctrl-input flex-1 min-w-0" placeholder="찾을 단어 입력 (띄어쓰기로 여러 단어 AND)" />
-          <select id="selectSearchFileScope" class="ctrl-select" style="font-size:12.5px;">
+          <select id="selectSearchFileScope" class="ctrl-select" style="font-size:var(--ui-font);">
             <option value="current">지금 번역본만</option>
             <option value="all">열린 번역본 전체</option>
           </select>
@@ -1026,8 +1051,8 @@
         <!-- Search Range / Scope Bar -->
         <div class="modal-subbar" style="flex-direction:column;align-items:stretch;gap:7px;background:var(--bg-surface);">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <span style="font-size:12px;font-weight:700;color:var(--text-muted);">범위:</span>
-            <select id="selectSearchRangeMode" class="ctrl-select" style="height:30px;font-size:12.5px;font-weight:700;">
+            <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">범위:</span>
+            <select id="selectSearchRangeMode" class="ctrl-select" style="min-height:30px;height:auto;font-size:var(--ui-font);font-weight:700;">
               <option value="all">전체 (66권)</option>
               <option value="ot">앞부분 (1~39권)</option>
               <option value="nt">뒷부분 (40~66권)</option>
@@ -1036,9 +1061,9 @@
               <option value="custom">범위 직접 고르기</option>
             </select>
             <div id="customRangeWrap" class="hidden" style="display:inline-flex;align-items:center;gap:5px;">
-              <select id="selectRangeStart" class="ctrl-select" style="height:30px;font-size:12px;"></select>
-              <span style="font-size:12px;font-weight:700;">~</span>
-              <select id="selectRangeEnd" class="ctrl-select" style="height:30px;font-size:12px;"></select>
+              <select id="selectRangeStart" class="ctrl-select" style="min-height:30px;height:auto;font-size:var(--ui-font);"></select>
+              <span style="font-size:var(--ui-sm);font-weight:700;">~</span>
+              <select id="selectRangeEnd" class="ctrl-select" style="min-height:30px;height:auto;font-size:var(--ui-font);"></select>
             </div>
           </div>
           <div class="scope-chips" id="scopePresetChips">
@@ -1053,7 +1078,7 @@
         </div>
 
         <div id="recentSearchesBar" class="hidden" style="padding:6px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-bottom:1px solid var(--border-color);background:var(--bg-subtle);"></div>
-        <div id="searchMeta" style="padding:8px 14px;font-size:12.5px;color:var(--text-muted);border-bottom:1px solid var(--border-color);">찾고 싶은 단어를 입력해 주세요.</div>
+        <div id="searchMeta" style="padding:8px 14px;font-size:var(--ui-sm);color:var(--text-muted);border-bottom:1px solid var(--border-color);">찾고 싶은 단어를 입력해 주세요.</div>
         <div id="bookCountsBar" class="book-count-bar hidden"></div>
         <div id="searchResults" class="modal-body" style="display:flex;flex-direction:column;gap:7px;"></div>
       </div>
@@ -1066,7 +1091,7 @@
           <span>번역본 이름 바꾸기</span>
           <button data-close-modal="modalRename" class="btn btn-soft btn-sm">닫기</button>
         </div>
-        <div style="padding:8px 16px;font-size:12px;color:var(--text-muted);background:var(--bg-subtle);border-bottom:1px solid var(--border-color);">
+        <div style="padding:8px 16px;font-size:var(--ui-sm);color:var(--text-muted);background:var(--bg-subtle);border-bottom:1px solid var(--border-color);">
           원하는 한글 이름을 입력하면 다음에도 그대로 기억해요.
         </div>
         <div id="renameList" class="modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1092,7 +1117,7 @@
           <button data-close-modal="modalNote" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
-          <textarea id="textareaNote" rows="5" placeholder="여기에 메모를 적어 두세요." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:14.5px;"></textarea>
+          <textarea id="textareaNote" rows="5" placeholder="여기에 메모를 적어 두세요." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:var(--ui-body);line-height:1.55;"></textarea>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <button id="btnDeleteNote" class="btn btn-ghost btn-sm" style="color:var(--err-text);">지우기</button>
             <div style="display:flex;gap:6px;">
@@ -1118,7 +1143,15 @@
       </div>
     </div>
 
-    <div id="toastWrap" class="toast-wrap"></div>
+    <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-card">
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loadingTitle" class="loading-title">불러오는 중...</div>
+      <div id="loadingSub" class="loading-sub truncate">잠시만 기다려 주세요.</div>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
   </div>
 
   <div id="verseContextMenu" class="ctx-menu hidden" role="menu"></div>
@@ -1507,12 +1540,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
       const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
+      const uiBody = Math.max(13, Math.min(22, +(14 + (fs - 16) * 0.65).toFixed(1)));
+      const uiFont = Math.max(12.5, Math.min(18, +(13.5 + (fs - 16) * 0.4).toFixed(1)));
+      const uiSm = Math.max(11, Math.min(15.5, +(12 + (fs - 16) * 0.3).toFixed(1)));
+      const uiTitle = Math.max(15, Math.min(22, +(16.5 + (fs - 16) * 0.45).toFixed(1)));
       document.documentElement.style.setProperty('--verse-font-size', fs + 'px');
       document.documentElement.style.setProperty('--tb-font', tbFont + 'px');
       document.documentElement.style.setProperty('--tb-h', tbH + 'px');
       document.documentElement.style.setProperty('--tb-pad-x', tbPadX + 'px');
       document.documentElement.style.setProperty('--tb-gap', tbGap + 'px');
       document.documentElement.style.setProperty('--tb-menu-font', tbMenuFont + 'px');
+      document.documentElement.style.setProperty('--ui-body', uiBody + 'px');
+      document.documentElement.style.setProperty('--ui-font', uiFont + 'px');
+      document.documentElement.style.setProperty('--ui-sm', uiSm + 'px');
+      document.documentElement.style.setProperty('--ui-title', uiTitle + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       $('fontSizeVal').textContent = String(state.settings.fontSize);
       const lhSel = $('selectLineHeight');
@@ -1520,6 +1561,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         Math.abs(+b - state.settings.lineHeight) < Math.abs(+a - state.settings.lineHeight) ? b : a
       );
       lhSel.value = closest;
+      const verseSpacingMap = {
+        '1.25': { gap: '2px', padY: '2px', byvGap: '1px', byvPadY: '4px' },
+        '1.5':  { gap: '4px', padY: '3px', byvGap: '2px', byvPadY: '5px' },
+        '1.85': { gap: '7px', padY: '3px', byvGap: '3px', byvPadY: '6px' },
+        '2.15': { gap: '10px', padY: '4px', byvGap: '4px', byvPadY: '7px' }
+      };
+      const vs = verseSpacingMap[closest] || verseSpacingMap['1.85'];
+      document.documentElement.style.setProperty('--verse-gap', vs.gap);
+      document.documentElement.style.setProperty('--verse-pad-y', vs.padY);
+      document.documentElement.style.setProperty('--byverse-gap', vs.byvGap);
+      document.documentElement.style.setProperty('--byverse-pad-y', vs.byvPadY);
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
       });
@@ -1598,7 +1650,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bar = $('recentSearchesBar');
       if (!state.recentSearches.length) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
       bar.classList.remove('hidden');
-      bar.innerHTML = '<span style="font-size:11.5px;font-weight:700;color:var(--text-muted);">최근:</span>';
+      bar.innerHTML = '<span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">최근:</span>';
       state.recentSearches.forEach(term => {
         const chip = document.createElement('button');
         chip.type = 'button'; chip.className = 'btn btn-soft btn-xs'; chip.textContent = term;
@@ -1820,36 +1872,66 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       finally { closeDbSafe(db); }
     }
 
+    function showLoading(title = '불러오는 중...', sub = '잠시만 기다려 주세요.') {
+      const el = $('loadingOverlay');
+      const t = $('loadingTitle');
+      const s = $('loadingSub');
+      if (t) t.textContent = title;
+      if (s) s.textContent = sub;
+      if (el) el.classList.remove('hidden');
+    }
+    function hideLoading() {
+      const el = $('loadingOverlay');
+      if (el) el.classList.add('hidden');
+    }
+    function yieldFrame() {
+      return new Promise(resolve => {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => setTimeout(resolve, 0));
+        } else {
+          setTimeout(resolve, 0);
+        }
+      });
+    }
+
     async function restoreFromCachedFiles(isAuto = false) {
-      const items = await getCachedFiles();
-      if (!items.length) return false;
-      $('loadingBox').classList.remove('hidden');
-      $('loadingTitle').textContent = isAuto ? '보던 곳을 바로 여는 중이에요...' : '저장된 파일을 불러오는 중이에요...';
-      $('loadingSub').textContent = `${items.length}개 파일`;
-      if (state.isDemo) { state.sources = []; state.isDemo = false; }
-      state.sources = items.map(it => ({
-        id: 'src_' + Math.random().toString(36).slice(2, 9),
-        name: it.name,
-        displayName: autoPrettyName(it.name, it.headerTitle || ''),
-        headerTitle: it.headerTitle || '',
-        ext: it.ext || (it.name.split('.').pop() || '').toLowerCase(),
-        kind: it.kind || guessKindFromExt(it.ext || ''),
-        size: it.size || 0,
-        format: it.format || '캐시 복원',
-        encoding: it.encoding || '-',
-        status: 'ok',
-        error: null,
-        diagnostics: { hex: '', ascii: '', schema: null },
-        data: deserializeBookData(it.serializedData || it.data),
-        verseCount: it.verseCount || 0,
-        hasHanja: !!it.hasHanja,
-      }));
-      deduplicateDisplayNames();
-      sortSourcesByPreference();
-      syncAfterLoad(true);
-      $('loadingBox').classList.add('hidden');
-      showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
-      return true;
+      showLoading(isAuto ? '불러오는 중...' : '불러오는 중...', '저장된 파일 확인 중...');
+      try {
+        await yieldFrame();
+        const items = await getCachedFiles();
+        if (!items.length) return false;
+        showLoading('불러오는 중...', `${items.length}개 파일 복원 중...`);
+        await yieldFrame();
+        if (state.isDemo) { state.sources = []; state.isDemo = false; }
+        state.sources = items.map(it => ({
+          id: 'src_' + Math.random().toString(36).slice(2, 9),
+          name: it.name,
+          displayName: autoPrettyName(it.name, it.headerTitle || ''),
+          headerTitle: it.headerTitle || '',
+          ext: it.ext || (it.name.split('.').pop() || '').toLowerCase(),
+          kind: it.kind || guessKindFromExt(it.ext || ''),
+          size: it.size || 0,
+          format: it.format || '캐시 복원',
+          encoding: it.encoding || '-',
+          status: 'ok',
+          error: null,
+          diagnostics: { hex: '', ascii: '', schema: null },
+          data: deserializeBookData(it.serializedData || it.data),
+          verseCount: it.verseCount || 0,
+          hasHanja: !!it.hasHanja,
+        }));
+        deduplicateDisplayNames();
+        sortSourcesByPreference();
+        syncAfterLoad(true);
+        showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+        return true;
+      } catch (err) {
+        console.warn('캐시 복원 실패:', err);
+        showToast('저장된 파일을 여는 중 문제가 생겼어요.', 'error');
+        return false;
+      } finally {
+        hideLoading();
+      }
     }
 
     // ------------------------------------------------------------------
@@ -2087,27 +2169,34 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const files = Array.from(fileList).filter(f => targetExts.has((f.name.split('.').pop() || '').toLowerCase()));
       if (!files.length) { showToast('이 폴더에 열 수 있는 파일이 없어요.', 'error'); return; }
 
-      $('loadingBox').classList.remove('hidden');
       let okCount = 0, errCount = 0; const added = [];
-      for (let i = 0; i < files.length; i++) {
-        $('loadingTitle').textContent = `파일을 읽는 중이에요 (${i + 1} / ${files.length})`;
-        $('loadingSub').textContent = files[i].name;
-        const parsed = await processFile(files[i]);
-        added.push(parsed); if (parsed.status === 'ok') okCount++; else errCount++;
+      showLoading('불러오는 중...', `총 ${files.length}개 파일 준비 중...`);
+      try {
+        await yieldFrame();
+        for (let i = 0; i < files.length; i++) {
+          showLoading(`불러오는 중... (${i + 1} / ${files.length})`, files[i].name);
+          if (i === 0 || i % 3 === 0) await yieldFrame();
+          const parsed = await processFile(files[i]);
+          added.push(parsed); if (parsed.status === 'ok') okCount++; else errCount++;
+        }
+        if (state.isDemo) { state.sources = []; state.isDemo = false; }
+        const existing = new Map(state.sources.map((s, idx) => [s.name, idx]));
+        added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
+        deduplicateDisplayNames();
+        sortSourcesByPreference();
+        if (okCount > 0) {
+          safeSessionRemove(SESSION_SKIP_AUTO_KEY);
+          await saveCachedFiles(state.sources);
+        }
+        syncAfterLoad(true);
+        showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
+        if (okCount === 0 && errCount > 0) openModal('modalFiles');
+      } catch (err) {
+        console.warn('파일 불러오기 오류:', err);
+        showToast('파일을 읽는 중 오류가 생겼어요.', 'error');
+      } finally {
+        hideLoading();
       }
-      $('loadingBox').classList.add('hidden');
-      if (state.isDemo) { state.sources = []; state.isDemo = false; }
-      const existing = new Map(state.sources.map((s, idx) => [s.name, idx]));
-      added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
-      deduplicateDisplayNames();
-      sortSourcesByPreference();
-      if (okCount > 0) {
-        safeSessionRemove(SESSION_SKIP_AUTO_KEY);
-        await saveCachedFiles(state.sources);
-      }
-      syncAfterLoad(true);
-      showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
-      if (okCount === 0 && errCount > 0) openModal('modalFiles');
     }
 
     // ------------------------------------------------------------------
@@ -2369,7 +2458,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!docs.length) {
         panesEl.classList.remove('hidden'); byvEl.classList.add('hidden');
         panesEl.className = 'panes-container layout-vertical cols-1';
-        panesEl.innerHTML = '<div style="padding:48px;text-align:center;font-size:15px;color:var(--text-secondary);background:var(--bg-surface);">아직 열린 본문 파일이 없어요. 오른쪽 위 <strong>⋯ 더보기 → 다른 폴더 열기</strong>를 눌러 보세요.</div>';
+        panesEl.innerHTML = '<div style="padding:48px;text-align:center;font-size:var(--ui-body);color:var(--text-secondary);background:var(--bg-surface);">아직 열린 본문 파일이 없어요. 오른쪽 위 <strong>⋯ 더보기 → 다른 폴더 열기</strong>를 눌러 보세요.</div>';
         return;
       }
 
@@ -2407,7 +2496,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const tag = document.createElement('div'); tag.className = 'byverse-tag truncate'; tag.textContent = doc.displayName;
             const txt = document.createElement('div'); txt.className = 'byverse-text';
             const raw = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
-            txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
+            txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:var(--ui-sm);">(내용 없음)</span>');
             row.append(tag, txt); card.appendChild(row);
           });
           byvEl.appendChild(card);
@@ -2442,7 +2531,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           renderToolbar(); renderView(); saveSession();
         });
         const chapLabel = document.createElement('span');
-        chapLabel.style.cssText = 'font-size:12px;font-weight:700;color:var(--text-muted);';
+        chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);';
         chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
         head.append(sel, chapLabel);
         pane.appendChild(head);
@@ -2467,7 +2556,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const line = document.createElement('div'); line.className = 'verse-line';
             const bmIcon = bm?.bookmarked ? '🔖 ' : '';
             line.innerHTML = `<span class="verse-ref">${bmIcon}(${bObj.abbr} ${state.chapter}:${v})</span>` +
-              (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
+              (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:var(--ui-sm);">(내용 없음)</span>');
             item.appendChild(line);
 
             if (bm?.note && idx === 0) {
@@ -2509,10 +2598,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
-      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line">${highlightStrong(escapeHtml(formatVerseText(selTxt)))}</div></div>`;
+      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(formatVerseText(selTxt)))}</div></div>`;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
-        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:13px;">${highlightStrong(escapeHtml(formatVerseText(chMap.get(vk))))}</div></div>`;
+        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(formatVerseText(chMap.get(vk))))}</div></div>`;
       });
       content.innerHTML = html;
     }
@@ -2598,7 +2687,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
         const dispTxt = formatVerseText(h.txt);
         const highlighted = re ? escapeHtml(dispTxt).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(dispTxt);
-        btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:13px;color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(h.s.displayName)}</span></div><div style="font-size:14px;line-height:1.5;color:var(--text-primary);">${highlighted}</div>`;
+        btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:var(--ui-font);color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:var(--ui-sm);color:var(--text-muted);">${escapeHtml(h.s.displayName)}</span></div><div style="font-size:var(--ui-body);line-height:1.55;color:var(--text-primary);">${highlighted}</div>`;
         btn.addEventListener('click', () => {
           if (state.compareCount === 1) state.primaryDocId = h.s.id;
           else if (!state.compareIds.includes(h.s.id)) { state.compareIds[0] = h.s.id; state.primaryDocId = h.s.id; }
@@ -2721,7 +2810,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
         const orig = document.createElement('div');
-        orig.style.cssText = 'font-size:11.5px;color:var(--text-muted);';
+        orig.style.cssText = 'font-size:var(--ui-sm);color:var(--text-muted);';
         orig.textContent = `파일: ${src.name}`;
         const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;gap:6px;';
         const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'ctrl-input flex-1 min-w-0'; inp.value = src.displayName;
@@ -2754,7 +2843,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         card.style.cssText = 'padding:10px 12px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;';
         const left = document.createElement('button');
         left.style.cssText = 'background:transparent;border:0;text-align:left;cursor:pointer;flex:1;min-width:0;color:inherit;padding:0;';
-        left.innerHTML = `<div style="font-size:13.5px;font-weight:700;color:var(--accent);">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}</div>${item.note ? `<div class="whitespace-pre-line" style="font-size:13px;color:var(--text-secondary);margin-top:2px;">${escapeHtml(item.note)}</div>` : ''}`;
+        left.innerHTML = `<div style="font-size:var(--ui-font);font-weight:700;color:var(--accent);">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}</div>${item.note ? `<div class="whitespace-pre-line" style="font-size:var(--ui-body);color:var(--text-secondary);margin-top:2px;">${escapeHtml(item.note)}</div>` : ''}`;
         left.addEventListener('click', () => { navigateTo(item.book, item.chapter, item.verse); closeModal('modalBookmarks'); });
         const del = document.createElement('button'); del.className = 'btn btn-soft btn-xs'; del.textContent = '삭제';
         del.addEventListener('click', () => { delete state.bookmarks[`${item.book}:${item.chapter}:${item.verse}`]; saveBookmarks(); renderBookmarksModal(); renderView(); });
@@ -2772,8 +2861,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         card.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div class="min-w-0">
-              <div class="truncate" style="font-size:13.5px;font-weight:700;">${escapeHtml(src.displayName)} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">(${escapeHtml(src.name)})</span></div>
-              <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(src.format)} · ${formatBytes(src.size)}</div>
+              <div class="truncate" style="font-size:var(--ui-font);font-weight:700;">${escapeHtml(src.displayName)} <span style="font-weight:400;color:var(--text-muted);font-size:var(--ui-sm);">(${escapeHtml(src.name)})</span></div>
+              <div style="font-size:var(--ui-sm);color:var(--text-muted);">${escapeHtml(src.format)} · ${formatBytes(src.size)}</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
               <span class="badge ${ok ? 'badge-ok' : 'badge-err'}">${ok ? `${src.verseCount.toLocaleString()}줄` : '확인 필요'}</span>
@@ -2781,7 +2870,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             </div>
           </div>
           ${src.error ? `<div class="alert-err">${escapeHtml(src.error)}</div>` : ''}
-          ${(!ok || src.diagnostics.hex) ? `<details style="font-size:11.5px;" ${!ok ? 'open' : ''}><summary style="cursor:pointer;color:var(--text-muted);">자세한 정보 보기</summary><div class="diag-pre font-mono"><div>형식: ${escapeHtml(src.format)} / 인코딩: ${escapeHtml(src.encoding)}</div>${src.diagnostics.schema?.length ? `<div>표: ${escapeHtml(src.diagnostics.schema.join(' | '))}</div>` : ''}${src.diagnostics.hex ? `<div class="break-all">앞부분(16진수): ${escapeHtml(src.diagnostics.hex)}</div>` : ''}${src.diagnostics.ascii ? `<div class="break-all">앞부분(문자): ${escapeHtml(src.diagnostics.ascii)}</div>` : ''}</div></details>` : ''}
+          ${(!ok || src.diagnostics.hex) ? `<details style="font-size:var(--ui-sm);" ${!ok ? 'open' : ''}><summary style="cursor:pointer;color:var(--text-muted);">자세한 정보 보기</summary><div class="diag-pre font-mono"><div>형식: ${escapeHtml(src.format)} / 인코딩: ${escapeHtml(src.encoding)}</div>${src.diagnostics.schema?.length ? `<div>표: ${escapeHtml(src.diagnostics.schema.join(' | '))}</div>` : ''}${src.diagnostics.hex ? `<div class="break-all">앞부분(16진수): ${escapeHtml(src.diagnostics.hex)}</div>` : ''}${src.diagnostics.ascii ? `<div class="break-all">앞부분(문자): ${escapeHtml(src.diagnostics.ascii)}</div>` : ''}</div></details>` : ''}
         `;
         box.appendChild(card);
       });
@@ -2805,11 +2894,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
     async function readDirectoryHandle(dirHandle) {
       const files = [];
-      async function walk(h, d) {
-        if (d > 3) return;
-        for await (const e of h.values()) { if (e.kind === 'file') files.push(await e.getFile()); else if (e.kind === 'directory') await walk(e, d + 1); }
+      showLoading('불러오는 중...', '폴더 안의 파일 찾는 중...');
+      try {
+        await yieldFrame();
+        async function walk(h, d) {
+          if (d > 3) return;
+          for await (const e of h.values()) { if (e.kind === 'file') files.push(await e.getFile()); else if (e.kind === 'directory') await walk(e, d + 1); }
+        }
+        await walk(dirHandle, 0);
+      } catch (err) {
+        hideLoading();
+        console.warn('폴더 읽기 오류:', err);
+        showToast('폴더를 읽는 중 오류가 생겼어요.', 'error');
+        return;
       }
-      await walk(dirHandle, 0); await handleFileList(files);
+      await handleFileList(files);
     }
     async function initRecentFolder() {
       const handle = await getRecentDirHandle();
