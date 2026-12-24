@@ -556,8 +556,9 @@
 
     /* Classic hanging-indent verse styling: (계 11:12) 본문... */
     .verse-item {
+      display: block;
       position: relative;
-      padding: 6px 8px 6px 0;
+      padding: 6px 8px;
       margin-bottom: 10px;
       border-radius: 8px;
       cursor: text;
@@ -574,20 +575,25 @@
       100% { background: var(--accent-soft); outline: 1px solid var(--accent); }
     }
     .verse-line {
+      display: block;
       font-size: var(--verse-font-size);
       line-height: var(--verse-line-height);
       word-break: keep-all;
       overflow-wrap: break-word;
-      padding-left: 88px;
-      text-indent: -82px;
+      padding-left: 2.2em;
+      text-indent: -2.2em;
       white-space: pre-line;
     }
     .verse-ref {
+      display: inline;
       font-weight: 600;
       color: var(--text-secondary);
-      margin-right: 6px;
+      margin-right: 0.35em;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+    .verse-text {
+      display: inline;
     }
     .verse-item.selected-verse .verse-ref { color: var(--accent-text); }
     /* Floating right-click context menu for verses */
@@ -632,7 +638,7 @@
     .ctx-item:hover { background: var(--bg-hover); }
     .ctx-sep { height: 1px; background: var(--border-color); margin: 3px 4px; }
     .note-inline {
-      margin: 4px 0 0 88px;
+      margin: 4px 0 0 2.2em;
       padding: 5px 10px;
       border-radius: 6px;
       background: var(--warn-bg);
@@ -663,16 +669,23 @@
     }
     .byverse-card.selected-verse { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .byverse-row {
-      display: flex;
-      gap: 12px;
-      padding: 6px 8px;
+      display: block;
+      padding: 7px 10px;
       border-radius: 6px;
       margin-bottom: 4px;
-      align-items: baseline;
     }
     .byverse-row:last-child { margin-bottom: 0; }
-    .byverse-tag { min-width: 96px; max-width: 130px; font-size: 12px; font-weight: 700; color: var(--text-secondary); flex-shrink: 0; }
-    .byverse-text { font-size: var(--verse-font-size); line-height: var(--verse-line-height); flex: 1; word-break: keep-all; white-space: pre-line; }
+    .byverse-tag { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; }
+    .byverse-text {
+      display: block;
+      font-size: var(--verse-font-size);
+      line-height: var(--verse-line-height);
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      padding-left: 2.2em;
+      text-indent: -2.2em;
+      white-space: pre-line;
+    }
 
     .strong-code {
       display: inline-block; font-size: 0.74em; font-weight: 700; padding: 0 4px; margin: 0 1px;
@@ -2394,7 +2407,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const tag = document.createElement('div'); tag.className = 'byverse-tag truncate'; tag.textContent = doc.displayName;
             const txt = document.createElement('div'); txt.className = 'byverse-text';
             const raw = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
-            txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? highlightStrong(escapeHtml(raw)) : '<span style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
+            txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
             row.append(tag, txt); card.appendChild(row);
           });
           byvEl.appendChild(card);
@@ -2454,7 +2467,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const line = document.createElement('div'); line.className = 'verse-line';
             const bmIcon = bm?.bookmarked ? '🔖 ' : '';
             line.innerHTML = `<span class="verse-ref">${bmIcon}(${bObj.abbr} ${state.chapter}:${v})</span>` +
-              (raw ? highlightStrong(escapeHtml(raw)) : '<span style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
+              (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:13px;">(내용 없음)</span>');
             item.appendChild(line);
 
             if (bm?.note && idx === 0) {
