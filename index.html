@@ -40,6 +40,7 @@
       --tb-font: 13.5px;
       --tb-h: 36px;
       --tb-pad-x: 9px;
+      --tb-gap: 6px;
       --tb-menu-font: 14px;
       --verse-line-height: 1.85;
       --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.06);
@@ -294,11 +295,11 @@
       z-index: 25;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
-      padding: clamp(4px, 0.5vw, 7px) clamp(6px, 1vw, 12px);
+      padding: clamp(5px, 0.55vw, 8px) calc(var(--tb-pad-x) + 1px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: clamp(3px, 0.45vw, 6px);
+      gap: var(--tb-gap);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     .reader-toolbar > * { flex-shrink: 0; }
@@ -313,16 +314,34 @@
       font-size: var(--tb-font);
       white-space: nowrap;
     }
-    #selectPrimaryDoc { max-width: clamp(104px, 14vw, 180px); min-width: 84px; }
-    #selectLineHeight { max-width: clamp(66px, 7.5vw, 94px); }
-    .tb-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 2px; }
-    .tb-group { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    #selectPrimaryDoc {
+      width: auto;
+      min-width: calc(var(--tb-font) * 7.2);
+      max-width: calc(var(--tb-font) * 14);
+    }
+    #selectLineHeight {
+      width: auto;
+      min-width: calc(var(--tb-font) * 5.8);
+      max-width: none;
+      padding: 0 calc(var(--tb-pad-x) + 4px) 0 var(--tb-pad-x);
+    }
+    #selectLayout {
+      width: auto;
+      min-width: calc(var(--tb-font) * 4.5);
+    }
+    #selectCols {
+      width: auto;
+      min-width: calc(var(--tb-font) * 3.1);
+    }
+    .tb-sep { width: 1px; height: calc(var(--tb-h) - 12px); background: var(--border-color); margin: 0 max(1px, calc(var(--tb-gap) * 0.3)); }
+    .tb-group { display: inline-flex; align-items: center; gap: max(3px, calc(var(--tb-gap) - 2px)); white-space: nowrap; }
     .tb-label { font-size: var(--tb-font); font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
     .ref-jump-form { display: inline-flex; align-items: center; white-space: nowrap; }
     .ref-jump-form input {
-      width: clamp(64px, 7vw, 94px);
+      width: calc(var(--tb-font) * 6.2);
+      min-width: 68px;
       height: var(--tb-h);
-      padding: 0 6px;
+      padding: 0 max(5px, calc(var(--tb-pad-x) * 0.7));
       font-size: var(--tb-font);
       border-radius: 8px 0 0 8px;
       border-right: 0;
@@ -334,7 +353,7 @@
     .sync-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: max(4px, calc(var(--tb-gap) - 1px));
       height: var(--tb-h);
       padding: 0 var(--tb-pad-x);
       border-radius: 8px;
@@ -346,7 +365,7 @@
       cursor: pointer;
       user-select: none;
     }
-    .sync-toggle input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .sync-toggle input { width: calc(var(--tb-font) * 1.05); height: calc(var(--tb-font) * 1.05); accent-color: var(--accent); cursor: pointer; margin: 0; }
 
     .size-ctrl {
       display: inline-flex;
@@ -360,6 +379,7 @@
     }
     .size-ctrl button {
       height: calc(var(--tb-h) - 2px);
+      min-width: calc(var(--tb-font) * 2.4 + var(--tb-pad-x));
       padding: 0 var(--tb-pad-x);
       border: 0;
       background: transparent;
@@ -374,8 +394,8 @@
       font-size: calc(var(--tb-font) - 0.5px);
       font-weight: 700;
       color: var(--text-secondary);
-      padding: 0 4px;
-      min-width: 28px;
+      padding: 0 max(4px, calc(var(--tb-pad-x) * 0.6));
+      min-width: calc(var(--tb-font) * 2.4);
       text-align: center;
     }
 
@@ -468,7 +488,7 @@
       margin-left: auto;
       display: inline-flex;
       align-items: center;
-      gap: clamp(3px, 0.4vw, 5px);
+      gap: var(--tb-gap);
       flex-wrap: nowrap;
       white-space: nowrap;
     }
@@ -832,7 +852,7 @@
     <section id="readerView" class="hidden flex-1" style="display:flex;flex-direction:column;">
       <!-- Familiar 1-Line Toolbar -->
       <div class="reader-toolbar">
-        <select id="selectPrimaryDoc" class="ctrl-select" style="max-width:170px;font-weight:700;" title="번역본 선택"></select>
+        <select id="selectPrimaryDoc" class="ctrl-select" style="font-weight:700;" title="번역본 선택"></select>
 
         <div class="tb-group">
           <button id="btnPrevChapter" class="btn btn-soft btn-sm" title="이전 장">◀</button>
@@ -1460,11 +1480,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const tbFont = Math.max(12, Math.min(17, +(13.5 + (fs - 16) * 0.35).toFixed(1)));
       const tbH = Math.max(32, Math.min(42, Math.round(36 + (fs - 16) * 0.6)));
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
+      const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
       document.documentElement.style.setProperty('--verse-font-size', fs + 'px');
       document.documentElement.style.setProperty('--tb-font', tbFont + 'px');
       document.documentElement.style.setProperty('--tb-h', tbH + 'px');
       document.documentElement.style.setProperty('--tb-pad-x', tbPadX + 'px');
+      document.documentElement.style.setProperty('--tb-gap', tbGap + 'px');
       document.documentElement.style.setProperty('--tb-menu-font', tbMenuFont + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       $('fontSizeVal').textContent = String(state.settings.fontSize);
