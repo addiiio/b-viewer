@@ -534,7 +534,7 @@
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
-      padding: 14px 18px 40px;
+      padding: 10px 6px 40px;
       user-select: text;
       -webkit-user-select: text;
     }
@@ -558,7 +558,7 @@
     .verse-item {
       display: block;
       position: relative;
-      padding: 6px 8px;
+      padding: 4px 6px;
       margin-bottom: 10px;
       border-radius: 8px;
       cursor: text;
@@ -580,8 +580,8 @@
       line-height: var(--verse-line-height);
       word-break: keep-all;
       overflow-wrap: break-word;
-      padding-left: 2.2em;
-      text-indent: -2.2em;
+      padding-left: 0.4em;
+      text-indent: -0.4em;
       white-space: pre-line;
     }
     .verse-ref {
@@ -638,7 +638,7 @@
     .ctx-item:hover { background: var(--bg-hover); }
     .ctx-sep { height: 1px; background: var(--border-color); margin: 3px 4px; }
     .note-inline {
-      margin: 4px 0 0 2.2em;
+      margin: 4px 0 0 0.4em;
       padding: 5px 10px;
       border-radius: 6px;
       background: var(--warn-bg);
@@ -682,8 +682,8 @@
       line-height: var(--verse-line-height);
       word-break: keep-all;
       overflow-wrap: break-word;
-      padding-left: 2.2em;
-      text-indent: -2.2em;
+      padding-left: 0.4em;
+      text-indent: -0.4em;
       white-space: pre-line;
     }
 
@@ -920,10 +920,10 @@
         </div>
 
         <select id="selectLineHeight" class="ctrl-select" title="줄간격">
+          <option value="1.25">아주 좁게</option>
           <option value="1.5">좁게</option>
           <option value="1.85" selected>보통</option>
           <option value="2.15">넓게</option>
-          <option value="2.45">아주넓게</option>
         </select>
 
         <div class="tb-actions">
@@ -1516,7 +1516,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       $('fontSizeVal').textContent = String(state.settings.fontSize);
       const lhSel = $('selectLineHeight');
-      const closest = ['1.5', '1.85', '2.15', '2.45'].reduce((a, b) =>
+      const closest = ['1.25', '1.5', '1.85', '2.15'].reduce((a, b) =>
         Math.abs(+b - state.settings.lineHeight) < Math.abs(+a - state.settings.lineHeight) ? b : a
       );
       lhSel.value = closest;
