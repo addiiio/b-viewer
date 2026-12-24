@@ -769,6 +769,9 @@
     .side-controls select { flex: 1; min-width: 0; min-height: 32px; height: auto; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 4px 6px; }
     .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: var(--ui-body); line-height: 1.65; }
     .commentary-text { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.65; }
+    .commentary-text strong { font-weight: 700; }
+    .commentary-text em { font-style: italic; }
+    .commentary-text u { text-decoration: underline; text-underline-offset: 2px; }
 
     /* Dropdown Menu */
     .menu-wrap { position: relative; }
@@ -1671,37 +1674,232 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         .replace(/&amp;/gi, '&');
     }
 
-    function cleanCommentaryText(raw) {
-      if (!raw) return '';
-      let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-      const looksRtf = /\\(?:rtf\d*|fonttbl|colortbl|stylesheet|pard?|line|tab|fs\d+|cf\d+|f\d+)/i.test(s);
-      // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &amp;lt;br&amp;gt;)
-      s = decodeHtmlEntitiesOnce(decodeHtmlEntitiesOnce(s));
-      // 2) Drop embedded <style>/<script> blocks completely
-      s = s.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
-      s = s.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ');
-      // 3) Convert block/line-break HTML tags to newlines
-      s = s.replace(/<br\s*\/?>/gi, '\n');
-      s = s.replace(/<li[^>]*>/gi, '\n• ');
-      s = s.replace(/<\/li>/gi, '\n');
-      s = s.replace(/<\/t[dh]>/gi, ' ');
-      s = s.replace(/<\/?(?:p|div|h[1-6]|tr|blockquote|section|article|header|footer|ul|ol|table)[^>]*>/gi, '\n');
-      // 4) Strip/convert RTF control words & standalone escaped linebreaks (safe for \rtf1)
-      s = s.replace(/\\(?:par|pard|line)\b\s*/gi, '\n');
-      s = s.replace(/\\tab\b\s*/gi, ' ');
-      s = s.replace(/\\(?:r\\n|n|r)(?![a-zA-Z])/g, '\n');
-      s = s.replace(/\\'[0-9a-fA-F]{2}/g, '');
-      s = s.replace(/\\[a-zA-Z]+-?\d*\s?/g, '');
-      if (looksRtf) {
-        s = s.replace(/[{}]/g, '');
+    const SAFE_NAMED_COLORS = {
+      red: [220, 38, 38], blue: [37, 99, 235], navy: [0, 0, 128], green: [22, 128, 60],
+      maroon: [128, 0, 0], purple: [128, 0, 128], orange: [234, 88, 12], brown: [139, 69, 19],
+      teal: [15, 118, 110], gray: [107, 114, 128], grey: [107, 114, 128], black: [0, 0, 0],
+      white: [255, 255, 255], crimson: [220, 20, 60], darkblue: [0, 0, 139], darkgreen: [0, 100, 0],
+      darkred: [139, 0, 0], darkgray: [85, 85, 85], indigo: [75, 0, 130], olive: [128, 128, 0],
+      silver: [156, 163, 175], gold: [202, 138, 4], coral: [255, 127, 80], magenta: [192, 38, 211],
+      cyan: [8, 145, 178], aqua: [8, 145, 178], fuchsia: [192, 38, 211], lime: [101, 163, 13],
+      yellow: [202, 138, 4], pink: [219, 39, 119]
+    };
+
+    function normalizeSafeColor(rawColor, darkMode = false) {
+      if (!rawColor) return '';
+      const c = String(rawColor).trim().toLowerCase();
+      let r, g, b;
+      if (/^#[0-9a-f]{3}$/.test(c)) {
+        r = parseInt(c[1] + c[1], 16); g = parseInt(c[2] + c[2], 16); b = parseInt(c[3] + c[3], 16);
+      } else if (/^#[0-9a-f]{6}$/.test(c)) {
+        r = parseInt(c.slice(1, 3), 16); g = parseInt(c.slice(3, 5), 16); b = parseInt(c.slice(5, 7), 16);
+      } else if (/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.test(c)) {
+        const m = c.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
+        r = +m[1]; g = +m[2]; b = +m[3];
+        if (r > 255 || g > 255 || b > 255) return '';
+      } else if (Object.prototype.hasOwnProperty.call(SAFE_NAMED_COLORS, c)) {
+        [r, g, b] = SAFE_NAMED_COLORS[c];
+      } else {
+        return '';
       }
-      // 5) Remove remaining HTML/XML/custom tags
-      s = s.replace(/<[^>]+>/g, '');
-      // 6) Final entity cleanup & line/space normalization
-      s = s.replace(/&nbsp;/gi, ' ').replace(/\u00a0/g, ' ');
-      s = s.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim()).join('\n');
-      s = s.replace(/\n{3,}/g, '\n\n').trim();
-      return s;
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (darkMode) {
+        if (r < 42 && g < 42 && b < 42) return '';
+        if (lum < 0.38) {
+          r = Math.min(255, Math.round(r + (255 - r) * 0.48));
+          g = Math.min(255, Math.round(g + (255 - g) * 0.48));
+          b = Math.min(255, Math.round(b + (255 - b) * 0.48));
+        }
+        return `rgb(${r},${g},${b})`;
+      }
+      if (lum > 0.92) return '';
+      return `rgb(${r},${g},${b})`;
+    }
+
+    function convertRtfToHtml(src) {
+      let s = src;
+      const rtfColors = [''];
+      const ctMatch = s.match(/\{\\colortbl\b([\s\S]*?)\}/i);
+      if (ctMatch) {
+        const entries = ctMatch[1].split(';');
+        entries.forEach((ent, idx) => {
+          if (idx === 0 && !/\\red\d+/i.test(ent)) return;
+          const rm = ent.match(/\\red(\d{1,3})/i);
+          const gm = ent.match(/\\green(\d{1,3})/i);
+          const bm = ent.match(/\\blue(\d{1,3})/i);
+          if (rm && gm && bm) {
+            rtfColors.push(`rgb(${+rm[1]},${+gm[1]},${+bm[1]})`);
+          } else {
+            rtfColors.push('');
+          }
+        });
+      }
+      s = s.replace(/\{\\(?:colortbl|fonttbl|stylesheet|info)\b[\s\S]*?\}/gi, '');
+      let out = '';
+      let bOn = false, iOn = false, uOn = false, colorOpen = false;
+      const closeAll = () => {
+        if (colorOpen) { out += '</span>'; colorOpen = false; }
+        if (uOn) { out += '</u>'; uOn = false; }
+        if (iOn) { out += '</em>'; iOn = false; }
+        if (bOn) { out += '</strong>'; bOn = false; }
+      };
+      const tokRe = /\\(?:'[0-9a-fA-F]{2}|[a-zA-Z]+-?\d*\s?|\{|\}|\\)|[{}]|[^\\{}]+/g;
+      let m;
+      while ((m = tokRe.exec(s)) !== null) {
+        const tok = m[0];
+        if (tok === '{' || tok === '}') continue;
+        if (tok[0] === '\\') {
+          if (tok === '\\{' || tok === '\\}' || tok === '\\\\') { out += tok[1]; continue; }
+          if (/^\\'[0-9a-fA-F]{2}$/.test(tok)) continue;
+          const cm = tok.match(/^\\([a-zA-Z]+)(-?\d*)\s?$/);
+          if (!cm) continue;
+          const cmd = cm[1].toLowerCase(), arg = cm[2];
+          if (cmd === 'par' || cmd === 'line') { out += '\n'; }
+          else if (cmd === 'tab') { out += ' '; }
+          else if (cmd === 'plain') { closeAll(); }
+          else if (cmd === 'b') {
+            if (arg === '0') { if (bOn) { out += '</strong>'; bOn = false; } }
+            else if (!bOn) { out += '<strong>'; bOn = true; }
+          } else if (cmd === 'i') {
+            if (arg === '0') { if (iOn) { out += '</em>'; iOn = false; } }
+            else if (!iOn) { out += '<em>'; iOn = true; }
+          } else if (cmd === 'ul') {
+            if (arg === '0') { if (uOn) { out += '</u>'; uOn = false; } }
+            else if (!uOn) { out += '<u>'; uOn = true; }
+          } else if (cmd === 'ulnone') {
+            if (uOn) { out += '</u>'; uOn = false; }
+          } else if (cmd === 'cf') {
+            if (colorOpen) { out += '</span>'; colorOpen = false; }
+            const idx = parseInt(arg || '0', 10);
+            const col = rtfColors[idx] || '';
+            if (col && col !== 'rgb(0,0,0)') {
+              out += `<span style="color:${col}">`;
+              colorOpen = true;
+            }
+          }
+        } else {
+          out += tok;
+        }
+      }
+      closeAll();
+      return out;
+    }
+
+    function sanitizeCommentaryHtml(raw, opts = {}) {
+      if (!raw) return '';
+      const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof state !== 'undefined' && state.settings?.theme === 'dark');
+      const hideHanja = typeof opts.hideHanja === 'boolean' ? opts.hideHanja : (typeof state !== 'undefined' && !!state.settings?.hideHanja);
+      let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &lt;b&gt;)
+      s = decodeHtmlEntitiesOnce(decodeHtmlEntitiesOnce(s));
+      // 2) Drop dangerous blocks completely (<script>, <style>, <iframe>, <object>, <embed>, <svg>)
+      s = s.replace(/<(script|style|iframe|object|embed|svg)[\s\S]*?<\/\1>/gi, ' ');
+      s = s.replace(/<(?:script|style|iframe|object|embed|link|meta|base)\b[^>]*\/?>/gi, '');
+      // 3) Convert RTF if detected
+      const looksRtf = /\\(?:rtf\d*|fonttbl|colortbl|stylesheet|pard?|line|tab|fs\d+|cf\d+|f\d+|b0?|i0?|ul(?:none)?)\b/i.test(s);
+      if (looksRtf) {
+        s = convertRtfToHtml(s);
+      } else {
+        s = s.replace(/\\(?:r\\n|n|r)(?![a-zA-Z])/g, '\n');
+      }
+      // 4) Strict allowlist tokenizer (never trusts raw HTML)
+      const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)>/g;
+      let out = '';
+      let lastIdx = 0;
+      const stack = [];
+      const pushText = (chunk) => {
+        if (!chunk) return;
+        let t = chunk.replace(/\u00a0/g, ' ').replace(/&nbsp;/gi, ' ');
+        if (hideHanja && typeof stripHanja === 'function') {
+          const leadSpace = /^[ \t]/.test(t) ? ' ' : '';
+          const trailSpace = /[ \t]$/.test(t) ? ' ' : '';
+          const stripped = stripHanja(t);
+          t = stripped ? (leadSpace + stripped + trailSpace) : '';
+        }
+        if (t) out += escapeHtml(t);
+      };
+      let m;
+      while ((m = tagRe.exec(s)) !== null) {
+        pushText(s.slice(lastIdx, m.index));
+        lastIdx = tagRe.lastIndex;
+        const isClose = !!m[1];
+        const rawTag = m[2].toLowerCase();
+        const attrs = m[3] || '';
+        if (rawTag === 'br') {
+          if (!isClose) out += '\n';
+          continue;
+        }
+        if (rawTag === 'li') {
+          out += isClose ? '\n' : '\n• ';
+          continue;
+        }
+        if (rawTag === 'td' || rawTag === 'th') {
+          if (isClose) out += ' ';
+          continue;
+        }
+        if (/^(?:p|div|h[1-6]|tr|blockquote|section|article|header|footer|ul|ol|table)$/.test(rawTag)) {
+          out += '\n';
+          continue;
+        }
+        if (isClose) {
+          const matchTag = (rawTag === 'b' || rawTag === 'strong') ? 'strong'
+            : (rawTag === 'i' || rawTag === 'em') ? 'em'
+            : (rawTag === 'u') ? 'u'
+            : (rawTag === 'span' || rawTag === 'font') ? 'span'
+            : '';
+          if (matchTag) {
+            for (let k = stack.length - 1; k >= 0; k--) {
+              if (stack[k].src === rawTag || stack[k].tag === matchTag) {
+                while (stack.length > k) {
+                  const item = stack.pop();
+                  out += `</${item.tag}>` + (item.extraClose || '');
+                }
+                break;
+              }
+            }
+          }
+          continue;
+        }
+        if (rawTag === 'b' || rawTag === 'strong') {
+          out += '<strong>'; stack.push({ tag: 'strong', src: rawTag, extraClose: '' });
+        } else if (rawTag === 'i' || rawTag === 'em') {
+          out += '<em>'; stack.push({ tag: 'em', src: rawTag, extraClose: '' });
+        } else if (rawTag === 'u') {
+          out += '<u>'; stack.push({ tag: 'u', src: rawTag, extraClose: '' });
+        } else if (rawTag === 'font' || rawTag === 'span') {
+          let rawColor = '';
+          let wantBold = false;
+          const colorAttr = attrs.match(/\bcolor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i);
+          if (colorAttr) rawColor = colorAttr[1] || colorAttr[2] || colorAttr[3] || '';
+          const styleAttr = attrs.match(/\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+          if (styleAttr) {
+            const st = styleAttr[1] || styleAttr[2] || '';
+            const sm = st.match(/(?:^|;)\s*color\s*:\s*([^;]+)/i);
+            if (sm) rawColor = sm[1].trim();
+            const wm = st.match(/(?:^|;)\s*font-weight\s*:\s*(bold|bolder|[7-9]00)\b/i);
+            if (wm) wantBold = true;
+          }
+          const safeCol = normalizeSafeColor(rawColor, darkMode);
+          if (wantBold && safeCol) {
+            out += `<strong><span style="color:${safeCol}">`;
+            stack.push({ tag: 'span', src: rawTag, extraClose: '</strong>' });
+          } else if (wantBold) {
+            out += '<strong>';
+            stack.push({ tag: 'strong', src: rawTag, extraClose: '' });
+          } else if (safeCol) {
+            out += `<span style="color:${safeCol}">`;
+            stack.push({ tag: 'span', src: rawTag, extraClose: '' });
+          }
+        }
+      }
+      pushText(s.slice(lastIdx));
+      while (stack.length) {
+        const item = stack.pop();
+        out += `</${item.tag}>` + (item.extraClose || '');
+      }
+      out = out.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim()).join('\n');
+      out = out.replace(/\n{3,}/g, '\n\n').trim();
+      return out;
     }
 
     function saveSession() {
@@ -2684,13 +2882,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!chMap?.size) { content.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`; return; }
 
       const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line';
-      const prepSideText = raw => formatVerseText(isCdb ? cleanCommentaryText(raw) : raw);
+      const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : highlightStrong(escapeHtml(formatVerseText(raw)));
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
-      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(prepSideText(selTxt)))}</div></div>`;
+      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(selTxt)}</div></div>`;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
-        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(prepSideText(chMap.get(vk))))}</div></div>`;
+        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(chMap.get(vk))}</div></div>`;
       });
       content.innerHTML = html;
     }
