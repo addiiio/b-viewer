@@ -121,7 +121,27 @@
     .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
     /* App Shell */
-    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+    html:has(body.reader-active),
+    body.reader-active {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body.reader-active .app-shell {
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    #onboardingView { overflow-y: auto; }
+    #readerView {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
 
     /* Header (compact on reader, clean on home) */
     .site-header {
@@ -266,8 +286,7 @@
 
     /* Familiar One-Line Reader Toolbar (inspired by attached screenshot) */
     .reader-toolbar {
-      position: sticky;
-      top: 0;
+      flex: 0 0 auto;
       z-index: 25;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
@@ -326,35 +345,42 @@
     .reader-main {
       flex: 1 1 auto;
       display: flex;
-      min-height: calc(100vh - 104px);
+      min-height: 0;
+      overflow: hidden;
     }
     .panes-container {
       flex: 1 1 auto;
       min-width: 0;
+      min-height: 0;
+      height: 100%;
       display: grid;
       background: var(--border-color);
       gap: 1px;
     }
-    .panes-container.layout-vertical { overflow-x: auto; }
+    .panes-container.layout-vertical {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
     .panes-container.layout-vertical.cols-1 { grid-template-columns: minmax(0, 1fr); }
     .panes-container.layout-vertical.cols-2 { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
     .panes-container.layout-vertical.cols-3 { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
     .panes-container.layout-vertical.cols-4 { grid-template-columns: repeat(4, minmax(180px, 1fr)); }
-    .panes-container.layout-horizontal { grid-template-columns: 1fr; }
+    .panes-container.layout-horizontal {
+      grid-template-columns: minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .panes-container.layout-horizontal.rows-1 { grid-template-rows: minmax(0, 1fr); }
+    .panes-container.layout-horizontal.rows-2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    .panes-container.layout-horizontal.rows-3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+    .panes-container.layout-horizontal.rows-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 
     .pane {
       display: flex;
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-    }
-    .panes-container.layout-vertical .pane {
-      height: calc(100vh - 58px);
-      min-height: 360px;
-    }
-    .panes-container.layout-horizontal .pane {
-      max-height: 48vh;
-      min-height: 240px;
+      height: 100%;
+      overflow: hidden;
     }
     .pane-1 { background: var(--pane-1); }
     .pane-2 { background: var(--pane-2); }
@@ -362,6 +388,7 @@
     .pane-4 { background: var(--pane-4); }
 
     .pane-head {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -427,6 +454,7 @@
     }
     .pane-body {
       flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
       padding: 14px 18px 40px;
       user-select: text;
@@ -539,6 +567,9 @@
     /* Verse-by-verse grouped mode */
     .byverse-wrap {
       flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
       padding: 16px 20px 48px;
       max-width: 1120px;
       margin: 0 auto;
@@ -579,9 +610,9 @@
       border-left: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
-      height: calc(100vh - 106px);
-      position: sticky;
-      top: 106px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
     }
     .side-tabs { display: flex; align-items: center; border-bottom: 1px solid var(--border-color); }
     .side-tab {
@@ -680,7 +711,7 @@
 
     @media (max-width: 860px) {
       .reader-main { flex-direction: column; }
-      .side-panel { width: 100%; height: 45vh; position: static; border-left: 0; border-top: 1px solid var(--border-color); }
+      .side-panel { width: 100%; height: 40%; max-height: 45vh; min-height: 0; border-left: 0; border-top: 1px solid var(--border-color); }
     }
     @media (max-width: 640px) {
       .tb-sep { display: none; }
@@ -1847,6 +1878,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const isR = view === 'reader';
       $('onboardingView').classList.toggle('hidden', isR);
       $('readerView').classList.toggle('hidden', !isR);
+      document.body.classList.toggle('reader-active', isR);
       $('btnOpenSearchTop').classList.toggle('hidden', !isR);
       $('moreMenuWrap').classList.toggle('hidden', !isR && !state.sources.length);
       $('moreMenu').classList.add('hidden');
@@ -2051,7 +2083,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // Split Pastel Panes (vertical side-by-side OR horizontal stacked)
       byvEl.classList.add('hidden'); panesEl.classList.remove('hidden'); panesEl.innerHTML = '';
-      const dirCls = state.layout === 'horizontal' ? 'layout-horizontal' : `layout-vertical cols-${Math.min(4, active.length)}`;
+      const countN = Math.min(4, active.length);
+      const dirCls = state.layout === 'horizontal' ? `layout-horizontal rows-${countN}` : `layout-vertical cols-${countN}`;
       panesEl.className = `panes-container ${dirCls}`;
 
       const bodies = [];
