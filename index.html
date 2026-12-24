@@ -439,6 +439,24 @@
       min-width: calc(var(--tb-font) * 2.4);
       text-align: center;
     }
+    .btn-bold-toggle {
+      min-width: var(--tb-h);
+      padding: 0 max(8px, calc(var(--tb-pad-x) * 0.9));
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+    .btn-bold-toggle.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+    .btn-bold-toggle.active:hover { background: var(--accent-hover); }
+    [data-theme="dark"] .btn-bold-toggle.active {
+      background: var(--accent);
+      border-color: #93c5fd;
+      color: #fff;
+    }
 
     /* Reader Split Panes (pastel comfortable panels!) */
     .reader-main {
@@ -626,6 +644,10 @@
     .verse-text {
       display: inline;
     }
+    body.bold-body .verse-text,
+    body.bold-body .byverse-text {
+      font-weight: 700;
+    }
     .verse-item.selected-verse .verse-ref { color: var(--accent-text); }
     /* Floating right-click context menu for verses */
     .ctx-menu {
@@ -746,6 +768,7 @@
     .side-controls { padding: 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
     .side-controls select { flex: 1; min-width: 0; min-height: 32px; height: auto; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 4px 6px; }
     .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: var(--ui-body); line-height: 1.65; }
+    .commentary-text { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.65; }
 
     /* Dropdown Menu */
     .menu-wrap { position: relative; }
@@ -943,6 +966,7 @@
           <span id="fontSizeVal">16</span>
           <button id="btnFontInc">가+</button>
         </div>
+        <button id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" title="본문 굵게 전환" aria-pressed="false">B</button>
 
         <select id="selectLineHeight" class="ctrl-select" title="줄간격">
           <option value="1.25">아주 좁게</option>
@@ -1447,7 +1471,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false },
       bookmarks: {},
       customNames: {},
       savedSession: null,
@@ -1504,7 +1528,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const p = JSON.parse(rs);
           if (['light', 'sepia', 'dark'].includes(p.theme)) state.settings.theme = p.theme;
           if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
-          if (p.lineHeight >= 1.4 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
+          if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
+          if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
         }
       } catch (_) {}
       try {
@@ -1577,6 +1602,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       const chkHanja = $('chkHideHanja');
       if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
+      const isBold = !!state.settings.boldText;
+      document.body.classList.toggle('bold-body', isBold);
+      const btnBold = $('btnToggleBold');
+      if (btnBold) {
+        btnBold.classList.toggle('active', isBold);
+        btnBold.setAttribute('aria-pressed', isBold ? 'true' : 'false');
+        btnBold.title = isBold ? '본문 굵게 끄기' : '본문 굵게 켜기';
+      }
       const isDark = state.settings.theme === 'dark';
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
         const ico = btn.querySelector('.tb-ico-dark');
@@ -1615,6 +1648,60 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function formatVerseText(raw) {
       if (!raw) return '';
       return state.settings.hideHanja ? stripHanja(raw) : raw;
+    }
+
+    function decodeHtmlEntitiesOnce(str) {
+      return str
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => {
+          const cp = parseInt(hex, 16);
+          return (cp >= 0 && cp <= 0x10ffff) ? String.fromCodePoint(cp) : '';
+        })
+        .replace(/&#(\d+);/g, (_, dec) => {
+          const cp = parseInt(dec, 10);
+          return (cp >= 0 && cp <= 0x10ffff) ? String.fromCodePoint(cp) : '';
+        })
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&apos;/gi, "'")
+        .replace(/&mdash;/gi, '—')
+        .replace(/&ndash;/gi, '–')
+        .replace(/&hellip;/gi, '…')
+        .replace(/&amp;/gi, '&');
+    }
+
+    function cleanCommentaryText(raw) {
+      if (!raw) return '';
+      let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const looksRtf = /\\(?:rtf\d*|fonttbl|colortbl|stylesheet|pard?|line|tab|fs\d+|cf\d+|f\d+)/i.test(s);
+      // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &amp;lt;br&amp;gt;)
+      s = decodeHtmlEntitiesOnce(decodeHtmlEntitiesOnce(s));
+      // 2) Drop embedded <style>/<script> blocks completely
+      s = s.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, ' ');
+      s = s.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, ' ');
+      // 3) Convert block/line-break HTML tags to newlines
+      s = s.replace(/<br\s*\/?>/gi, '\n');
+      s = s.replace(/<li[^>]*>/gi, '\n• ');
+      s = s.replace(/<\/li>/gi, '\n');
+      s = s.replace(/<\/t[dh]>/gi, ' ');
+      s = s.replace(/<\/?(?:p|div|h[1-6]|tr|blockquote|section|article|header|footer|ul|ol|table)[^>]*>/gi, '\n');
+      // 4) Strip/convert RTF control words & standalone escaped linebreaks (safe for \rtf1)
+      s = s.replace(/\\(?:par|pard|line)\b\s*/gi, '\n');
+      s = s.replace(/\\tab\b\s*/gi, ' ');
+      s = s.replace(/\\(?:r\\n|n|r)(?![a-zA-Z])/g, '\n');
+      s = s.replace(/\\'[0-9a-fA-F]{2}/g, '');
+      s = s.replace(/\\[a-zA-Z]+-?\d*\s?/g, '');
+      if (looksRtf) {
+        s = s.replace(/[{}]/g, '');
+      }
+      // 5) Remove remaining HTML/XML/custom tags
+      s = s.replace(/<[^>]+>/g, '');
+      // 6) Final entity cleanup & line/space normalization
+      s = s.replace(/&nbsp;/gi, ' ').replace(/\u00a0/g, ' ');
+      s = s.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim()).join('\n');
+      s = s.replace(/\n{3,}/g, '\n\n').trim();
+      return s;
     }
 
     function saveSession() {
@@ -2596,12 +2683,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const chMap = active.data.get(state.book)?.get(state.chapter);
       if (!chMap?.size) { content.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`; return; }
 
+      const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line';
+      const prepSideText = raw => formatVerseText(isCdb ? cleanCommentaryText(raw) : raw);
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
-      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="whitespace-pre-line" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(formatVerseText(selTxt)))}</div></div>`;
+      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(prepSideText(selTxt)))}</div></div>`;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
-        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="whitespace-pre-line" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(formatVerseText(chMap.get(vk))))}</div></div>`;
+        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${highlightStrong(escapeHtml(prepSideText(chMap.get(vk))))}</div></div>`;
       });
       content.innerHTML = html;
     }
@@ -3073,6 +3162,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       $('btnFontDec').addEventListener('click', () => { state.settings.fontSize = Math.max(14, state.settings.fontSize - 1); saveSettings(); applySettings(); });
       $('btnFontInc').addEventListener('click', () => { state.settings.fontSize = Math.min(28, state.settings.fontSize + 1); saveSettings(); applySettings(); });
+      $('btnToggleBold').addEventListener('click', () => { state.settings.boldText = !state.settings.boldText; saveSettings(); applySettings(); });
       $('selectLineHeight').addEventListener('change', e => { state.settings.lineHeight = +e.target.value; saveSettings(); applySettings(); });
 
       // Side Panel
