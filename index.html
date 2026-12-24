@@ -262,6 +262,17 @@
     .home-desc { font-size: 16px; color: var(--text-secondary); margin: 0 0 6px; line-height: 1.55; }
     .btn-hero { width: 100%; height: 66px; font-size: 20px; border-radius: 16px; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22); }
     .btn-hero-resume { width: 100%; height: 58px; font-size: 17px; border-radius: 16px; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.2); }
+    .home-card.has-resume .btn-hero {
+      width: 50%;
+      min-width: 150px;
+      height: 36px;
+      font-size: 13.5px;
+      padding: 0 12px;
+      border-radius: 10px;
+      margin: 0 auto;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+      white-space: nowrap;
+    }
     .home-sublinks { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-color); }
     .privacy-line {
       font-size: 13.5px; color: var(--ok-text); background: var(--ok-bg); border: 1px solid var(--ok-border);
@@ -1583,42 +1594,132 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
-    // IndexedDB: folder handle (Chrome/Edge) + local file cache (Safari/Dock app fallback)
+    // IndexedDB: folder handle (Chrome/Edge) + Safari-safe serialized local file cache
+    const SESSION_SKIP_AUTO_KEY = 'b_viewer_skip_auto_restore';
+    let _cacheWarnShown = false;
+
+    function safeSessionGet(k) { try { return sessionStorage.getItem(k); } catch (_) { return null; } }
+    function safeSessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} }
+    function safeSessionRemove(k) { try { sessionStorage.removeItem(k); } catch (_) {} }
+
+    function serializeBookData(dataMap) {
+      const books = [];
+      if (!dataMap || typeof dataMap.entries !== 'function') return books;
+      for (const [bId, chMap] of dataMap.entries()) {
+        if (!chMap || typeof chMap.entries !== 'function') continue;
+        const chs = [];
+        for (const [chNum, vMap] of chMap.entries()) {
+          if (!vMap || typeof vMap.entries !== 'function') continue;
+          chs.push([chNum, Array.from(vMap.entries())]);
+        }
+        books.push([bId, chs]);
+      }
+      return books;
+    }
+
+    function deserializeBookData(raw) {
+      const bookMap = new Map();
+      if (!raw) return bookMap;
+      if (!Array.isArray(raw) && typeof raw.get === 'function' && typeof raw.entries === 'function') return raw; // backward compatibility with legacy Map cache
+      if (Array.isArray(raw)) {
+        for (const entry of raw) {
+          if (!Array.isArray(entry) || entry.length < 2) continue;
+          const [bId, chEntries] = entry;
+          const chMap = new Map();
+          if (Array.isArray(chEntries)) {
+            for (const chEntry of chEntries) {
+              if (!Array.isArray(chEntry) || chEntry.length < 2) continue;
+              const [chNum, vEntries] = chEntry;
+              const vMap = new Map();
+              if (Array.isArray(vEntries)) {
+                for (const ve of vEntries) {
+                  if (Array.isArray(ve) && ve.length >= 2) vMap.set(+ve[0], ve[1]);
+                }
+              }
+              chMap.set(+chNum, vMap);
+            }
+          }
+          bookMap.set(+bId, chMap);
+        }
+      }
+      return bookMap;
+    }
+
     function openHandleDB() {
       return new Promise((resolve, reject) => {
         try {
-          if (!('indexedDB' in window)) return reject(new Error('no idb'));
+          if (!('indexedDB' in window) || !indexedDB) return reject(new Error('no idb'));
           const req = indexedDB.open('b_viewer_handles', 2);
           req.onupgradeneeded = () => {
             const db = req.result;
             if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
             if (!db.objectStoreNames.contains('cachedFiles')) db.createObjectStore('cachedFiles', { keyPath: 'name' });
           };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const db = req.result;
+            try { db.onversionchange = () => { try { db.close(); } catch (_) {} }; } catch (_) {}
+            resolve(db);
+          };
+          req.onerror = () => reject(req.error || new Error('idb open error'));
+          req.onblocked = () => reject(new Error('idb blocked'));
         } catch (e) { reject(e); }
       });
     }
-    async function saveRecentDirHandle(handle) {
-      try { const db = await openHandleDB(); db.transaction('handles', 'readwrite').objectStore('handles').put(handle, 'lastDir'); } catch (_) {}
+
+    function closeDbSafe(db) {
+      try { if (db && typeof db.close === 'function') db.close(); } catch (_) {}
     }
-    async function getRecentDirHandle() {
+
+    async function saveRecentDirHandle(handle) {
+      let db = null;
       try {
-        const db = await openHandleDB();
+        db = await openHandleDB();
+        await new Promise(res => {
+          try {
+            const tx = db.transaction('handles', 'readwrite');
+            tx.objectStore('handles').put(handle, 'lastDir');
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+            tx.onabort = () => res(false);
+          } catch (_) { res(false); }
+        });
+      } catch (_) {}
+      finally { closeDbSafe(db); }
+    }
+
+    async function getRecentDirHandle() {
+      let db = null;
+      try {
+        db = await openHandleDB();
         if (!db.objectStoreNames.contains('handles')) return null;
         return await new Promise(res => {
-          const req = db.transaction('handles', 'readonly').objectStore('handles').get('lastDir');
-          req.onsuccess = () => res(req.result || null); req.onerror = () => res(null);
+          try {
+            const tx = db.transaction('handles', 'readonly');
+            const req = tx.objectStore('handles').get('lastDir');
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          } catch (_) { res(null); }
         });
       } catch (_) { return null; }
+      finally { closeDbSafe(db); }
     }
+
+    function warnCacheBlockedOnce(err) {
+      try { console.warn('[B 뷰어] 로컬 자동 저장 실패:', err); } catch (_) {}
+      if (!_cacheWarnShown) {
+        _cacheWarnShown = true;
+        showToast('이 브라우저에서는 자동 저장이 차단되어 다음에도 폴더를 다시 골라야 합니다.', 'error');
+      }
+    }
+
     async function saveCachedFiles(sources) {
+      let db = null;
       try {
         const valid = (sources || []).filter(s => s && s.status === 'ok' && s.data && !state.isDemo);
         if (!valid.length) return false;
-        const db = await openHandleDB();
-        if (!db.objectStoreNames.contains('cachedFiles')) return false;
-        return await new Promise(res => {
+        db = await openHandleDB();
+        if (!db.objectStoreNames.contains('cachedFiles')) { warnCacheBlockedOnce('missing store'); return false; }
+        const ok = await new Promise(res => {
           try {
             const tx = db.transaction('cachedFiles', 'readwrite');
             const store = tx.objectStore('cachedFiles');
@@ -1635,41 +1736,63 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 headerTitle: s.headerTitle || '',
                 hasHanja: !!s.hasHanja,
                 verseCount: s.verseCount || 0,
-                data: s.data,
+                serializedData: serializeBookData(s.data),
+                dataVersion: 2,
                 savedAt: now,
               });
             });
             tx.oncomplete = () => res(true);
-            tx.onerror = () => res(false);
-            tx.onabort = () => res(false);
-          } catch (_) { res(false); }
+            tx.onerror = () => { warnCacheBlockedOnce(tx.error || 'tx error'); res(false); };
+            tx.onabort = () => { warnCacheBlockedOnce(tx.error || 'tx abort'); res(false); };
+          } catch (e) { warnCacheBlockedOnce(e); res(false); }
         });
-      } catch (_) { return false; }
+        return ok;
+      } catch (e) {
+        warnCacheBlockedOnce(e);
+        return false;
+      } finally {
+        closeDbSafe(db);
+      }
     }
+
     async function getCachedFilesCount() {
+      let db = null;
       try {
-        const db = await openHandleDB();
+        db = await openHandleDB();
         if (!db.objectStoreNames.contains('cachedFiles')) return 0;
         return await new Promise(res => {
-          const req = db.transaction('cachedFiles', 'readonly').objectStore('cachedFiles').count();
-          req.onsuccess = () => res(req.result || 0); req.onerror = () => res(0);
+          try {
+            const tx = db.transaction('cachedFiles', 'readonly');
+            const req = tx.objectStore('cachedFiles').count();
+            req.onsuccess = () => res(req.result || 0);
+            req.onerror = () => res(0);
+          } catch (_) { res(0); }
         });
       } catch (_) { return 0; }
+      finally { closeDbSafe(db); }
     }
+
     async function getCachedFiles() {
+      let db = null;
       try {
-        const db = await openHandleDB();
+        db = await openHandleDB();
         if (!db.objectStoreNames.contains('cachedFiles')) return [];
         return await new Promise(res => {
-          const req = db.transaction('cachedFiles', 'readonly').objectStore('cachedFiles').getAll();
-          req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
-          req.onerror = () => res([]);
+          try {
+            const tx = db.transaction('cachedFiles', 'readonly');
+            const req = tx.objectStore('cachedFiles').getAll();
+            req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => res([]);
+          } catch (_) { res([]); }
         });
       } catch (_) { return []; }
+      finally { closeDbSafe(db); }
     }
+
     async function clearCachedFiles() {
+      let db = null;
       try {
-        const db = await openHandleDB();
+        db = await openHandleDB();
         if (!db.objectStoreNames.contains('cachedFiles')) return false;
         return await new Promise(res => {
           try {
@@ -1681,12 +1804,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           } catch (_) { res(false); }
         });
       } catch (_) { return false; }
+      finally { closeDbSafe(db); }
     }
-    async function restoreFromCachedFiles() {
+
+    async function restoreFromCachedFiles(isAuto = false) {
       const items = await getCachedFiles();
       if (!items.length) return false;
       $('loadingBox').classList.remove('hidden');
-      $('loadingTitle').textContent = '저장된 파일을 불러오는 중이에요...';
+      $('loadingTitle').textContent = isAuto ? '보던 곳을 바로 여는 중이에요...' : '저장된 파일을 불러오는 중이에요...';
       $('loadingSub').textContent = `${items.length}개 파일`;
       if (state.isDemo) { state.sources = []; state.isDemo = false; }
       state.sources = items.map(it => ({
@@ -1702,7 +1827,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         status: 'ok',
         error: null,
         diagnostics: { hex: '', ascii: '', schema: null },
-        data: it.data instanceof Map ? it.data : new Map(),
+        data: deserializeBookData(it.serializedData || it.data),
         verseCount: it.verseCount || 0,
         hasHanja: !!it.hasHanja,
       }));
@@ -1710,7 +1835,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       sortSourcesByPreference();
       syncAfterLoad(true);
       $('loadingBox').classList.add('hidden');
-      showToast(`저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+      showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
       return true;
     }
 
@@ -1963,7 +2088,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
       deduplicateDisplayNames();
       sortSourcesByPreference();
-      if (okCount > 0) saveCachedFiles(state.sources);
+      if (okCount > 0) {
+        safeSessionRemove(SESSION_SKIP_AUTO_KEY);
+        await saveCachedFiles(state.sources);
+      }
       syncAfterLoad(true);
       showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
       if (okCount === 0 && errCount > 0) openModal('modalFiles');
@@ -2673,10 +2801,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     async function initRecentFolder() {
       const handle = await getRecentDirHandle();
       const cachedCount = await getCachedFilesCount();
+      const skipAuto = safeSessionGet(SESSION_SKIP_AUTO_KEY) === '1';
       const btn = $('btnReopenRecent');
       if (!handle && !cachedCount) {
         btn.classList.add('hidden');
+        const dz = $('dropZone'); if (dz) dz.classList.remove('has-resume');
         return;
+      }
+      // 캐시된 파일이 있고 명시적으로 '처음 화면'/'비우기'를 누른 상태가 아니면 클릭 없이 자동 복원
+      if (cachedCount > 0 && !skipAuto && state.view !== 'reader') {
+        const autoOk = await restoreFromCachedFiles(true);
+        if (autoOk) return;
       }
       let label = handle && handle.name
         ? `보던 곳 이어 보기 (${handle.name})`
@@ -2687,6 +2822,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       $('recentFolderLabel').textContent = label;
       btn.classList.remove('hidden');
+      const dz = $('dropZone'); if (dz) dz.classList.add('has-resume');
       btn.onclick = async () => {
         if (handle) {
           try {
@@ -2745,7 +2881,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('파일을 받았어요.', 'ok');
       });
 
-      $('btnGoHome').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); switchView('onboarding'); });
+      $('btnGoHome').addEventListener('click', () => { safeSessionSet(SESSION_SKIP_AUTO_KEY, '1'); $('moreMenu').classList.add('hidden'); switchView('onboarding'); initRecentFolder(); });
       $('btnPickFolder').addEventListener('click', pickFolderSmart);
       $('btnPickFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
       $('btnAddMoreFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
@@ -2781,6 +2917,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
       $('btnMenuClearCache').addEventListener('click', async () => {
+        safeSessionSet(SESSION_SKIP_AUTO_KEY, '1');
         $('moreMenu').classList.add('hidden');
         await clearCachedFiles();
         await initRecentFolder();
