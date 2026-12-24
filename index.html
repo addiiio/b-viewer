@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>B 뷰어</title>
   <style>
     :root {
+      color-scheme: light;
       --bg-app: #eef1f5;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f4f8;
@@ -42,6 +43,7 @@
     }
 
     [data-theme="sepia"] {
+      color-scheme: light;
       --bg-app: #ebe2d2;
       --bg-surface: #fbf6ec;
       --bg-subtle: #efe5d3;
@@ -65,6 +67,7 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg-app: #0c1220;
       --bg-surface: #182235;
       --bg-subtle: #212e45;
@@ -264,7 +267,7 @@
     /* Familiar One-Line Reader Toolbar (inspired by attached screenshot) */
     .reader-toolbar {
       position: sticky;
-      top: 52px;
+      top: 0;
       z-index: 25;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
@@ -367,7 +370,48 @@
       background: rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
-    [data-theme="dark"] .pane-head { background: rgba(15, 23, 42, 0.35); }
+    [data-theme="dark"] .pane-head { background: rgba(15, 23, 42, 0.45); }
+    [data-theme="dark"] .ctrl-select,
+    [data-theme="dark"] .ctrl-input,
+    [data-theme="dark"] .size-ctrl,
+    [data-theme="dark"] .sync-toggle {
+      background: #131c2e;
+      color: var(--text-primary);
+      border-color: #364766;
+    }
+    [data-theme="dark"] .reader-toolbar {
+      background: #141e30;
+      border-bottom-color: #2c3b55;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] .pane-1 { background: #141f1b; }
+    [data-theme="dark"] .pane-2 { background: #131d2b; }
+    [data-theme="dark"] .pane-3 { background: #201d16; }
+    [data-theme="dark"] .pane-4 { background: #1b1727; }
+    [data-theme="dark"] .pane { border-right-color: #2c3b55; }
+    [data-theme="dark"] .modal-card,
+    [data-theme="dark"] .menu-popover {
+      background: #162033;
+      border-color: #334563;
+    }
+    [data-theme="dark"] .byverse-card {
+      background: #162033;
+      border-color: #31415c;
+    }
+    .tb-actions {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-dark-toggle {
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) {
+      .tb-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
+    }
+
     .pane-head select {
       height: 30px;
       font-size: 13px;
@@ -609,44 +653,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Header -->
-    <header class="site-header">
-      <div class="header-inner">
-        <button id="btnGoHome" class="brand-btn" title="처음 화면">
-          <span class="brand-icon">B</span>
-          <span class="brand-title">B 뷰어</span>
-        </button>
-
-        <div class="header-right">
-          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm hidden" title="단어 찾기 (Ctrl+K)">🔍 단어 찾기</button>
-          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창</button>
-          <div id="moreMenuWrap" class="menu-wrap hidden">
-            <button id="btnMoreMenu" class="btn btn-soft btn-sm">⋯ 더보기</button>
-            <div id="moreMenu" class="menu-popover hidden">
-              <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
-              <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
-              <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
-              <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
-              <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
-              <div class="menu-divider"></div>
-              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
-                <span>한자 숨기기</span>
-                <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
-              </label>
-              <div class="menu-divider"></div>
-              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
-              <div class="theme-row">
-                <button data-theme-btn="light">밝게</button>
-                <button data-theme-btn="sepia">편한색</button>
-                <button data-theme-btn="dark">어둡게</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
+<input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
     <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3" class="hidden" />
 
     <!-- HOME SCREEN -->
@@ -669,6 +676,7 @@
           <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
           <button id="btnPopoutHome" class="btn btn-ghost btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창으로 열기</button>
+          <button id="btnToggleDarkHome" class="btn btn-ghost btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
         </div>
       </div>
 
@@ -756,6 +764,35 @@
           <option value="2.15">넓게</option>
           <option value="2.45">아주넓게</option>
         </select>
+
+        <div class="tb-actions">
+          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" title="단어 찾기 (Ctrl+K)">🔍 단어 찾기</button>
+          <button id="btnToggleDark" class="btn btn-soft btn-sm btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
+          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창</button>
+          <div id="moreMenuWrap" class="menu-wrap">
+            <button id="btnMoreMenu" class="btn btn-soft btn-sm">⋯ 더보기</button>
+            <div id="moreMenu" class="menu-popover hidden">
+              <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
+              <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
+              <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
+              <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
+              <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
+              <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
+              <div class="menu-divider"></div>
+              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
+                <span>한자 숨기기</span>
+                <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+              </label>
+              <div class="menu-divider"></div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
+              <div class="theme-row">
+                <button data-theme-btn="light">밝게</button>
+                <button data-theme-btn="sepia">편한색</button>
+                <button data-theme-btn="dark">어둡게</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Reader Split Panes + Optional Side Panel -->
@@ -1314,6 +1351,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       const chkHanja = $('chkHideHanja');
       if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
+      const isDark = state.settings.theme === 'dark';
+      document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
+        btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+        btn.title = isDark ? '화이트 모드로 전환' : '다크 모드로 전환';
+      });
+    }
+
+    function toggleDarkMode() {
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      saveSettings();
+      applySettings();
     }
 
     function stripHanja(str) {
@@ -2331,7 +2379,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         setTimeout(() => URL.revokeObjectURL(url), 1000); showToast('파일을 받았어요.', 'ok');
       });
 
-      $('btnGoHome').addEventListener('click', () => switchView('onboarding'));
+      $('btnGoHome').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); switchView('onboarding'); });
       $('btnPickFolder').addEventListener('click', pickFolderSmart);
       $('btnPickFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
       $('btnAddMoreFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
@@ -2346,6 +2394,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
       document.querySelectorAll('.btn-popout').forEach(btn => btn.addEventListener('click', openStandaloneWindow));
+      document.querySelectorAll('.btn-dark-toggle').forEach(btn => btn.addEventListener('click', toggleDarkMode));
       $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); });
       document.addEventListener('click', e => { if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden'); });
 
