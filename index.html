@@ -859,9 +859,35 @@
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
     }
 
+    .side-pos-group {
+      display: inline-flex; align-items: center; margin: 0 2px 0 4px;
+      border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden;
+      background: var(--bg-subtle); flex-shrink: 0;
+    }
+    .side-pos-btn {
+      border: 0; background: transparent; color: var(--text-secondary);
+      font-size: var(--ui-sm); font-weight: 700; padding: 3px 7px; min-height: 24px;
+      cursor: pointer; white-space: nowrap; line-height: 1.2;
+    }
+    .side-pos-btn + .side-pos-btn { border-left: 1px solid var(--border-color); }
+    .side-pos-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .side-pos-btn.active { background: var(--accent); color: #fff; }
+    [data-theme="dark"] .side-pos-btn.active { background: var(--accent); color: #fff; }
+
     @media (max-width: 860px) {
       .reader-main { flex-direction: column; }
       .side-panel { width: 100%; height: 40%; max-height: 45vh; min-height: 0; border-left: 0; border-top: 1px solid var(--border-color); }
+    }
+    body.side-pos-right .reader-main { flex-direction: row !important; }
+    body.side-pos-right .side-panel {
+      width: clamp(240px, 42%, 340px) !important;
+      height: 100% !important; max-height: none !important; min-height: 0;
+      border-left: 1px solid var(--border-color) !important; border-top: 0 !important;
+    }
+    body.side-pos-bottom .reader-main { flex-direction: column !important; }
+    body.side-pos-bottom .side-panel {
+      width: 100% !important; height: 40% !important; max-height: 45vh !important; min-height: 0;
+      border-left: 0 !important; border-top: 1px solid var(--border-color) !important;
     }
     @media (max-width: 640px) {
       .tb-sep { display: none; }
@@ -1018,7 +1044,11 @@
           <div class="side-tabs">
             <button id="tabCommentary" class="side-tab active">주석</button>
             <button id="tabStrong" class="side-tab">원어</button>
-            <button id="btnCloseSidePanel" class="btn btn-ghost btn-xs" style="margin:0 4px;">✕</button>
+            <div class="side-pos-group" role="group" aria-label="패널 위치">
+              <button id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
+              <button id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
+            </div>
+            <button id="btnCloseSidePanel" class="btn btn-ghost btn-xs" style="margin:0 4px 0 2px;">✕</button>
           </div>
           <div class="side-controls">
             <select id="selectSideSource"></select>
@@ -1474,7 +1504,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto' },
       bookmarks: {},
       customNames: {},
       savedSession: null,
@@ -1533,6 +1563,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
+          if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
         }
       } catch (_) {}
       try {
@@ -1613,6 +1644,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnBold.setAttribute('aria-pressed', isBold ? 'true' : 'false');
         btnBold.title = isBold ? '본문 굵게 끄기' : '본문 굵게 켜기';
       }
+      syncSidePanelPos();
       const isDark = state.settings.theme === 'dark';
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
         const ico = btn.querySelector('.tb-ico-dark');
@@ -1625,6 +1657,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         btn.title = isDark ? '화이트 모드로 전환' : '다크 모드로 전환';
       });
+    }
+
+    function getEffectiveSidePanelPos() {
+      const pref = state.settings.sidePanelPos;
+      if (pref === 'right' || pref === 'bottom') return pref;
+      return (typeof window !== 'undefined' && window.innerWidth <= 860) ? 'bottom' : 'right';
+    }
+
+    function syncSidePanelPos() {
+      const pref = ['auto', 'right', 'bottom'].includes(state.settings.sidePanelPos) ? state.settings.sidePanelPos : 'auto';
+      document.body.classList.toggle('side-pos-right', pref === 'right');
+      document.body.classList.toggle('side-pos-bottom', pref === 'bottom');
+      const eff = getEffectiveSidePanelPos();
+      const br = $('btnSidePosRight');
+      const bb = $('btnSidePosBottom');
+      if (br) { br.classList.toggle('active', eff === 'right'); br.setAttribute('aria-pressed', eff === 'right' ? 'true' : 'false'); }
+      if (bb) { bb.classList.toggle('active', eff === 'bottom'); bb.setAttribute('aria-pressed', eff === 'bottom' ? 'true' : 'false'); }
     }
 
     function toggleDarkMode() {
@@ -3365,6 +3414,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // Side Panel
       $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
+      $('btnSidePosRight').addEventListener('click', () => { state.settings.sidePanelPos = 'right'; saveSettings(); syncSidePanelPos(); });
+      $('btnSidePosBottom').addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
+      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); });
       $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('selectSideSource').addEventListener('change', e => { state.sideSourceId = e.target.value; renderSidePanel(); });
