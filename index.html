@@ -37,6 +37,10 @@
       --pane-3: #fdf9ee;
       --pane-4: #f6f3fc;
       --verse-font-size: 16px;
+      --tb-font: 13.5px;
+      --tb-h: 36px;
+      --tb-pad-x: 9px;
+      --tb-menu-font: 14px;
       --verse-line-height: 1.85;
       --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.06);
       --shadow-modal: 0 24px 50px rgba(15, 23, 42, 0.22);
@@ -299,55 +303,55 @@
     }
     .reader-toolbar > * { flex-shrink: 0; }
     .reader-toolbar .ctrl-select {
-      height: 32px;
-      padding: 0 clamp(4px, 0.5vw, 8px);
-      font-size: clamp(11.5px, 0.9vw, 13px);
+      height: var(--tb-h);
+      padding: 0 var(--tb-pad-x);
+      font-size: var(--tb-font);
     }
     .reader-toolbar .btn-sm {
-      height: 32px;
-      padding: 0 clamp(6px, 0.65vw, 10px);
-      font-size: clamp(11.5px, 0.9vw, 13px);
+      height: var(--tb-h);
+      padding: 0 var(--tb-pad-x);
+      font-size: var(--tb-font);
       white-space: nowrap;
     }
-    #selectPrimaryDoc { max-width: clamp(92px, 13vw, 160px); min-width: 78px; }
-    #selectLineHeight { max-width: clamp(58px, 6.5vw, 82px); }
-    .tb-sep { width: 1px; height: 20px; background: var(--border-color); margin: 0 1px; }
-    .tb-group { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-    .tb-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+    #selectPrimaryDoc { max-width: clamp(104px, 14vw, 180px); min-width: 84px; }
+    #selectLineHeight { max-width: clamp(66px, 7.5vw, 94px); }
+    .tb-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 2px; }
+    .tb-group { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .tb-label { font-size: var(--tb-font); font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
     .ref-jump-form { display: inline-flex; align-items: center; white-space: nowrap; }
     .ref-jump-form input {
-      width: clamp(58px, 6.5vw, 86px);
-      height: 32px;
-      padding: 0 5px;
-      font-size: clamp(11.5px, 0.9vw, 13px);
+      width: clamp(64px, 7vw, 94px);
+      height: var(--tb-h);
+      padding: 0 6px;
+      font-size: var(--tb-font);
       border-radius: 8px 0 0 8px;
       border-right: 0;
       text-align: center;
       font-weight: 700;
     }
-    .ref-jump-form button { border-radius: 0 8px 8px 0; height: 32px; padding: 0 clamp(6px, 0.6vw, 9px); }
+    .ref-jump-form button { border-radius: 0 8px 8px 0; height: var(--tb-h); padding: 0 var(--tb-pad-x); }
 
     .sync-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      height: 32px;
-      padding: 0 clamp(5px, 0.6vw, 9px);
+      gap: 5px;
+      height: var(--tb-h);
+      padding: 0 var(--tb-pad-x);
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
-      font-size: clamp(11.5px, 0.9vw, 12.5px);
+      font-size: var(--tb-font);
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
       user-select: none;
     }
-    .sync-toggle input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .sync-toggle input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
 
     .size-ctrl {
       display: inline-flex;
       align-items: center;
-      height: 32px;
+      height: var(--tb-h);
       border: 1px solid var(--border-color);
       border-radius: 8px;
       overflow: hidden;
@@ -355,23 +359,23 @@
       white-space: nowrap;
     }
     .size-ctrl button {
-      height: 30px;
-      padding: 0 clamp(4px, 0.5vw, 7px);
+      height: calc(var(--tb-h) - 2px);
+      padding: 0 var(--tb-pad-x);
       border: 0;
       background: transparent;
       color: var(--text-primary);
-      font-size: clamp(11.5px, 0.9vw, 12.5px);
+      font-size: var(--tb-font);
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
     }
     .size-ctrl button:hover { background: var(--bg-hover); }
     .size-ctrl span {
-      font-size: clamp(11px, 0.85vw, 12px);
+      font-size: calc(var(--tb-font) - 0.5px);
       font-weight: 700;
       color: var(--text-secondary);
-      padding: 0 3px;
-      min-width: 24px;
+      padding: 0 4px;
+      min-width: 28px;
       text-align: center;
     }
 
@@ -480,7 +484,7 @@
       #btnToggleDark .tb-txt-dark { display: none; }
       #btnPopoutHeader .tb-txt-pop { display: none; }
       #btnMoreMenu .tb-txt-more { display: none; }
-      .reader-toolbar .btn-sm { padding: 0 6px; }
+      .reader-toolbar .btn-sm { padding: 0 max(6px, calc(var(--tb-pad-x) - 2px)); }
     }
 
     .pane-head select {
@@ -677,7 +681,7 @@
     }
     .menu-item {
       width: 100%; height: 38px; text-align: left; background: transparent; border: 0;
-      color: var(--text-primary); padding: 0 10px; border-radius: 8px; font-size: 13.5px;
+      color: var(--text-primary); padding: 0 10px; border-radius: 8px; font-size: var(--tb-menu-font);
       font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
     }
     .menu-item:hover { background: var(--bg-subtle); }
@@ -871,7 +875,7 @@
           <button id="btnFontInc">가+</button>
         </div>
 
-        <select id="selectLineHeight" class="ctrl-select" style="font-size:12.5px;" title="줄간격">
+        <select id="selectLineHeight" class="ctrl-select" title="줄간격">
           <option value="1.5">좁게</option>
           <option value="1.85" selected>보통</option>
           <option value="2.15">넓게</option>
@@ -1452,7 +1456,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function applySettings() {
       document.documentElement.setAttribute('data-theme', state.settings.theme);
-      document.documentElement.style.setProperty('--verse-font-size', state.settings.fontSize + 'px');
+      const fs = state.settings.fontSize;
+      const tbFont = Math.max(12, Math.min(17, +(13.5 + (fs - 16) * 0.35).toFixed(1)));
+      const tbH = Math.max(32, Math.min(42, Math.round(36 + (fs - 16) * 0.6)));
+      const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
+      const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
+      document.documentElement.style.setProperty('--verse-font-size', fs + 'px');
+      document.documentElement.style.setProperty('--tb-font', tbFont + 'px');
+      document.documentElement.style.setProperty('--tb-h', tbH + 'px');
+      document.documentElement.style.setProperty('--tb-pad-x', tbPadX + 'px');
+      document.documentElement.style.setProperty('--tb-menu-font', tbMenuFont + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       $('fontSizeVal').textContent = String(state.settings.fontSize);
       const lhSel = $('selectLineHeight');
