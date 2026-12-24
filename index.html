@@ -290,56 +290,90 @@
       z-index: 25;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
-      padding: 7px 12px;
+      padding: clamp(4px, 0.5vw, 7px) clamp(6px, 1vw, 12px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 7px;
+      gap: clamp(3px, 0.45vw, 6px);
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
-    .tb-sep { width: 1px; height: 22px; background: var(--border-color); margin: 0 2px; }
-    .tb-group { display: inline-flex; align-items: center; gap: 5px; }
+    .reader-toolbar > * { flex-shrink: 0; }
+    .reader-toolbar .ctrl-select {
+      height: 32px;
+      padding: 0 clamp(4px, 0.5vw, 8px);
+      font-size: clamp(11.5px, 0.9vw, 13px);
+    }
+    .reader-toolbar .btn-sm {
+      height: 32px;
+      padding: 0 clamp(6px, 0.65vw, 10px);
+      font-size: clamp(11.5px, 0.9vw, 13px);
+      white-space: nowrap;
+    }
+    #selectPrimaryDoc { max-width: clamp(92px, 13vw, 160px); min-width: 78px; }
+    #selectLineHeight { max-width: clamp(58px, 6.5vw, 82px); }
+    .tb-sep { width: 1px; height: 20px; background: var(--border-color); margin: 0 1px; }
+    .tb-group { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .tb-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
-    .ref-jump-form { display: inline-flex; align-items: center; }
-    .ref-jump-form input { width: 92px; border-radius: 8px 0 0 8px; border-right: 0; text-align: center; font-weight: 700; }
-    .ref-jump-form button { border-radius: 0 8px 8px 0; height: 36px; padding: 0 9px; }
+    .ref-jump-form { display: inline-flex; align-items: center; white-space: nowrap; }
+    .ref-jump-form input {
+      width: clamp(58px, 6.5vw, 86px);
+      height: 32px;
+      padding: 0 5px;
+      font-size: clamp(11.5px, 0.9vw, 13px);
+      border-radius: 8px 0 0 8px;
+      border-right: 0;
+      text-align: center;
+      font-weight: 700;
+    }
+    .ref-jump-form button { border-radius: 0 8px 8px 0; height: 32px; padding: 0 clamp(6px, 0.6vw, 9px); }
 
     .sync-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      height: 36px;
-      padding: 0 10px;
+      gap: 4px;
+      height: 32px;
+      padding: 0 clamp(5px, 0.6vw, 9px);
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
-      font-size: 13px;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
       user-select: none;
     }
-    .sync-toggle input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+    .sync-toggle input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; margin: 0; }
 
     .size-ctrl {
       display: inline-flex;
       align-items: center;
+      height: 32px;
       border: 1px solid var(--border-color);
       border-radius: 8px;
       overflow: hidden;
       background: var(--bg-subtle);
+      white-space: nowrap;
     }
     .size-ctrl button {
-      height: 34px;
-      padding: 0 8px;
+      height: 30px;
+      padding: 0 clamp(4px, 0.5vw, 7px);
       border: 0;
       background: transparent;
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: clamp(11.5px, 0.9vw, 12.5px);
       font-weight: 700;
+      white-space: nowrap;
       cursor: pointer;
     }
     .size-ctrl button:hover { background: var(--bg-hover); }
-    .size-ctrl span { font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 0 5px; min-width: 30px; text-align: center; }
+    .size-ctrl span {
+      font-size: clamp(11px, 0.85vw, 12px);
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 0 3px;
+      min-width: 24px;
+      text-align: center;
+    }
 
     /* Reader Split Panes (pastel comfortable panels!) */
     .reader-main {
@@ -430,14 +464,23 @@
       margin-left: auto;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: clamp(3px, 0.4vw, 5px);
+      flex-wrap: nowrap;
+      white-space: nowrap;
     }
     .btn-dark-toggle {
       white-space: nowrap;
     }
-    @media (max-width: 760px) {
-      .tb-actions { margin-left: 0; width: 100%; justify-content: flex-end; }
+    @media (max-width: 1120px) {
+      .tb-sep { display: none; }
+      .tb-txt-long { display: none; }
+    }
+    @media (max-width: 900px) {
+      .tb-actions { margin-left: 0; }
+      #btnToggleDark .tb-txt-dark { display: none; }
+      #btnPopoutHeader .tb-txt-pop { display: none; }
+      #btnMoreMenu .tb-txt-more { display: none; }
+      .reader-toolbar .btn-sm { padding: 0 6px; }
     }
 
     .pane-head select {
@@ -836,11 +879,11 @@
         </select>
 
         <div class="tb-actions">
-          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" title="단어 찾기 (Ctrl+K)">🔍 단어 찾기</button>
-          <button id="btnToggleDark" class="btn btn-soft btn-sm btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
-          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창</button>
+          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span> 찾기</button>
+          <button id="btnToggleDark" class="btn btn-soft btn-sm btn-dark-toggle" title="다크 모드로 전환"><span class="tb-ico-dark">🌙</span><span class="tb-txt-dark"> 다크</span></button>
+          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
           <div id="moreMenuWrap" class="menu-wrap">
-            <button id="btnMoreMenu" class="btn btn-soft btn-sm">⋯ 더보기</button>
+            <button id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">⋯<span class="tb-txt-more"> 더보기</span></button>
             <div id="moreMenu" class="menu-popover hidden">
               <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
@@ -1424,7 +1467,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
       const isDark = state.settings.theme === 'dark';
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
-        btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+        const ico = btn.querySelector('.tb-ico-dark');
+        const txt = btn.querySelector('.tb-txt-dark');
+        if (ico && txt) {
+          ico.textContent = isDark ? '☀️' : '🌙';
+          txt.textContent = isDark ? ' 라이트' : ' 다크';
+        } else {
+          btn.textContent = isDark ? '☀️ 라이트' : '🌙 다크';
+        }
         btn.title = isDark ? '화이트 모드로 전환' : '다크 모드로 전환';
       });
     }
