@@ -915,6 +915,7 @@
               <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
+              <button id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
               <div class="menu-divider"></div>
               <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
                 <span>한자 숨기기</span>
@@ -1582,13 +1583,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
-    // IndexedDB recent folder handle
+    // IndexedDB: folder handle (Chrome/Edge) + local file cache (Safari/Dock app fallback)
     function openHandleDB() {
       return new Promise((resolve, reject) => {
         try {
           if (!('indexedDB' in window)) return reject(new Error('no idb'));
-          const req = indexedDB.open('b_viewer_handles', 1);
-          req.onupgradeneeded = () => req.result.createObjectStore('handles');
+          const req = indexedDB.open('b_viewer_handles', 2);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+            if (!db.objectStoreNames.contains('cachedFiles')) db.createObjectStore('cachedFiles', { keyPath: 'name' });
+          };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         } catch (e) { reject(e); }
@@ -1600,11 +1605,113 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     async function getRecentDirHandle() {
       try {
         const db = await openHandleDB();
+        if (!db.objectStoreNames.contains('handles')) return null;
         return await new Promise(res => {
           const req = db.transaction('handles', 'readonly').objectStore('handles').get('lastDir');
           req.onsuccess = () => res(req.result || null); req.onerror = () => res(null);
         });
       } catch (_) { return null; }
+    }
+    async function saveCachedFiles(sources) {
+      try {
+        const valid = (sources || []).filter(s => s && s.status === 'ok' && s.data && !state.isDemo);
+        if (!valid.length) return false;
+        const db = await openHandleDB();
+        if (!db.objectStoreNames.contains('cachedFiles')) return false;
+        return await new Promise(res => {
+          try {
+            const tx = db.transaction('cachedFiles', 'readwrite');
+            const store = tx.objectStore('cachedFiles');
+            store.clear();
+            const now = Date.now();
+            valid.forEach(s => {
+              store.put({
+                name: s.name,
+                ext: s.ext,
+                kind: s.kind,
+                size: s.size || 0,
+                format: s.format || '',
+                encoding: s.encoding || '-',
+                headerTitle: s.headerTitle || '',
+                hasHanja: !!s.hasHanja,
+                verseCount: s.verseCount || 0,
+                data: s.data,
+                savedAt: now,
+              });
+            });
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+            tx.onabort = () => res(false);
+          } catch (_) { res(false); }
+        });
+      } catch (_) { return false; }
+    }
+    async function getCachedFilesCount() {
+      try {
+        const db = await openHandleDB();
+        if (!db.objectStoreNames.contains('cachedFiles')) return 0;
+        return await new Promise(res => {
+          const req = db.transaction('cachedFiles', 'readonly').objectStore('cachedFiles').count();
+          req.onsuccess = () => res(req.result || 0); req.onerror = () => res(0);
+        });
+      } catch (_) { return 0; }
+    }
+    async function getCachedFiles() {
+      try {
+        const db = await openHandleDB();
+        if (!db.objectStoreNames.contains('cachedFiles')) return [];
+        return await new Promise(res => {
+          const req = db.transaction('cachedFiles', 'readonly').objectStore('cachedFiles').getAll();
+          req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => res([]);
+        });
+      } catch (_) { return []; }
+    }
+    async function clearCachedFiles() {
+      try {
+        const db = await openHandleDB();
+        if (!db.objectStoreNames.contains('cachedFiles')) return false;
+        return await new Promise(res => {
+          try {
+            const tx = db.transaction('cachedFiles', 'readwrite');
+            tx.objectStore('cachedFiles').clear();
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+            tx.onabort = () => res(false);
+          } catch (_) { res(false); }
+        });
+      } catch (_) { return false; }
+    }
+    async function restoreFromCachedFiles() {
+      const items = await getCachedFiles();
+      if (!items.length) return false;
+      $('loadingBox').classList.remove('hidden');
+      $('loadingTitle').textContent = '저장된 파일을 불러오는 중이에요...';
+      $('loadingSub').textContent = `${items.length}개 파일`;
+      if (state.isDemo) { state.sources = []; state.isDemo = false; }
+      state.sources = items.map(it => ({
+        id: 'src_' + Math.random().toString(36).slice(2, 9),
+        name: it.name,
+        displayName: autoPrettyName(it.name, it.headerTitle || ''),
+        headerTitle: it.headerTitle || '',
+        ext: it.ext || (it.name.split('.').pop() || '').toLowerCase(),
+        kind: it.kind || guessKindFromExt(it.ext || ''),
+        size: it.size || 0,
+        format: it.format || '캐시 복원',
+        encoding: it.encoding || '-',
+        status: 'ok',
+        error: null,
+        diagnostics: { hex: '', ascii: '', schema: null },
+        data: it.data instanceof Map ? it.data : new Map(),
+        verseCount: it.verseCount || 0,
+        hasHanja: !!it.hasHanja,
+      }));
+      deduplicateDisplayNames();
+      sortSourcesByPreference();
+      syncAfterLoad(true);
+      $('loadingBox').classList.add('hidden');
+      showToast(`저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+      return true;
     }
 
     // ------------------------------------------------------------------
@@ -1856,6 +1963,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       added.forEach(src => existing.has(src.name) ? (state.sources[existing.get(src.name)] = src) : state.sources.push(src));
       deduplicateDisplayNames();
       sortSourcesByPreference();
+      if (okCount > 0) saveCachedFiles(state.sources);
       syncAfterLoad(true);
       showToast(okCount ? `${okCount}개 파일을 열었어요.` : '열 수 있는 파일이 없어요.', okCount ? 'ok' : 'error');
       if (okCount === 0 && errCount > 0) openModal('modalFiles');
@@ -2564,22 +2672,39 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
     async function initRecentFolder() {
       const handle = await getRecentDirHandle();
-      if (handle && handle.name) {
-        let label = `보던 곳 이어 보기 (${handle.name})`;
-        if (state.savedSession?.book) {
-          const bo = BOOK_MAP_BY_ID.get(state.savedSession.book);
-          if (bo) label = `보던 곳 이어 보기 · ${bo.abbr} ${state.savedSession.chapter}:${state.savedSession.verse || 1}`;
-        }
-        $('recentFolderLabel').textContent = label;
-        $('btnReopenRecent').classList.remove('hidden');
-        $('btnReopenRecent').addEventListener('click', async () => {
+      const cachedCount = await getCachedFilesCount();
+      const btn = $('btnReopenRecent');
+      if (!handle && !cachedCount) {
+        btn.classList.add('hidden');
+        return;
+      }
+      let label = handle && handle.name
+        ? `보던 곳 이어 보기 (${handle.name})`
+        : `보던 곳 이어 보기 (저장된 ${cachedCount}개 파일)`;
+      if (state.savedSession?.book) {
+        const bo = BOOK_MAP_BY_ID.get(state.savedSession.book);
+        if (bo) label = `보던 곳 이어 보기 · ${bo.abbr} ${state.savedSession.chapter}:${state.savedSession.verse || 1}`;
+      }
+      $('recentFolderLabel').textContent = label;
+      btn.classList.remove('hidden');
+      btn.onclick = async () => {
+        if (handle) {
           try {
             const perm = await handle.requestPermission({ mode: 'read' });
-            if (perm === 'granted') await readDirectoryHandle(handle);
-            else showToast('폴더 열기 허용이 필요해요.', 'error');
-          } catch (_) { showToast('아래 [폴더 열기] 버튼을 눌러 주세요.', 'error'); }
-        });
-      }
+            if (perm === 'granted') { await readDirectoryHandle(handle); return; }
+          } catch (_) {}
+          if (cachedCount > 0) {
+            const ok = await restoreFromCachedFiles();
+            if (ok) return;
+          }
+          showToast('폴더 열기 허용이 필요해요.', 'error');
+          return;
+        }
+        if (cachedCount > 0) {
+          const ok = await restoreFromCachedFiles();
+          if (!ok) showToast('아래 [폴더 열기] 버튼을 눌러 주세요.', 'error');
+        }
+      };
     }
 
     function isStandaloneWindow() {
@@ -2655,6 +2780,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnMenuSidePanel').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
       $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
+      $('btnMenuClearCache').addEventListener('click', async () => {
+        $('moreMenu').classList.add('hidden');
+        await clearCachedFiles();
+        await initRecentFolder();
+        showToast('브라우저에 저장된 파일 캐시를 비웠어요. (원본 파일은 그대로)', 'ok');
+      });
       $('chkHideHanja').addEventListener('change', e => {
         state.settings.hideHanja = !!e.target.checked;
         saveSettings();
