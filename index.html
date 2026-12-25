@@ -478,6 +478,7 @@
     }
     body.verse-snap-on .pane-body .verse-item {
       scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
     .btn-bold-toggle.active {
       background: var(--accent);
@@ -3262,9 +3263,78 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
+    const SNAP_WHEEL_COOLDOWN_MS = 140;
+    let _lastSnapWheelAt = 0;
+
+    function computeVerseScrollTop(pane, el) {
+      const pRect = pane.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      const raw = (eRect.top - pRect.top) + pane.scrollTop;
+      const maxS = Math.max(0, pane.scrollHeight - pane.clientHeight);
+      return Math.max(0, Math.min(maxS, raw));
+    }
+
+    function stepSnapVerse(driverBody, allBodies, deltaY, nowMs = Date.now()) {
+      if (!state.settings || !state.settings.verseSnap) return false;
+      if (Math.abs(deltaY) < 4) return false;
+      if (nowMs - _lastSnapWheelAt < SNAP_WHEEL_COOLDOWN_MS) return true;
+
+      const items = Array.from(driverBody.querySelectorAll('[data-verse-num]'));
+      if (!items.length) return false;
+
+      const paneRect = driverBody.getBoundingClientRect();
+      let curIdx = -1;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].getBoundingClientRect().bottom > paneRect.top + 0.5) {
+          curIdx = i;
+          break;
+        }
+      }
+      if (curIdx < 0) curIdx = items.length - 1;
+
+      const dir = deltaY > 0 ? 1 : -1;
+      const nextIdx = Math.max(0, Math.min(items.length - 1, curIdx + dir));
+      _lastSnapWheelAt = nowMs;
+
+      const targetEl = items[nextIdx];
+      const targetVerseNum = +targetEl.getAttribute('data-verse-num');
+
+      activeSyncDriver = driverBody;
+      syncingFromDriver = true;
+      try {
+        driverBody.scrollTop = nextIdx === 0 ? 0 : computeVerseScrollTop(driverBody, targetEl);
+        if (state.syncScroll) {
+          allBodies.forEach(other => {
+            if (other === driverBody) return;
+            if (nextIdx === 0) {
+              other.scrollTop = 0;
+              return;
+            }
+            const found = findTargetVerseEl(other, targetVerseNum);
+            if (found && found.el) {
+              other.scrollTop = computeVerseScrollTop(other, found.el);
+            }
+          });
+        }
+      } finally {
+        const release = () => { syncingFromDriver = false; };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(release);
+        else setTimeout(release, 0);
+      }
+      return true;
+    }
+
     function attachScrollSync(paneBody, allBodies) {
       const claimDriver = () => { activeSyncDriver = paneBody; };
-      ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach(evtName => {
+      paneBody.addEventListener('wheel', e => {
+        activeSyncDriver = paneBody;
+        if (state.settings && state.settings.verseSnap && !e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) >= 4) {
+          if (stepSnapVerse(paneBody, allBodies, e.deltaY)) {
+            e.preventDefault();
+          }
+        }
+      }, { passive: false });
+      ['touchstart', 'pointerdown', 'focusin'].forEach(evtName => {
         paneBody.addEventListener(evtName, claimDriver, { passive: true });
       });
 
