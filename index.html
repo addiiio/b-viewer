@@ -38,7 +38,7 @@
       --pane-4: #f6f3fc;
       --verse-font-size: 16px;
       --tb-font: 13.5px;
-      --tb-h: 36px;
+      --tb-h: 34px;
       --tb-pad-x: 9px;
       --tb-gap: 6px;
       --tb-menu-font: 14px;
@@ -81,36 +81,40 @@
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-app: #0c1220;
-      --bg-surface: #182235;
-      --bg-subtle: #212e45;
-      --bg-hover: #2d3e5b;
-      --text-primary: #eef2f7;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --border-color: #31415c;
-      --accent: #60a5fa;
-      --accent-hover: #3b82f6;
-      --accent-soft: #1e3a5f;
-      --accent-text: #bfdbfe;
-      --resume: #10b981;
-      --resume-hover: #059669;
-      --warn-bg: #451a03;
-      --warn-border: #78350f;
-      --warn-text: #fde68a;
-      --err-bg: #450a0a;
-      --err-border: #7f1d1d;
-      --err-text: #fecaca;
-      --ok-bg: #064e3b;
-      --ok-border: #065f46;
-      --ok-text: #a7f3d0;
-      --hl-bg: #854d0e;
-      --hl-text: #fef9c3;
-      --pane-1: #16211d;
-      --pane-2: #16202d;
-      --pane-3: #222019;
-      --pane-4: #1d1a29;
+      --bg-app: #141414;
+      --bg-surface: #1c1c1c;
+      --bg-subtle: #252525;
+      --bg-hover: #2f2f2f;
+      --text-primary: #e6e6e6;
+      --text-secondary: #b8b8b8;
+      --text-muted: #909090;
+      --border-color: #333333;
+      --accent: #5c5c5c;
+      --accent-hover: #707070;
+      --accent-soft: #2a2a2a;
+      --accent-text: #e0e0e0;
+      --resume: #2f7d57;
+      --resume-hover: #276848;
+      --warn-bg: #2a241b;
+      --warn-border: #4d412d;
+      --warn-text: #e8d5a8;
+      --err-bg: #2e1d1d;
+      --err-border: #593333;
+      --err-text: #efc2c2;
+      --ok-bg: #1d2922;
+      --ok-border: #334d3e;
+      --ok-text: #b7dec6;
+      --hl-bg: #54461d;
+      --hl-text: #f5ecd0;
+      --pane-1: #1a1a1a;
+      --pane-2: #1e1e1e;
+      --pane-3: #181818;
+      --pane-4: #1f1f1f;
     }
+    [data-theme="dark"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+    [data-theme="dark"] ::-webkit-scrollbar-track { background: #141414; }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: #4f4f4f; }
 
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -295,7 +299,7 @@
       backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
     }
     [data-theme="dark"] .loading-overlay {
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(18, 18, 18, 0.72);
     }
     [data-theme="sepia"] .loading-overlay {
       background: rgba(235, 226, 210, 0.76);
@@ -336,29 +340,29 @@
       z-index: 25;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
-      padding: clamp(5px, 0.55vw, 8px) calc(var(--tb-pad-x) + 1px);
+      padding: clamp(4px, 0.42vw, 5px) clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: var(--tb-gap);
+      gap: clamp(3px, 0.5vw, var(--tb-gap));
+      overflow: hidden;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
     .reader-toolbar > * { flex-shrink: 0; }
     .reader-toolbar .ctrl-select {
-      height: var(--tb-h);
-      padding: 0 var(--tb-pad-x);
+      min-height: var(--tb-h);
+      height: auto;
+      line-height: 1.2;
+      padding: 2px max(5px, calc(var(--tb-pad-x) - 1px));
       font-size: var(--tb-font);
     }
     .reader-toolbar .btn-sm {
-      height: var(--tb-h);
-      padding: 0 var(--tb-pad-x);
+      min-height: var(--tb-h);
+      height: auto;
+      line-height: 1.2;
+      padding: 2px max(6px, calc(var(--tb-pad-x) - 1px));
       font-size: var(--tb-font);
       white-space: nowrap;
-    }
-    #selectPrimaryDoc {
-      width: auto;
-      min-width: calc(var(--tb-font) * 7.2);
-      max-width: calc(var(--tb-font) * 14);
     }
     #selectLineHeight {
       width: auto;
@@ -453,8 +457,8 @@
     }
     .btn-bold-toggle.active:hover { background: var(--accent-hover); }
     [data-theme="dark"] .btn-bold-toggle.active {
-      background: var(--accent);
-      border-color: #93c5fd;
+      background: #525252;
+      border-color: #9a9a9a;
       color: #fff;
     }
 
@@ -510,38 +514,38 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-bottom: 1px solid var(--border-color);
       background: rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
     }
-    [data-theme="dark"] .pane-head { background: rgba(15, 23, 42, 0.45); }
+    [data-theme="dark"] .pane-head { background: rgba(20, 20, 20, 0.65); }
     [data-theme="dark"] .ctrl-select,
     [data-theme="dark"] .ctrl-input,
     [data-theme="dark"] .size-ctrl,
     [data-theme="dark"] .sync-toggle {
-      background: #131c2e;
+      background: #1a1a1a;
       color: var(--text-primary);
-      border-color: #364766;
+      border-color: #383838;
     }
     [data-theme="dark"] .reader-toolbar {
-      background: #141e30;
-      border-bottom-color: #2c3b55;
+      background: #181818;
+      border-bottom-color: #2e2e2e;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     }
-    [data-theme="dark"] .pane-1 { background: #141f1b; }
-    [data-theme="dark"] .pane-2 { background: #131d2b; }
-    [data-theme="dark"] .pane-3 { background: #201d16; }
-    [data-theme="dark"] .pane-4 { background: #1b1727; }
-    [data-theme="dark"] .pane { border-right-color: #2c3b55; }
+    [data-theme="dark"] .pane-1 { background: #1a1a1a; }
+    [data-theme="dark"] .pane-2 { background: #1e1e1e; }
+    [data-theme="dark"] .pane-3 { background: #181818; }
+    [data-theme="dark"] .pane-4 { background: #1f1f1f; }
+    [data-theme="dark"] .pane { border-right-color: #2e2e2e; }
     [data-theme="dark"] .modal-card,
     [data-theme="dark"] .menu-popover {
-      background: #162033;
-      border-color: #334563;
+      background: #1c1c1c;
+      border-color: #333333;
     }
     [data-theme="dark"] .byverse-card {
-      background: #162033;
-      border-color: #31415c;
+      background: #1c1c1c;
+      border-color: #333333;
     }
     .tb-actions {
       margin-left: auto;
@@ -559,23 +563,45 @@
       .tb-txt-long { display: none; }
     }
     @media (max-width: 900px) {
-      .tb-actions { margin-left: 0; }
+      .tb-actions { margin-left: auto; }
       #btnToggleDark .tb-txt-dark { display: none; }
       #btnPopoutHeader .tb-txt-pop { display: none; }
-      #btnMoreMenu .tb-txt-more { display: none; }
-      .reader-toolbar .btn-sm { padding: 0 max(6px, calc(var(--tb-pad-x) - 2px)); }
+      .reader-toolbar .btn-sm { padding: 0 max(5px, calc(var(--tb-pad-x) - 3px)); }
+    }
+    @media (max-width: 760px) {
+      .reader-toolbar { gap: 3px; padding: 4px 6px; }
+      .tb-search-txt { display: none; }
+      #selectLineHeight { min-width: 0; padding: 0 4px; }
+      .reader-toolbar .ctrl-select { padding: 0 4px; }
+      .reader-toolbar .btn-sm { padding: 0 6px; }
+      .size-ctrl button { min-width: 0; padding: 0 6px; }
+      .size-ctrl span { min-width: 0; padding: 0 4px; }
+      .btn-bold-toggle { min-width: 28px; padding: 0 6px; }
+      .sync-toggle { padding: 0 5px; gap: 3px; }
+    }
+    @media (max-width: 540px) {
+      .reader-toolbar { gap: 2px; padding: 4px 4px; }
+      #fontSizeVal { display: none; }
+      .reader-toolbar .btn-sm,
+      .reader-toolbar .ctrl-select,
+      .size-ctrl button,
+      .sync-toggle { font-size: max(11px, calc(var(--tb-font) - 1.5px)); height: max(28px, calc(var(--tb-h) - 4px)); padding: 0 4px; }
+      .size-ctrl { height: max(28px, calc(var(--tb-h) - 4px)); }
+      .size-ctrl button { height: calc(max(28px, calc(var(--tb-h) - 4px)) - 2px); }
+      .btn-bold-toggle { min-width: 24px; }
     }
 
     .pane-head select {
-      min-height: 30px;
+      min-height: 28px;
       height: auto;
+      line-height: 1.2;
       font-size: var(--ui-font);
       font-weight: 700;
       border-radius: 6px;
       border: 1px solid var(--border-color);
       background: var(--bg-surface);
       color: var(--text-primary);
-      padding: 3px 8px;
+      padding: 2px 8px;
       max-width: 240px;
       cursor: pointer;
     }
@@ -762,11 +788,11 @@
     .side-tabs { display: flex; align-items: center; border-bottom: 1px solid var(--border-color); }
     .side-tab {
       flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent;
-      min-height: 40px; height: auto; padding: 6px 4px; font-size: var(--ui-font); font-weight: 700; color: var(--text-muted); cursor: pointer;
+      min-height: 37px; height: auto; line-height: 1.2; padding: 5px 4px; font-size: var(--ui-font); font-weight: 700; color: var(--text-muted); cursor: pointer;
     }
     .side-tab.active { border-bottom-color: var(--accent); color: var(--accent-text); }
-    .side-controls { padding: 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
-    .side-controls select { flex: 1; min-width: 0; min-height: 32px; height: auto; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 4px 6px; }
+    .side-controls { padding: 6px 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
+    .side-controls select { flex: 1; min-width: 0; min-height: 30px; height: auto; line-height: 1.2; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 2px 6px; }
     .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: var(--ui-body); line-height: 1.65; }
     .commentary-text { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.65; }
     .commentary-text strong { font-weight: 700; }
@@ -776,11 +802,34 @@
     /* Dropdown Menu */
     .menu-wrap { position: relative; }
     .menu-popover {
-      position: absolute; right: 0; top: calc(100% + 6px); min-width: 232px; max-width: min(320px, 92vw);
+      position: fixed; right: 8px; top: 44px; min-width: 236px; max-width: min(340px, 94vw);
       max-height: 78vh; overflow-y: auto;
       background: var(--bg-surface); border: 1px solid var(--border-color);
-      border-radius: 12px; box-shadow: var(--shadow-modal); padding: 7px; z-index: 45;
+      border-radius: 12px; box-shadow: var(--shadow-modal); padding: 7px; z-index: 80;
       display: flex; flex-direction: column; gap: 3px;
+    }
+    .more-overflow-items {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 4px 2px 6px; font-size: var(--ui-font);
+    }
+    .more-overflow-items.hidden { display: none; }
+    .more-overflow-items .btn-sm,
+    .more-overflow-items .ctrl-select,
+    .more-overflow-items .sync-toggle {
+      min-height: 30px; height: auto; padding: 3px 8px; font-size: var(--ui-sm);
+    }
+    .more-overflow-items .size-ctrl { height: 30px; }
+    .more-overflow-items .size-ctrl button { height: 28px; padding: 0 7px; font-size: var(--ui-sm); min-width: 0; }
+    .more-overflow-items .size-ctrl span { font-size: var(--ui-sm); padding: 0 5px; min-width: 0; display: inline !important; }
+    .more-overflow-items .tb-txt-dark,
+    .more-overflow-items .tb-txt-pop,
+    .more-overflow-items .tb-search-txt { display: inline !important; }
+    .more-overflow-items .btn-bold-toggle { min-width: 30px; padding: 3px 8px; }
+    #moreMenuWrap { flex-shrink: 0; margin-left: auto; }
+    #btnMoreMenu { position: relative; }
+    #btnMoreMenu.has-overflow::after {
+      content: ''; position: absolute; top: 3px; right: 3px;
+      width: 6px; height: 6px; border-radius: 999px; background: var(--accent);
     }
     .menu-item {
       width: 100%; min-height: 36px; height: auto; text-align: left; background: transparent; border: 0;
@@ -789,7 +838,22 @@
     }
     .menu-item:hover { background: var(--bg-subtle); }
     .menu-divider { height: 1px; background: var(--border-color); margin: 4px 0; }
-    .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 3px 2px; }
+    .theme-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 3px 2px; }
+    .custom-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) { .custom-theme-grid { grid-template-columns: 1fr; } }
+    .ct-field {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--bg-subtle); font-size: var(--ui-font); font-weight: 600;
+    }
+    .ct-field-right { display: inline-flex; align-items: center; gap: 6px; }
+    .ct-hex { font-size: var(--ui-sm); color: var(--text-muted); font-family: ui-monospace, monospace; }
+    .ct-field input[type="color"] {
+      width: 34px; height: 28px; padding: 0; border: 1px solid var(--border-color);
+      border-radius: 6px; background: transparent; cursor: pointer;
+    }
+    body.is-dark-surface .loading-overlay { background: rgba(18, 18, 18, 0.72); }
+    body.is-dark-surface .pane-head { background: rgba(0, 0, 0, 0.25); }
     .theme-row button {
       min-height: 32px; height: auto; padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border-color);
       background: var(--bg-subtle); color: var(--text-primary); font-size: var(--ui-sm); font-weight: 700; cursor: pointer;
@@ -953,8 +1017,6 @@
     <section id="readerView" class="hidden flex-1" style="display:flex;flex-direction:column;">
       <!-- Familiar 1-Line Toolbar -->
       <div class="reader-toolbar">
-        <select id="selectPrimaryDoc" class="ctrl-select" style="font-weight:700;" title="번역본 선택"></select>
-
         <div class="tb-group">
           <button id="btnPrevChapter" class="btn btn-soft btn-sm" title="이전 장">◀</button>
           <button id="btnOpenPicker" class="btn btn-soft btn-sm" style="font-weight:700;">
@@ -963,25 +1025,21 @@
           <button id="btnNextChapter" class="btn btn-soft btn-sm" title="다음 장">▶</button>
         </div>
 
-        <form id="formRefJump" class="ref-jump-form" title="예: 계 11:1, 창 1:1, 요 3:16">
-          <input id="inputRefJump" type="text" class="ctrl-input" placeholder="계 11:1" />
-          <button type="submit" class="btn btn-primary btn-sm">이동</button>
-        </form>
 
         <span class="tb-sep"></span>
 
-        <label class="sync-toggle" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다">
+        <label class="sync-toggle" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다">
           <input id="chkSyncScroll" type="checkbox" checked />
           <span>연동</span>
         </label>
 
-        <select id="selectLayout" class="ctrl-select" style="font-weight:700;" title="배치 방향">
+        <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
           <option value="vertical">세로</option>
           <option value="horizontal">가로</option>
           <option value="byverse">절별</option>
         </select>
 
-        <select id="selectCols" class="ctrl-select" style="font-weight:700;" title="동시 표시 개수">
+        <select id="selectCols" class="ctrl-select" data-overflow-priority="6" style="font-weight:700;" title="동시 표시 개수">
           <option value="1">1</option>
           <option value="2">2</option>
           <option value="3">3</option>
@@ -990,14 +1048,14 @@
 
         <span class="tb-sep"></span>
 
-        <div class="size-ctrl" title="글자 크기 (14~28px)">
+        <div class="size-ctrl" data-overflow-priority="8" title="글자 크기 (14~28px)">
           <button id="btnFontDec">가-</button>
           <span id="fontSizeVal">16</span>
           <button id="btnFontInc">가+</button>
         </div>
-        <button id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" title="본문 굵게 전환" aria-pressed="false">B</button>
+        <button id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
 
-        <select id="selectLineHeight" class="ctrl-select" title="줄간격">
+        <select id="selectLineHeight" class="ctrl-select" data-overflow-priority="3" title="줄간격">
           <option value="1.25">아주 좁게</option>
           <option value="1.5">좁게</option>
           <option value="1.85" selected>보통</option>
@@ -1005,12 +1063,19 @@
         </select>
 
         <div class="tb-actions">
-          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span> 찾기</button>
-          <button id="btnToggleDark" class="btn btn-soft btn-sm btn-dark-toggle" title="다크 모드로 전환"><span class="tb-ico-dark">🌙</span><span class="tb-txt-dark"> 다크</span></button>
-          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
+          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" data-overflow-priority="9" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span><span class="tb-search-txt"> 찾기</span></button>
+          <select id="selectTheme" class="ctrl-select" data-overflow-priority="2" style="font-weight:700;" title="테마 선택">
+            <option value="light">라이트</option>
+            <option value="dark">다크</option>
+            <option value="sepia">따뜻하게</option>
+            <option value="custom">커스텀</option>
+          </select>
+          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" data-overflow-priority="1" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
           <div id="moreMenuWrap" class="menu-wrap">
-            <button id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">⋯<span class="tb-txt-more"> 더보기</span></button>
+            <button id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
+              <div id="moreOverflowItems" class="more-overflow-items hidden"></div>
+              <div id="moreOverflowDivider" class="menu-divider hidden"></div>
               <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
               <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
@@ -1025,10 +1090,12 @@
               </label>
               <div class="menu-divider"></div>
               <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
+              <button id="btnMenuCustomTheme" class="menu-item">🎨 커스텀 색상 편집</button>
               <div class="theme-row">
-                <button data-theme-btn="light">밝게</button>
-                <button data-theme-btn="sepia">편한색</button>
-                <button data-theme-btn="dark">어둡게</button>
+                <button data-theme-btn="light">라이트</button>
+                <button data-theme-btn="dark">다크</button>
+                <button data-theme-btn="sepia">따뜻하게</button>
+                <button data-theme-btn="custom">커스텀</button>
               </div>
             </div>
           </div>
@@ -1200,7 +1267,40 @@
       </div>
     </div>
 
-    <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-busy="true">
+    <!-- MODAL: Custom Theme Color Editor -->
+  <div id="customThemeModal" class="modal-backdrop hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <span>🎨 커스텀 색상 설정</span>
+        <button class="btn btn-ghost btn-xs" data-close-modal="customThemeModal">닫기</button>
+      </div>
+      <div class="modal-subbar" style="justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+          <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">불러오기:</span>
+          <button type="button" class="btn btn-soft btn-xs" data-ct-preset="light">라이트에서</button>
+          <button type="button" class="btn btn-soft btn-xs" data-ct-preset="dark">다크에서</button>
+          <button type="button" class="btn btn-soft btn-xs" data-ct-preset="sepia">따뜻하게에서</button>
+        </div>
+        <button type="button" id="btnCtReset" class="btn btn-ghost btn-xs">기본값 초기화</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="custom-theme-grid">
+          <label class="ct-field"><span>배경색</span><span class="ct-field-right"><span id="ctHexBg" class="ct-hex">#f4f6f9</span><input id="ctBg" type="color" value="#f4f6f9" /></span></label>
+          <label class="ct-field"><span>패널·툴바색</span><span class="ct-field-right"><span id="ctHexSurface" class="ct-hex">#ffffff</span><input id="ctSurface" type="color" value="#ffffff" /></span></label>
+          <label class="ct-field"><span>본문 글자색</span><span class="ct-field-right"><span id="ctHexText" class="ct-hex">#1c2430</span><input id="ctText" type="color" value="#1c2430" /></span></label>
+          <label class="ct-field"><span>보조 글자색</span><span class="ct-field-right"><span id="ctHexMuted" class="ct-hex">#64748b</span><input id="ctMuted" type="color" value="#64748b" /></span></label>
+          <label class="ct-field"><span>테두리색</span><span class="ct-field-right"><span id="ctHexBorder" class="ct-hex">#d6dde6</span><input id="ctBorder" type="color" value="#d6dde6" /></span></label>
+          <label class="ct-field"><span>강조색</span><span class="ct-field-right"><span id="ctHexAccent" class="ct-hex">#2563eb</span><input id="ctAccent" type="color" value="#2563eb" /></span></label>
+        </div>
+        <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.45;">색상을 바꾸면 화면에 바로 미리 보기가 적용되고 자동으로 저장돼요.</div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" data-close-modal="customThemeModal">적용 완료</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-card">
       <div class="spinner" aria-hidden="true"></div>
       <div id="loadingTitle" class="loading-title">불러오는 중...</div>
@@ -1481,6 +1581,13 @@ if ($res.Count -gt 0) { Set-Clipboard -Value $res[0]; Write-Host ("발견: " + $
 Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     const STORAGE_KEY_SETTINGS = 'b_viewer_settings_v1';
+    const STORAGE_KEY_CUSTOM_THEME = 'customThemeColors';
+    const THEME_PRESETS = {
+      light: { bg: '#eef1f5', surface: '#ffffff', text: '#1c2430', muted: '#64748b', border: '#d6dde6', accent: '#2563eb' },
+      dark:  { bg: '#141414', surface: '#1c1c1c', text: '#e6e6e6', muted: '#909090', border: '#333333', accent: '#5c5c5c' },
+      sepia: { bg: '#ebe2d2', surface: '#f7f1e3', text: '#2b2117', muted: '#7a6550', border: '#d2c2a8', accent: '#9a5b13' }
+    };
+    const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
     const STORAGE_KEY_NAMES = 'b_viewer_custom_names_v1';
@@ -1559,7 +1666,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const rs = localStorage.getItem(STORAGE_KEY_SETTINGS);
         if (rs) {
           const p = JSON.parse(rs);
-          if (['light', 'sepia', 'dark'].includes(p.theme)) state.settings.theme = p.theme;
+          if (['light', 'sepia', 'dark', 'custom'].includes(p.theme)) state.settings.theme = p.theme;
           if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
@@ -1573,6 +1680,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try {
         const rn = localStorage.getItem(STORAGE_KEY_NAMES);
         if (rn) state.customNames = JSON.parse(rn) || {};
+      } catch (_) {}
+      try {
+        const rc = localStorage.getItem(STORAGE_KEY_CUSTOM_THEME);
+        if (rc) {
+          const cp = JSON.parse(rc);
+          if (cp && typeof cp === 'object') {
+            const ok = {};
+            for (const k of ['bg', 'surface', 'text', 'muted', 'border', 'accent']) {
+              if (/^#[0-9a-fA-F]{6}$/.test(String(cp[k] || ''))) ok[k] = cp[k].toLowerCase();
+            }
+            state.customThemeColors = { ...THEME_PRESETS.light, ...ok };
+          }
+        }
       } catch (_) {}
       try {
         const rse = localStorage.getItem(STORAGE_KEY_SESSION);
@@ -1593,9 +1713,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function applySettings() {
       document.documentElement.setAttribute('data-theme', state.settings.theme);
+      if (typeof applyThemeColors === 'function') applyThemeColors();
       const fs = state.settings.fontSize;
       const tbFont = Math.max(12, Math.min(17, +(13.5 + (fs - 16) * 0.35).toFixed(1)));
-      const tbH = Math.max(32, Math.min(42, Math.round(36 + (fs - 16) * 0.6)));
+      const tbH = Math.max(30, Math.min(39, Math.round(34 + (fs - 16) * 0.55)));
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
       const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
@@ -1631,6 +1752,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--verse-pad-y', vs.padY);
       document.documentElement.style.setProperty('--byverse-gap', vs.byvGap);
       document.documentElement.style.setProperty('--byverse-pad-y', vs.byvPadY);
+      const themeSel = $('selectTheme');
+      if (themeSel) themeSel.value = state.settings.theme;
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
       });
@@ -1645,6 +1768,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnBold.title = isBold ? '본문 굵게 끄기' : '본문 굵게 켜기';
       }
       syncSidePanelPos();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
+      else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow();
       const isDark = state.settings.theme === 'dark';
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
         const ico = btn.querySelector('.tb-ico-dark');
@@ -1674,6 +1799,144 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bb = $('btnSidePosBottom');
       if (br) { br.classList.toggle('active', eff === 'right'); br.setAttribute('aria-pressed', eff === 'right' ? 'true' : 'false'); }
       if (bb) { bb.classList.toggle('active', eff === 'bottom'); bb.setAttribute('aria-pressed', eff === 'bottom' ? 'true' : 'false'); }
+    }
+
+    let _tbOverflowRecords = null;
+    function initToolbarOverflow() {
+      if (_tbOverflowRecords) return _tbOverflowRecords;
+      const tb = document.querySelector('.reader-toolbar');
+      if (!tb) return [];
+      const nodes = Array.from(tb.querySelectorAll('[data-overflow-priority]'));
+      _tbOverflowRecords = nodes.map((el, idx) => {
+        const anchor = document.createComment('tb-ov-' + idx);
+        el.parentNode.insertBefore(anchor, el);
+        return { el, anchor, parent: el.parentNode, priority: Number(el.getAttribute('data-overflow-priority')) || 0 };
+      });
+      return _tbOverflowRecords;
+    }
+
+    function positionMoreMenu() {
+      const menu = $('moreMenu');
+      const btn = $('btnMoreMenu');
+      if (!menu || !btn || menu.classList.contains('hidden')) return;
+      const rect = btn.getBoundingClientRect();
+      menu.style.top = Math.max(8, Math.round(rect.bottom + 6)) + 'px';
+      menu.style.right = Math.max(8, Math.round(window.innerWidth - rect.right)) + 'px';
+    }
+
+    function updateToolbarOverflow() {
+      const tb = document.querySelector('.reader-toolbar');
+      const box = $('moreOverflowItems');
+      const div = $('moreOverflowDivider');
+      const moreBtn = $('btnMoreMenu');
+      if (!tb || !box || !moreBtn) return 0;
+      const recs = initToolbarOverflow();
+      if (!recs.length) return 0;
+      // 1) Restore all items back to their original slots in exact order
+      recs.forEach(r => {
+        if (r.el.parentNode !== r.parent && r.anchor.parentNode === r.parent) {
+          r.parent.insertBefore(r.el, r.anchor.nextSibling);
+        }
+      });
+      // Hide overflow container while measuring toolbar width
+      box.classList.add('hidden');
+      if (div) div.classList.add('hidden');
+      const avail = tb.clientWidth;
+      if (!avail) return 0;
+      // 2) Move lowest-priority items first until everything fits cleanly
+      const sortedAsc = recs.slice().sort((a, b) => a.priority - b.priority);
+      let moved = 0;
+      for (const r of sortedAsc) {
+        if (tb.scrollWidth <= avail + 1) break;
+        if (r.el.offsetWidth === 0 && r.el.style?.display === 'none') continue;
+        box.appendChild(r.el);
+        moved++;
+      }
+      // 3) Show/hide overflow section & subtle dot badge on ⋯ button
+      if (moved > 0) {
+        box.classList.remove('hidden');
+        if (div) div.classList.remove('hidden');
+        moreBtn.classList.add('has-overflow');
+        moreBtn.title = `더보기 (숨겨진 메뉴 ${moved}개)`;
+      } else {
+        moreBtn.classList.remove('has-overflow');
+        moreBtn.title = '더보기';
+      }
+      positionMoreMenu();
+      return moved;
+    }
+
+    function hexToRgbTuple(hex) {
+      const h = String(hex || '').replace('#', '');
+      if (!/^[0-9a-fA-F]{6}$/.test(h)) return [255, 255, 255];
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function shiftHex(hex, amt) {
+      const [r, g, b] = hexToRgbTuple(hex);
+      const cl = v => Math.max(0, Math.min(255, Math.round(v + amt)));
+      return '#' + [cl(r), cl(g), cl(b)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+    function mixHex(hexA, hexB, t) {
+      const [r1, g1, b1] = hexToRgbTuple(hexA);
+      const [r2, g2, b2] = hexToRgbTuple(hexB);
+      const ch = (a, b) => Math.max(0, Math.min(255, Math.round(a + (b - a) * t)));
+      return '#' + [ch(r1, r2), ch(g1, g2), ch(b1, b2)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+    function getColorLuminance(hex) {
+      const [r, g, b] = hexToRgbTuple(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+    function getCustomThemeColors() {
+      return { ...THEME_PRESETS.light, ...(state.customThemeColors || {}) };
+    }
+    function saveCustomThemeColors() {
+      try { localStorage.setItem(STORAGE_KEY_CUSTOM_THEME, JSON.stringify(getCustomThemeColors())); } catch (_) {}
+    }
+    function isDarkSurface() {
+      if (state.settings.theme === 'dark') return true;
+      if (state.settings.theme === 'custom') return getColorLuminance(getCustomThemeColors().bg) < 0.45;
+      return false;
+    }
+    function applyThemeColors() {
+      const st = document.documentElement.style;
+      if (state.settings.theme !== 'custom') {
+        CUSTOM_THEME_VARS.forEach(v => st.removeProperty(v));
+        st.removeProperty('color-scheme');
+        document.body.classList.toggle('is-dark-surface', state.settings.theme === 'dark');
+        return;
+      }
+      const c = getCustomThemeColors();
+      const dark = getColorLuminance(c.bg) < 0.45;
+      st.setProperty('color-scheme', dark ? 'dark' : 'light');
+      st.setProperty('--bg-app', c.bg);
+      st.setProperty('--bg-surface', c.surface);
+      st.setProperty('--bg-subtle', shiftHex(c.surface, dark ? 12 : -10));
+      st.setProperty('--bg-hover', shiftHex(c.surface, dark ? 24 : -20));
+      st.setProperty('--text-primary', c.text);
+      st.setProperty('--text-secondary', mixHex(c.text, c.muted, 0.45));
+      st.setProperty('--text-muted', c.muted);
+      st.setProperty('--border-color', c.border);
+      st.setProperty('--accent', c.accent);
+      st.setProperty('--accent-hover', shiftHex(c.accent, dark ? 18 : -18));
+      st.setProperty('--accent-soft', mixHex(c.surface, c.accent, dark ? 0.28 : 0.14));
+      st.setProperty('--accent-text', dark ? mixHex(c.accent, '#ffffff', 0.55) : mixHex(c.accent, '#000000', 0.22));
+      st.setProperty('--pane-1', c.bg);
+      st.setProperty('--pane-2', shiftHex(c.bg, dark ? 6 : -5));
+      st.setProperty('--pane-3', shiftHex(c.bg, dark ? -4 : 5));
+      st.setProperty('--pane-4', shiftHex(c.bg, dark ? 10 : -8));
+      document.body.classList.toggle('is-dark-surface', dark);
+    }
+    function syncCustomThemeInputs() {
+      const c = getCustomThemeColors();
+      [['bg','ctBg','ctHexBg'],['surface','ctSurface','ctHexSurface'],['text','ctText','ctHexText'],['muted','ctMuted','ctHexMuted'],['border','ctBorder','ctHexBorder'],['accent','ctAccent','ctHexAccent']].forEach(([k, inpId, hexId]) => {
+        const inp = $(inpId), hx = $(hexId);
+        if (inp) inp.value = c[k];
+        if (hx) hx.textContent = c[k];
+      });
+    }
+    function openCustomThemeModal() {
+      syncCustomThemeInputs();
+      openModal('customThemeModal');
     }
 
     function toggleDarkMode() {
@@ -1836,7 +2099,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function sanitizeCommentaryHtml(raw, opts = {}) {
       if (!raw) return '';
-      const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof state !== 'undefined' && state.settings?.theme === 'dark');
+      const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof isDarkSurface === 'function' ? isDarkSurface() : (typeof state !== 'undefined' && state.settings?.theme === 'dark'));
       const hideHanja = typeof opts.hideHanja === 'boolean' ? opts.hideHanja : (typeof state !== 'undefined' && !!state.settings?.hideHanja);
       let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
       // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &lt;b&gt;)
@@ -2644,19 +2907,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function renderToolbar() {
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       $('currentRefLabel').textContent = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
-      $('inputRefJump').value = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
+      const _jumpInp = $('inputRefJump'); if (_jumpInp) _jumpInp.value = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
       $('chkSyncScroll').checked = state.syncScroll;
       $('selectLayout').value = state.layout;
       $('selectCols').value = String(state.compareCount);
 
-      const docs = getValidSources('bdb');
-      const sel = $('selectPrimaryDoc'); sel.innerHTML = '';
-      if (!docs.length) { const o = document.createElement('option'); o.textContent = '파일 없음'; sel.appendChild(o); }
-      else docs.forEach(d => {
-        const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
-        if (d.id === state.primaryDocId) o.selected = true; sel.appendChild(o);
-      });
+      const sel = $('selectPrimaryDoc');
+      if (sel) {
+        const docs = getValidSources('bdb');
+        sel.innerHTML = '';
+        if (!docs.length) { const o = document.createElement('option'); o.textContent = '파일 없음'; sel.appendChild(o); }
+        else docs.forEach(d => {
+          const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
+          if (d.id === state.primaryDocId) o.selected = true; sel.appendChild(o);
+        });
+      }
       $('sidePanel').classList.toggle('hidden', !state.sidePanelOpen);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
     }
 
     let _syncLock = false;
@@ -2689,7 +2956,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       $('currentRefLabel').textContent = `${bObj.abbr} ${state.chapter}:${v}`;
-      $('inputRefJump').value = `${bObj.abbr} ${state.chapter}:${v}`;
+      const _jumpInp2 = $('inputRefJump'); if (_jumpInp2) _jumpInp2.value = `${bObj.abbr} ${state.chapter}:${v}`;
       renderSidePanel(); saveSession();
       if (doSyncScroll && state.syncScroll) scrollAllToVerse(v, false);
     }
@@ -3345,7 +3612,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
       document.querySelectorAll('.btn-popout').forEach(btn => btn.addEventListener('click', openStandaloneWindow));
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => btn.addEventListener('click', toggleDarkMode));
-      $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); });
+      $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); positionMoreMenu(); });
       document.addEventListener('click', e => {
         if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
         if (!e.target.closest('#verseContextMenu')) closeVerseContextMenu();
@@ -3380,12 +3647,51 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         showToast(state.settings.hideHanja ? '한자를 숨겨요. (원본은 그대로)' : '한자를 다시 보여 줘요.');
       });
 
-      document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => { state.settings.theme = btn.getAttribute('data-theme-btn'); saveSettings(); applySettings(); }));
+      const _themeSel = $('selectTheme');
+      if (_themeSel) _themeSel.addEventListener('change', e => {
+        const val = e.target.value;
+        state.settings.theme = val; saveSettings(); applySettings();
+        if (val === 'custom') openCustomThemeModal();
+      });
+      const _btnCtMenu = $('btnMenuCustomTheme');
+      if (_btnCtMenu) _btnCtMenu.addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.settings.theme = 'custom'; saveSettings(); applySettings(); openCustomThemeModal(); });
+      document.querySelectorAll('[data-theme-btn]').forEach(btn => btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-theme-btn');
+        state.settings.theme = val; saveSettings(); applySettings();
+        if (val === 'custom') { $('moreMenu').classList.add('hidden'); openCustomThemeModal(); }
+      }));
+      document.querySelectorAll('[data-ct-preset]').forEach(btn => btn.addEventListener('click', () => {
+        const pk = btn.getAttribute('data-ct-preset');
+        if (THEME_PRESETS[pk]) {
+          state.customThemeColors = { ...THEME_PRESETS[pk] };
+          state.settings.theme = 'custom';
+          saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
+          if (state.sidePanelOpen) renderSidePanel();
+        }
+      }));
+      const _btnCtReset = $('btnCtReset');
+      if (_btnCtReset) _btnCtReset.addEventListener('click', () => {
+        state.customThemeColors = { ...THEME_PRESETS.light };
+        state.settings.theme = 'custom';
+        saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
+        if (state.sidePanelOpen) renderSidePanel();
+      });
+      [['bg','ctBg','ctHexBg'],['surface','ctSurface','ctHexSurface'],['text','ctText','ctHexText'],['muted','ctMuted','ctHexMuted'],['border','ctBorder','ctHexBorder'],['accent','ctAccent','ctHexAccent']].forEach(([k, inpId, hexId]) => {
+        const inp = $(inpId);
+        if (inp) inp.addEventListener('input', e => {
+          state.customThemeColors = { ...getCustomThemeColors(), [k]: e.target.value.toLowerCase() };
+          state.settings.theme = 'custom';
+          const hx = $(hexId); if (hx) hx.textContent = e.target.value.toLowerCase();
+          saveCustomThemeColors(); saveSettings(); applySettings();
+          if (state.sidePanelOpen) renderSidePanel();
+        });
+      });
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
       document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.add('hidden'); }));
 
       // Reader Toolbar
-      $('selectPrimaryDoc').addEventListener('change', e => {
+      const _primarySel = $('selectPrimaryDoc');
+      if (_primarySel) _primarySel.addEventListener('change', e => {
         state.primaryDocId = e.target.value;
         if (state.compareIds.length) state.compareIds[0] = e.target.value;
         renderView(); saveSession();
@@ -3393,7 +3699,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnPrevChapter').addEventListener('click', () => stepChapter(-1));
       $('btnNextChapter').addEventListener('click', () => stepChapter(1));
       $('btnOpenPicker').addEventListener('click', () => { const b = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0]; state.pickerTestament = b.t; state.pickerBook = b.id; openModal('modalPicker'); });
-      $('formRefJump').addEventListener('submit', e => { e.preventDefault(); handleQuickJump($('inputRefJump').value); });
+      const _jumpForm = $('formRefJump');
+      if (_jumpForm) _jumpForm.addEventListener('submit', e => { e.preventDefault(); const inp = $('inputRefJump'); if (inp) handleQuickJump(inp.value); });
       $('formModalJump').addEventListener('submit', e => { e.preventDefault(); if (handleQuickJump($('inputModalJump').value)) { $('inputModalJump').value = ''; closeModal('modalPicker'); } });
       $('pickerTabOT').addEventListener('click', () => { state.pickerTestament = 'OT'; renderPicker(); });
       $('pickerTabNT').addEventListener('click', () => { state.pickerTestament = 'NT'; renderPicker(); });
@@ -3416,7 +3723,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
       $('btnSidePosRight').addEventListener('click', () => { state.settings.sidePanelPos = 'right'; saveSettings(); syncSidePanelPos(); });
       $('btnSidePosBottom').addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
-      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); });
+      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); });
+      if (typeof ResizeObserver === 'function') {
+        const _tbEl = document.querySelector('.reader-toolbar');
+        if (_tbEl) new ResizeObserver(() => updateToolbarOverflow()).observe(_tbEl);
+      }
       $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('selectSideSource').addEventListener('change', e => { state.sideSourceId = e.target.value; renderSidePanel(); });
