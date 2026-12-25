@@ -1907,12 +1907,29 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (state.settings.theme === 'custom') return getColorLuminance(getCustomThemeColors().bg) < 0.45;
       return false;
     }
+    function syncThemeColorMeta() {
+      const t = state.settings.theme;
+      const color = t === 'dark' ? '#181818'
+        : t === 'sepia' ? '#fbf6ec'
+        : t === 'custom' ? getCustomThemeColors().surface
+        : '#ffffff';
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta && document.head && typeof document.createElement === 'function') {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'theme-color');
+        document.head.appendChild(meta);
+      }
+      if (meta) meta.setAttribute('content', color);
+      return color;
+    }
+
     function applyThemeColors() {
       const st = document.documentElement.style;
       if (state.settings.theme !== 'custom') {
         CUSTOM_THEME_VARS.forEach(v => st.removeProperty(v));
         st.removeProperty('color-scheme');
         document.body.classList.toggle('is-dark-surface', state.settings.theme === 'dark');
+        syncThemeColorMeta();
         return;
       }
       const c = getCustomThemeColors();
@@ -1935,6 +1952,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       st.setProperty('--pane-3', shiftHex(c.bg, dark ? -4 : 5));
       st.setProperty('--pane-4', shiftHex(c.bg, dark ? 10 : -8));
       document.body.classList.toggle('is-dark-surface', dark);
+      syncThemeColorMeta();
     }
     function syncCustomThemeInputs() {
       const c = getCustomThemeColors();
