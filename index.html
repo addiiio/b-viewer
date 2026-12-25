@@ -428,8 +428,8 @@
     }
     .size-ctrl button {
       height: calc(var(--tb-h) - 2px);
-      min-width: calc(var(--tb-font) * 2.4 + var(--tb-pad-x));
-      padding: 0 var(--tb-pad-x);
+      min-width: auto;
+      padding: 0 max(6px, calc(var(--tb-pad-x) * 0.72));
       border: 0;
       background: transparent;
       color: var(--text-primary);
@@ -437,6 +437,9 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
+    }
+    .size-ctrl button + button {
+      border-left: 1px solid var(--border-color);
     }
     .size-ctrl button:hover { background: var(--bg-hover); }
     .size-ctrl span {
@@ -452,6 +455,29 @@
       padding: 0 max(8px, calc(var(--tb-pad-x) * 0.9));
       font-weight: 800;
       letter-spacing: 0;
+    }
+    .btn-sync-toggle,
+    .btn-snap-toggle {
+      min-width: auto;
+      padding: 0 max(7px, calc(var(--tb-pad-x) * 0.8));
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-sync-toggle.active,
+    .btn-snap-toggle.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-sync-toggle.active:hover,
+    .btn-snap-toggle.active:hover {
+      filter: brightness(0.95);
+    }
+    body.verse-snap-on .pane-body {
+      scroll-snap-type: y proximity;
+    }
+    body.verse-snap-on .pane-body .verse-item {
+      scroll-snap-align: start;
     }
     .btn-bold-toggle.active {
       background: var(--accent);
@@ -1035,10 +1061,8 @@
 
         <span class="tb-sep"></span>
 
-        <label class="sync-toggle" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다">
-          <input id="chkSyncScroll" type="checkbox" checked />
-          <span>연동</span>
-        </label>
+        <button id="btnToggleSync" class="btn btn-soft btn-sm btn-sync-toggle active" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다" aria-pressed="true">연동</button>
+        <button id="btnToggleSnap" class="btn btn-soft btn-sm btn-snap-toggle" data-overflow-priority="4" title="절별 상단 스냅 스크롤 켜기/끄기" aria-pressed="false">스냅</button>
 
         <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
           <option value="vertical">세로</option>
@@ -1055,10 +1079,9 @@
 
         <span class="tb-sep"></span>
 
-        <div class="size-ctrl" data-overflow-priority="8" title="글자 크기 (14~28px)">
-          <button id="btnFontDec">가-</button>
-          <span id="fontSizeVal">16</span>
-          <button id="btnFontInc">가+</button>
+        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (16px, 14~28px)">
+          <button id="btnFontDec" title="글자 작게 (현재 16px)">가-</button>
+          <button id="btnFontInc" title="글자 크게 (현재 16px)">가+</button>
         </div>
         <button id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
 
@@ -1074,7 +1097,7 @@
           <select id="selectTheme" class="ctrl-select" data-overflow-priority="2" style="font-weight:700;" title="테마 선택">
             <option value="light">라이트</option>
             <option value="dark">다크</option>
-            <option value="sepia">따뜻하게</option>
+            <option value="sepia">따뜻한</option>
             <option value="custom">커스텀</option>
           </select>
           <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" data-overflow-priority="1" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
@@ -1104,7 +1127,7 @@
               <div class="theme-row">
                 <button data-theme-btn="light">라이트</button>
                 <button data-theme-btn="dark">다크</button>
-                <button data-theme-btn="sepia">따뜻하게</button>
+                <button data-theme-btn="sepia">따뜻한</button>
                 <button data-theme-btn="custom">커스텀</button>
               </div>
             </div>
@@ -1289,7 +1312,7 @@
           <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">불러오기:</span>
           <button type="button" class="btn btn-soft btn-xs" data-ct-preset="light">라이트에서</button>
           <button type="button" class="btn btn-soft btn-xs" data-ct-preset="dark">다크에서</button>
-          <button type="button" class="btn btn-soft btn-xs" data-ct-preset="sepia">따뜻하게에서</button>
+          <button type="button" class="btn btn-soft btn-xs" data-ct-preset="sepia">따뜻한에서</button>
         </div>
         <button type="button" id="btnCtReset" class="btn btn-ghost btn-xs">기본값 초기화</button>
       </div>
@@ -1621,7 +1644,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto' },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, verseSnap: false, sidePanelPos: 'auto' },
       bookmarks: {},
       customNames: {},
       savedSession: null,
@@ -1680,6 +1703,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
+          if (typeof p.verseSnap === 'boolean') state.settings.verseSnap = p.verseSnap;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
         }
       } catch (_) {}
@@ -1745,7 +1769,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--ui-sm', uiSm + 'px');
       document.documentElement.style.setProperty('--ui-title', uiTitle + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
-      $('fontSizeVal').textContent = String(state.settings.fontSize);
+      const _fsVal = $('fontSizeVal');
+      if (_fsVal) _fsVal.textContent = String(state.settings.fontSize);
+      const _sizeCtrl = $('sizeCtrl');
+      if (_sizeCtrl) _sizeCtrl.title = `글자 크기 (${state.settings.fontSize}px, 14~28px)`;
+      const _btnDec = $('btnFontDec');
+      if (_btnDec) _btnDec.title = `글자 작게 (현재 ${state.settings.fontSize}px)`;
+      const _btnInc = $('btnFontInc');
+      if (_btnInc) _btnInc.title = `글자 크게 (현재 ${state.settings.fontSize}px)`;
       const lhSel = $('selectLineHeight');
       const closest = ['1.25', '1.5', '1.85', '2.15'].reduce((a, b) =>
         Math.abs(+b - state.settings.lineHeight) < Math.abs(+a - state.settings.lineHeight) ? b : a
@@ -1777,8 +1808,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnBold.setAttribute('aria-pressed', isBold ? 'true' : 'false');
         btnBold.title = isBold ? '본문 굵게 끄기' : '본문 굵게 켜기';
       }
+      if (typeof syncSyncButton === 'function') syncSyncButton();
+      if (typeof updateVerseSnapPadding === 'function') updateVerseSnapPadding();
       syncSidePanelPos();
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => {
+        updateToolbarOverflow();
+        if (typeof updateVerseSnapPadding === 'function') updateVerseSnapPadding();
+      });
       else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow();
       const isDark = state.settings.theme === 'dark';
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
@@ -1798,6 +1834,47 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const pref = state.settings.sidePanelPos;
       if (pref === 'right' || pref === 'bottom') return pref;
       return (typeof window !== 'undefined' && window.innerWidth <= 860) ? 'bottom' : 'right';
+    }
+
+    function syncSyncButton() {
+      const btn = $('btnToggleSync');
+      if (btn) {
+        const on = !!state.syncScroll;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.title = on ? '구절 연동 끄기 (현재 켜짐)' : '구절 연동 켜기 (현재 꺼짐)';
+      }
+      const chk = $('chkSyncScroll');
+      if (chk) chk.checked = !!state.syncScroll;
+    }
+
+    function updateVerseSnapPadding() {
+      const isOn = !!(state.settings && state.settings.verseSnap);
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('verse-snap-on', isOn);
+      }
+      const btnSnap = $('btnToggleSnap');
+      if (btnSnap) {
+        btnSnap.classList.toggle('active', isOn);
+        btnSnap.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        btnSnap.title = isOn ? '절별 상단 스냅 스크롤 끄기 (현재 켜짐)' : '절별 상단 스냅 스크롤 켜기 (현재 꺼짐)';
+      }
+      const bodies = document.querySelectorAll('.pane-body');
+      bodies.forEach(pane => {
+        if (!isOn) {
+          pane.style.paddingBottom = '';
+          return;
+        }
+        const items = pane.querySelectorAll('[data-verse-num]');
+        if (!items.length || pane.clientHeight <= 0) {
+          pane.style.paddingBottom = '';
+          return;
+        }
+        const lastVerse = items[items.length - 1];
+        const lastH = lastVerse.offsetHeight || 0;
+        const pad = Math.max(0, pane.clientHeight - lastH - 16);
+        pane.style.paddingBottom = pad + 'px';
+      });
     }
 
     function syncSidePanelPos() {
@@ -3069,7 +3146,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       $('currentRefLabel').textContent = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
       const _jumpInp = $('inputRefJump'); if (_jumpInp) _jumpInp.value = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
-      $('chkSyncScroll').checked = state.syncScroll;
+      syncSyncButton();
       $('selectLayout').value = state.layout;
       $('selectCols').value = String(state.compareCount);
 
@@ -3451,6 +3528,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       activeSyncDriver = null;
       syncingFromDriver = false;
       bodies.forEach(b => attachScrollSync(b, bodies));
+      updateVerseSnapPadding();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateVerseSnapPadding);
     }
 
     function renderSidePanel() {
@@ -4017,7 +4096,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('pickerTabOT').addEventListener('click', () => { state.pickerTestament = 'OT'; renderPicker(); });
       $('pickerTabNT').addEventListener('click', () => { state.pickerTestament = 'NT'; renderPicker(); });
 
-      $('chkSyncScroll').addEventListener('change', e => { state.syncScroll = e.target.checked; saveSession(); showToast(state.syncScroll ? '연동을 켰어요.' : '연동을 껐어요.'); });
+      const _btnSync = $('btnToggleSync');
+      if (_btnSync) _btnSync.addEventListener('click', () => {
+        state.syncScroll = !state.syncScroll;
+        syncSyncButton();
+        updateVerseSnapPadding();
+        saveSession();
+        showToast(state.syncScroll ? '연동을 켰어요.' : '연동을 껐어요.');
+      });
+      const _btnSnap = $('btnToggleSnap');
+      if (_btnSnap) _btnSnap.addEventListener('click', () => {
+        state.settings.verseSnap = !state.settings.verseSnap;
+        saveSettings();
+        updateVerseSnapPadding();
+        showToast(state.settings.verseSnap ? '절별 스냅을 켰어요.' : '절별 스냅을 껐어요.');
+      });
       $('selectLayout').addEventListener('change', e => { state.layout = e.target.value; renderView(); saveSession(); });
       $('selectCols').addEventListener('change', e => {
         const n = +e.target.value;
@@ -4040,10 +4133,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
       syncInstallButtons();
       registerPwaServiceWorker();
-      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); });
+      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); updateVerseSnapPadding(); });
       if (typeof ResizeObserver === 'function') {
         const _tbEl = document.querySelector('.reader-toolbar');
         if (_tbEl) new ResizeObserver(() => updateToolbarOverflow()).observe(_tbEl);
+        const _panesEl = $('panesContainer');
+        if (_panesEl) new ResizeObserver(() => updateVerseSnapPadding()).observe(_panesEl);
       }
       $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
