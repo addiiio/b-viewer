@@ -3087,19 +3087,133 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
     }
 
-    let _syncLock = false;
-    function attachScrollSync(paneBody, allBodies) {
-      paneBody.addEventListener('scroll', () => {
-        if (!state.syncScroll || _syncLock) return;
-        _syncLock = true;
-        const maxSrc = Math.max(1, paneBody.scrollHeight - paneBody.clientHeight);
-        const ratio = paneBody.scrollTop / maxSrc;
+    let activeSyncDriver = null;
+    let syncingFromDriver = false;
+    let _syncRafId = 0;
+
+    function clamp01(val) {
+      return Math.max(0, Math.min(1, Number.isFinite(val) ? val : 0));
+    }
+
+    function findAnchorVerse(paneBody) {
+      const paneRect = paneBody.getBoundingClientRect();
+      const items = paneBody.querySelectorAll('[data-verse-num]');
+      if (!items.length) return null;
+      let anchorEl = null;
+      let anchorRect = null;
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        const rect = el.getBoundingClientRect();
+        if (rect.bottom > paneRect.top + 0.5) {
+          anchorEl = el;
+          anchorRect = rect;
+          break;
+        }
+      }
+      if (!anchorEl) {
+        anchorEl = items[items.length - 1];
+        anchorRect = anchorEl.getBoundingClientRect();
+      }
+      const verseNum = +anchorEl.getAttribute('data-verse-num');
+      if (!verseNum) return null;
+      const intraRatio = clamp01((paneRect.top - anchorRect.top) / Math.max(1, anchorRect.height));
+      return { verseNum, intraRatio };
+    }
+
+    function findTargetVerseEl(otherBody, targetVerseNum) {
+      const exact = otherBody.querySelector(`[data-verse-num="${targetVerseNum}"]`);
+      if (exact) return { el: exact, isExact: true };
+      const items = otherBody.querySelectorAll('[data-verse-num]');
+      if (!items.length) return null;
+      let bestPrev = null;
+      let bestPrevNum = -Infinity;
+      let bestNext = null;
+      let bestNextNum = Infinity;
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        const num = +el.getAttribute('data-verse-num');
+        if (!Number.isFinite(num)) continue;
+        if (num < targetVerseNum && num > bestPrevNum) {
+          bestPrevNum = num;
+          bestPrev = el;
+        } else if (num > targetVerseNum && num < bestNextNum) {
+          bestNextNum = num;
+          bestNext = el;
+        }
+      }
+      if (bestPrev) return { el: bestPrev, isExact: false };
+      if (bestNext) return { el: bestNext, isExact: false };
+      return null;
+    }
+
+    function syncPaneScrollFromDriver(driverBody, allBodies) {
+      if (!state.syncScroll || !driverBody) return;
+      const srcMax = Math.max(0, driverBody.scrollHeight - driverBody.clientHeight);
+      const srcTop = driverBody.scrollTop;
+
+      if (srcTop <= 0) {
         allBodies.forEach(other => {
-          if (other === paneBody) return;
-          const maxDst = Math.max(0, other.scrollHeight - other.clientHeight);
-          other.scrollTop = ratio * maxDst;
+          if (other !== driverBody && other.scrollTop !== 0) other.scrollTop = 0;
         });
-        setTimeout(() => { _syncLock = false; }, 30);
+        return;
+      }
+
+      if (srcMax > 0 && srcTop >= srcMax - 2) {
+        allBodies.forEach(other => {
+          if (other === driverBody) return;
+          const dstMax = Math.max(0, other.scrollHeight - other.clientHeight);
+          if (other.scrollTop !== dstMax) other.scrollTop = dstMax;
+        });
+        return;
+      }
+
+      const anchor = findAnchorVerse(driverBody);
+      if (!anchor) return;
+
+      allBodies.forEach(other => {
+        if (other === driverBody) return;
+        const found = findTargetVerseEl(other, anchor.verseNum);
+        if (!found || !found.el) return;
+        const otherRect = other.getBoundingClientRect();
+        const tRect = found.el.getBoundingClientRect();
+        const targetVerseOffsetTop = (tRect.top - otherRect.top) + other.scrollTop;
+        const targetVerseHeight = Math.max(0, tRect.height || found.el.offsetHeight || 0);
+        const appliedRatio = found.isExact ? anchor.intraRatio : 0;
+        const rawTargetTop = targetVerseOffsetTop + targetVerseHeight * appliedRatio;
+        const dstMax = Math.max(0, other.scrollHeight - other.clientHeight);
+        other.scrollTop = Math.max(0, Math.min(dstMax, rawTargetTop));
+      });
+    }
+
+    function attachScrollSync(paneBody, allBodies) {
+      const claimDriver = () => { activeSyncDriver = paneBody; };
+      ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach(evtName => {
+        paneBody.addEventListener(evtName, claimDriver, { passive: true });
+      });
+
+      paneBody.addEventListener('scroll', () => {
+        if (!state.syncScroll || syncingFromDriver) return;
+        if (activeSyncDriver && activeSyncDriver !== paneBody && allBodies.includes(activeSyncDriver)) return;
+        if (!activeSyncDriver) activeSyncDriver = paneBody;
+
+        if (_syncRafId) return;
+        const runSync = () => {
+          _syncRafId = 0;
+          if (!state.syncScroll || syncingFromDriver) return;
+          syncingFromDriver = true;
+          try {
+            syncPaneScrollFromDriver(paneBody, allBodies);
+          } finally {
+            const release = () => { syncingFromDriver = false; };
+            if (typeof requestAnimationFrame === 'function') requestAnimationFrame(release);
+            else setTimeout(release, 0);
+          }
+        };
+        if (typeof requestAnimationFrame === 'function') {
+          _syncRafId = requestAnimationFrame(runSync);
+        } else {
+          runSync();
+        }
       }, { passive: true });
     }
 
@@ -3333,6 +3447,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         bodies.push(body);
       });
 
+      if (_syncRafId && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(_syncRafId); _syncRafId = 0; }
+      activeSyncDriver = null;
+      syncingFromDriver = false;
       bodies.forEach(b => attachScrollSync(b, bodies));
     }
 
