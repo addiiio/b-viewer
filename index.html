@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>B 뷰어</title>
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       color-scheme: light;
@@ -988,6 +992,7 @@
           <button id="btnPickZip" class="btn btn-ghost" title="무압축/일반 압축 .zip 파일을 메모리 안전하게 엽니다">ZIP 파일 열기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
           <button id="btnPopoutHome" class="btn btn-ghost btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창으로 열기</button>
+          <button id="btnInstallAppHome" class="btn btn-ghost btn-install-app hidden" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <button id="btnToggleDarkHome" class="btn btn-ghost btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
         </div>
       </div>
@@ -1073,6 +1078,7 @@
             <option value="custom">커스텀</option>
           </select>
           <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" data-overflow-priority="1" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
+          <button id="btnInstallApp" class="btn btn-soft btn-sm btn-install-app hidden" data-overflow-priority="1" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <div id="moreMenuWrap" class="menu-wrap">
             <button id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
@@ -1081,6 +1087,7 @@
               <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
               <button id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
+              <button id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
               <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
@@ -1851,7 +1858,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       let moved = 0;
       for (const r of sortedAsc) {
         if (tb.scrollWidth <= avail + 1) break;
-        if (r.el.offsetWidth === 0 && r.el.style?.display === 'none') continue;
+        if (r.el.classList?.contains('hidden') || (r.el.offsetWidth === 0 && r.el.style?.display === 'none')) continue;
         box.appendChild(r.el);
         moved++;
       }
@@ -3694,6 +3701,37 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       };
     }
 
+    let deferredInstallPrompt = null;
+    function syncInstallButtons() {
+      const show = !!deferredInstallPrompt && !isStandaloneWindow();
+      document.querySelectorAll('.btn-install-app').forEach(btn => btn.classList.toggle('hidden', !show));
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
+      else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow();
+    }
+    async function triggerInstallApp() {
+      if (!deferredInstallPrompt) return false;
+      const promptEvent = deferredInstallPrompt;
+      try {
+        promptEvent.prompt();
+        const res = await promptEvent.userChoice;
+        if (res && res.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+          syncInstallButtons();
+          showToast('B 뷰어가 앱으로 설치되었어요.', 'ok');
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+    function registerPwaServiceWorker() {
+      try {
+        if (!('serviceWorker' in navigator)) return;
+        const okHost = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!okHost) return;
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      } catch (_) {}
+    }
+
     function isStandaloneWindow() {
       try {
         return window.name === 'bViewerPopup' ||
@@ -3862,6 +3900,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
       $('btnSidePosRight').addEventListener('click', () => { state.settings.sidePanelPos = 'right'; saveSettings(); syncSidePanelPos(); });
       $('btnSidePosBottom').addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
+      document.querySelectorAll('.btn-install-app').forEach(btn => btn.addEventListener('click', () => { const m = $('moreMenu'); if (m) m.classList.add('hidden'); triggerInstallApp(); }));
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; syncInstallButtons(); });
+      window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
+      syncInstallButtons();
+      registerPwaServiceWorker();
       window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); });
       if (typeof ResizeObserver === 'function') {
         const _tbEl = document.querySelector('.reader-toolbar');
