@@ -964,7 +964,8 @@
 <body>
   <div class="app-shell">
 <input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
-    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3" class="hidden" />
+    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip" class="hidden" />
+    <input id="inputZip" type="file" accept=".zip,application/zip" class="hidden" />
 
     <!-- HOME SCREEN -->
     <section id="onboardingView" class="container-home">
@@ -984,6 +985,7 @@
 
         <div class="home-sublinks">
           <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
+          <button id="btnPickZip" class="btn btn-ghost" title="무압축/일반 압축 .zip 파일을 메모리 안전하게 엽니다">ZIP 파일 열기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
           <button id="btnPopoutHome" class="btn btn-ghost btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창으로 열기</button>
           <button id="btnToggleDarkHome" class="btn btn-ghost btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
@@ -1078,6 +1080,7 @@
               <div id="moreOverflowDivider" class="menu-divider hidden"></div>
               <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
+              <button id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
               <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
@@ -2761,20 +2764,153 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return base;
     }
 
+    const VIEWER_TARGET_EXTS = new Set(['bdb', 'cdb', 'sdb', 'btx', 'ctx', 'txt', 'db', 'sqlite', 'sqlite3']);
+
+    function decodeZipFileName(bytes, isUtf8) {
+      if (isUtf8) {
+        try { return new TextDecoder('utf-8').decode(bytes); } catch (_) {}
+      }
+      try { return new TextDecoder('euc-kr').decode(bytes); } catch (_) {}
+      try { return new TextDecoder('utf-8').decode(bytes); } catch (_) {}
+      return Array.from(bytes).map(b => String.fromCharCode(b)).join('');
+    }
+
+    async function parseZipEntries(zipFile) {
+      const fileSize = zipFile.size;
+      if (fileSize < 22) throw new Error('올바른 ZIP 파일이 아니거나 손상된 파일이에요.');
+      const tailSize = Math.min(fileSize, 65558);
+      const tailBuf = await zipFile.slice(fileSize - tailSize, fileSize).arrayBuffer();
+      const tail = new DataView(tailBuf);
+      let eocdPos = -1;
+      for (let i = tailBuf.byteLength - 22; i >= 0; i--) {
+        if (tail.getUint32(i, true) === 0x06054b50) {
+          const cLen = tail.getUint16(i + 20, true);
+          if (i + 22 + cLen === tailBuf.byteLength) { eocdPos = i; break; }
+        }
+      }
+      if (eocdPos < 0) throw new Error('올바른 ZIP 파일이 아니거나 손상된 파일이에요.');
+      const totalEntries = tail.getUint16(eocdPos + 10, true);
+      const cdSize = tail.getUint32(eocdPos + 12, true);
+      const cdOffset = tail.getUint32(eocdPos + 16, true);
+      if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
+        throw new Error('ZIP64(확장 대용량 형식) 압축 파일은 현재 지원하지 않아요. 일반 ZIP 또는 폴더 열기를 이용해 주세요.');
+      }
+      if (cdOffset + cdSize > fileSize) throw new Error('ZIP 목록 정보가 손상되었어요.');
+      const cdBuf = await zipFile.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+      const cd = new DataView(cdBuf);
+      const cdBytes = new Uint8Array(cdBuf);
+      const entries = [];
+      let off = 0;
+      for (let idx = 0; idx < totalEntries; idx++) {
+        if (off + 46 > cdBuf.byteLength || cd.getUint32(off, true) !== 0x02014b50) {
+          throw new Error('ZIP 내부 항목 정보가 손상되었어요.');
+        }
+        const flags = cd.getUint16(off + 8, true);
+        const method = cd.getUint16(off + 10, true);
+        const compSize = cd.getUint32(off + 20, true);
+        const uncompSize = cd.getUint32(off + 24, true);
+        const nameLen = cd.getUint16(off + 28, true);
+        const extraLen = cd.getUint16(off + 30, true);
+        const commentLen = cd.getUint16(off + 32, true);
+        const localHeaderOffset = cd.getUint32(off + 42, true);
+        const nameBytes = cdBytes.subarray(off + 46, off + 46 + nameLen);
+        off += 46 + nameLen + extraLen + commentLen;
+        if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localHeaderOffset === 0xFFFFFFFF) {
+          throw new Error('ZIP64(확장 대용량 형식) 압축 파일은 현재 지원하지 않아요. 일반 ZIP 또는 폴더 열기를 이용해 주세요.');
+        }
+        const rawName = decodeZipFileName(nameBytes, (flags & 0x0800) !== 0).replace(/\\/g, '/');
+        if (rawName.endsWith('/')) continue;
+        if (rawName.includes('__MACOSX/')) continue;
+        const baseName = rawName.split('/').pop() || rawName;
+        if (baseName.startsWith('._')) continue;
+        const ext = (baseName.split('.').pop() || '').toLowerCase();
+        if (!VIEWER_TARGET_EXTS.has(ext)) continue;
+        if ((flags & 0x0001) !== 0) {
+          throw new Error('암호가 걸린 ZIP 파일은 열 수 없어요. 암호를 푼 뒤 다시 시도해 주세요.');
+        }
+        entries.push({ rawName, baseName, ext, method, compSize, uncompSize, localHeaderOffset });
+      }
+      return entries;
+    }
+
+    async function extractZipEntryAsFileLike(zipFile, entry) {
+      const lfhBuf = await zipFile.slice(entry.localHeaderOffset, entry.localHeaderOffset + 30).arrayBuffer();
+      if (lfhBuf.byteLength < 30) throw new Error('ZIP 파일 헤더를 읽을 수 없어요.');
+      const lfh = new DataView(lfhBuf);
+      if (lfh.getUint32(0, true) !== 0x04034b50) throw new Error('ZIP 파일 헤더가 손상되었어요.');
+      const lfhNameLen = lfh.getUint16(26, true);
+      const lfhExtraLen = lfh.getUint16(28, true);
+      const dataStart = entry.localHeaderOffset + 30 + lfhNameLen + lfhExtraLen;
+      const compBlob = zipFile.slice(dataStart, dataStart + entry.compSize);
+      if (entry.method === 0) {
+        return {
+          name: entry.baseName,
+          size: compBlob.size,
+          arrayBuffer: () => compBlob.arrayBuffer(),
+          text: () => compBlob.text(),
+          slice: (s, e, t) => compBlob.slice(s, e, t)
+        };
+      }
+      if (entry.method === 8) {
+        let ds;
+        try {
+          if (typeof DecompressionStream !== 'function') throw new Error('no-ds');
+          ds = new DecompressionStream('deflate-raw');
+        } catch (_) {
+          throw new Error('이 브라우저에서는 압축 해제(Deflate) 기능을 지원하지 않아요. 무압축(Store) ZIP 또는 폴더 열기를 이용해 주세요.');
+        }
+        const stream = compBlob.stream().pipeThrough(ds);
+        const outBlob = await new Response(stream).blob();
+        return {
+          name: entry.baseName,
+          size: outBlob.size,
+          arrayBuffer: () => outBlob.arrayBuffer(),
+          text: () => outBlob.text(),
+          slice: (s, e, t) => outBlob.slice(s, e, t)
+        };
+      }
+      throw new Error(`지원하지 않는 ZIP 압축 방식(method=${entry.method})이에요.`);
+    }
+
     async function handleFileList(fileList) {
-      const targetExts = new Set(['bdb', 'cdb', 'sdb', 'btx', 'ctx', 'txt', 'db', 'sqlite', 'sqlite3']);
-      const files = Array.from(fileList).filter(f => targetExts.has((f.name.split('.').pop() || '').toLowerCase()));
-      if (!files.length) { showToast('이 폴더에 열 수 있는 파일이 없어요.', 'error'); return; }
+      const all = Array.from(fileList || []);
+      const zipFiles = all.filter(f => (f.name.split('.').pop() || '').toLowerCase() === 'zip');
+      const files = all.filter(f => VIEWER_TARGET_EXTS.has((f.name.split('.').pop() || '').toLowerCase()));
+      if (!files.length && !zipFiles.length) { showToast('이 폴더에 열 수 있는 파일이 없어요.', 'error'); return; }
 
       let okCount = 0, errCount = 0; const added = [];
-      showLoading('불러오는 중...', `총 ${files.length}개 파일 준비 중...`);
+      showLoading('불러오는 중...', zipFiles.length ? 'ZIP 목록 확인 중...' : `총 ${files.length}개 파일 준비 중...`);
       try {
         await yieldFrame();
-        for (let i = 0; i < files.length; i++) {
-          showLoading(`불러오는 중... (${i + 1} / ${files.length})`, files[i].name);
-          if (i === 0 || i % 3 === 0) await yieldFrame();
-          const parsed = await processFile(files[i]);
+        const zipPlans = [];
+        let zipTotal = 0;
+        for (const zf of zipFiles) {
+          const entries = await parseZipEntries(zf);
+          zipPlans.push({ zf, entries });
+          zipTotal += entries.length;
+        }
+        const grandTotal = files.length + zipTotal;
+        if (grandTotal === 0) {
+          showToast('ZIP 안에 열 수 있는 파일(.bdb/.cdb/.sdb 등)이 없어요.', 'error');
+          return;
+        }
+        let done = 0;
+        for (const f of files) {
+          done++;
+          showLoading(`불러오는 중... (${done} / ${grandTotal})`, f.name);
+          if (done === 1 || done % 3 === 0) await yieldFrame();
+          const parsed = await processFile(f);
           added.push(parsed); if (parsed.status === 'ok') okCount++; else errCount++;
+        }
+        for (const plan of zipPlans) {
+          for (const entry of plan.entries) {
+            done++;
+            showLoading(`불러오는 중... (${done} / ${grandTotal})`, entry.baseName);
+            await yieldFrame();
+            const fileLike = await extractZipEntryAsFileLike(plan.zf, entry);
+            const parsed = await processFile(fileLike);
+            added.push(parsed); if (parsed.status === 'ok') okCount++; else errCount++;
+          }
         }
         if (state.isDemo) { state.sources = []; state.isDemo = false; }
         const existing = new Map(state.sources.map((s, idx) => [s.name, idx]));
@@ -2790,7 +2926,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (okCount === 0 && errCount > 0) openModal('modalFiles');
       } catch (err) {
         console.warn('파일 불러오기 오류:', err);
-        showToast('파일을 읽는 중 오류가 생겼어요.', 'error');
+        showToast((err && err.message && /ZIP|암호|압축|헤더/.test(err.message)) ? err.message : '파일을 읽는 중 오류가 생겼어요.', 'error');
       } finally {
         hideLoading();
       }
@@ -3599,10 +3735,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnGoHome').addEventListener('click', () => { safeSessionSet(SESSION_SKIP_AUTO_KEY, '1'); $('moreMenu').classList.add('hidden'); switchView('onboarding'); initRecentFolder(); });
       $('btnPickFolder').addEventListener('click', pickFolderSmart);
       $('btnPickFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
+      const _btnZip = $('btnPickZip'); if (_btnZip) _btnZip.addEventListener('click', () => { $('inputZip').value = ''; $('inputZip').click(); });
       $('btnAddMoreFiles').addEventListener('click', () => { $('inputFiles').value = ''; $('inputFiles').click(); });
       $('btnStartDemo').addEventListener('click', startDemoMode);
       $('inputFolder').addEventListener('change', e => handleFileList(e.target.files));
       $('inputFiles').addEventListener('change', e => handleFileList(e.target.files));
+      const _inpZip = $('inputZip'); if (_inpZip) _inpZip.addEventListener('change', e => handleFileList(e.target.files));
 
       const dz = $('dropZone');
       ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
@@ -3627,6 +3765,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       window.addEventListener('scroll', closeVerseContextMenu, true);
 
       $('btnMenuPickFolder').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); pickFolderSmart(); });
+      const _btnMenuZip = $('btnMenuPickZip'); if (_btnMenuZip) _btnMenuZip.addEventListener('click', () => { $('moreMenu').classList.add('hidden'); $('inputZip').value = ''; $('inputZip').click(); });
       $('btnMenuRename').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalRename'); });
       $('btnMenuSidePanel').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
       $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
