@@ -1833,6 +1833,76 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (chk) chk.checked = !!state.syncScroll;
     }
 
+    function getBaseBottomPad(pane) {
+      if (pane.dataset && pane.dataset.basePad !== undefined) return parseFloat(pane.dataset.basePad) || 0;
+      let bp = 0;
+      try {
+        if (typeof getComputedStyle === 'function') {
+          bp = parseFloat(getComputedStyle(pane).paddingBottom || '0') || 0;
+        }
+      } catch (_) {}
+      if (pane.dataset) pane.dataset.basePad = String(bp);
+      return bp;
+    }
+
+    function applyKeyboardSnapScroll(pane, targetEl, isFirst) {
+      if (!pane) return;
+      if (isFirst || !targetEl) {
+        if (pane.dataset && pane.dataset.snapPad) {
+          delete pane.dataset.snapPad;
+          pane.style.paddingBottom = '';
+        }
+        pane.scrollTop = 0;
+        return;
+      }
+      const pRect = pane.getBoundingClientRect();
+      const eRect = targetEl.getBoundingClientRect();
+      const rawTargetTop = Math.max(0, (eRect.top - pRect.top) + pane.scrollTop);
+      const curExtra = (pane.dataset && pane.dataset.snapPad) ? (parseFloat(pane.dataset.snapPad) || 0) : 0;
+      const baseMax = Math.max(0, (pane.scrollHeight - curExtra) - pane.clientHeight);
+      if (rawTargetTop > baseMax) {
+        const basePad = getBaseBottomPad(pane);
+        const shortage = Math.ceil(rawTargetTop - baseMax);
+        if (pane.dataset) pane.dataset.snapPad = String(shortage);
+        pane.style.paddingBottom = (basePad + shortage) + 'px';
+      } else if (pane.dataset && pane.dataset.snapPad) {
+        delete pane.dataset.snapPad;
+        pane.style.paddingBottom = '';
+      }
+      pane.scrollTop = rawTargetTop;
+    }
+
+    function trimTempSnapPadding(pane) {
+      if (!pane || !pane.dataset || !pane.dataset.snapPad) return;
+      const curExtra = parseFloat(pane.dataset.snapPad) || 0;
+      if (curExtra <= 0) {
+        delete pane.dataset.snapPad;
+        pane.style.paddingBottom = '';
+        return;
+      }
+      const baseMax = Math.max(0, (pane.scrollHeight - curExtra) - pane.clientHeight);
+      const needed = Math.max(0, Math.ceil(pane.scrollTop - baseMax));
+      if (needed <= 0) {
+        delete pane.dataset.snapPad;
+        pane.style.paddingBottom = '';
+      } else if (needed < curExtra) {
+        const basePad = getBaseBottomPad(pane);
+        pane.dataset.snapPad = String(needed);
+        pane.style.paddingBottom = (basePad + needed) + 'px';
+      }
+    }
+
+    function clearAllTempSnapPadding() {
+      document.querySelectorAll('.pane-body').forEach(p => {
+        if (p.dataset && p.dataset.snapPad) { delete p.dataset.snapPad; p.style.paddingBottom = ''; }
+      });
+      const byvEl = $('byverseContainer');
+      if (byvEl && byvEl.dataset && byvEl.dataset.snapPad) {
+        delete byvEl.dataset.snapPad;
+        byvEl.style.paddingBottom = '';
+      }
+    }
+
     function syncSidePanelPos() {
       const pref = ['auto', 'right', 'bottom'].includes(state.settings.sidePanelPos) ? state.settings.sidePanelPos : 'auto';
       document.body.classList.toggle('side-pos-right', pref === 'right');
@@ -3240,7 +3310,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         if (curIdx < 0) curIdx = cards.length - 1;
         const nextIdx = Math.max(0, Math.min(cards.length - 1, curIdx + dir));
-        byvEl.scrollTop = nextIdx === 0 ? 0 : computeVerseScrollTop(byvEl, cards[nextIdx]);
+        applyKeyboardSnapScroll(byvEl, cards[nextIdx], nextIdx === 0);
         return true;
       }
 
@@ -3263,13 +3333,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       activeSyncDriver = driverBody;
       syncingFromDriver = true;
       try {
-        driverBody.scrollTop = nextIdx === 0 ? 0 : computeVerseScrollTop(driverBody, targetEl);
+        applyKeyboardSnapScroll(driverBody, targetEl, nextIdx === 0);
         if (state.syncScroll) {
           allBodies.forEach(other => {
             if (other === driverBody) return;
-            if (nextIdx === 0) { other.scrollTop = 0; return; }
+            if (nextIdx === 0) { applyKeyboardSnapScroll(other, null, true); return; }
             const found = findTargetVerseEl(other, targetVerseNum);
-            if (found && found.el) other.scrollTop = computeVerseScrollTop(other, found.el);
+            if (found && found.el) applyKeyboardSnapScroll(other, found.el, false);
           });
         }
       } finally {
@@ -3281,12 +3351,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function attachScrollSync(paneBody, allBodies) {
-      const claimDriver = () => { activeSyncDriver = paneBody; };
+      const claimDriver = () => {
+        activeSyncDriver = paneBody;
+        trimTempSnapPadding(paneBody);
+      };
       ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach(evtName => {
         paneBody.addEventListener(evtName, claimDriver, { passive: true });
       });
 
       paneBody.addEventListener('scroll', () => {
+        if (!syncingFromDriver) trimTempSnapPadding(paneBody);
         if (!state.syncScroll || syncingFromDriver) return;
         if (activeSyncDriver && activeSyncDriver !== paneBody && allBodies.includes(activeSyncDriver)) return;
         if (!activeSyncDriver) activeSyncDriver = paneBody;
@@ -3590,6 +3664,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       state.book = bookId;
       state.chapter = Math.max(1, Math.min(bObj.ch, ch));
       state.selectedVerse = Math.max(1, v || 1);
+      clearAllTempSnapPadding();
       renderToolbar(); renderView(); renderSidePanel(); saveSession();
       setTimeout(() => scrollAllToVerse(state.selectedVerse, true), 60);
     }
