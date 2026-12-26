@@ -1,4 +1,4 @@
-const CACHE_NAME = 'b-viewer-v94';
+const CACHE_NAME = 'b-viewer-v95';
 const STATIC_ASSETS = [
   './',
   './index.html',
