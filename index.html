@@ -1010,6 +1010,94 @@
       background: #4b5563;
       color: #ffffff;
     }
+    
+    /* v101: Scale popup/modal controls & text smoothly with user font-size setting (safe caps) */
+    .modal-body { font-size: clamp(13px, var(--ui-font), 18px); }
+    .modal .seg button { font-size: clamp(12px, var(--ui-font), 17px); }
+    .modal .books-grid button,
+    .modal .chapters-grid button {
+      font-size: clamp(12.5px, var(--ui-font), 18px);
+      min-height: clamp(32px, calc(var(--ui-font) + 20px), 44px);
+    }
+    .modal .scope-chip {
+      font-size: clamp(11.5px, var(--ui-sm), 15.5px);
+      min-height: clamp(28px, calc(var(--ui-sm) + 16px), 38px);
+    }
+    .modal .ctrl-input,
+    .modal .ctrl-select {
+      font-size: clamp(12.5px, var(--ui-font), 18px);
+    }
+    .search-action-bar .search-mode-group,
+    .search-action-bar .search-hl-toggle-btn,
+    .search-action-bar .ctrl-select,
+    .search-action-bar .btn-sm {
+      height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      min-height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+    }
+    .search-action-bar .search-mode-btn {
+      font-size: clamp(11px, var(--ui-sm), 15px);
+    }
+    .search-action-bar .search-hl-toggle-btn {
+      font-size: clamp(11px, var(--ui-sm), 15px);
+    }
+    .ct-pane-pick { font-size: clamp(12px, var(--ui-sm), 15.5px); }
+    .ct-pane-hint { font-size: clamp(11.5px, var(--ui-sm), 14.5px); }
+    .ct-pane-badge { font-size: clamp(10.5px, calc(var(--ui-sm) - 1.5px), 13.5px); }
+    .search-hl-note { font-size: clamp(11.5px, var(--ui-sm), 15px); }
+    .modal .notes-status-box { font-size: clamp(12px, var(--ui-sm), 16px); }
+
+    /* v101: Unify height & vertical alignment across search action bar */
+    .search-action-bar,
+    .search-action-bar .search-action-left,
+    .search-action-bar .search-action-right {
+      align-items: center;
+    }
+    .search-action-bar .search-mode-group {
+      box-sizing: border-box;
+      height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      min-height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      display: inline-flex;
+      align-items: stretch;
+    }
+    .search-action-bar .search-mode-btn {
+      box-sizing: border-box;
+      height: 100%;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .search-action-bar .search-hl-toggle-btn {
+      box-sizing: border-box;
+      height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      min-height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .search-action-bar .ctrl-select {
+      box-sizing: border-box;
+      height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      min-height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      padding-top: 0;
+      padding-bottom: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .search-action-bar .btn-sm {
+      box-sizing: border-box;
+      height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      min-height: clamp(36px, calc(var(--ui-font) + 22px), 46px);
+      padding-top: 0;
+      padding-bottom: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
     .search-hl-toggle-btn {
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
@@ -3353,8 +3441,8 @@
         </div>
         <div class="modal-subbar">
           <div class="seg">
-            <button id="pickerTabOT" class="active">앞부분 (1~39)</button>
-            <button id="pickerTabNT">뒷부분 (40~66)</button>
+            <button id="pickerTabOT" class="active">구약 (1~39)</button>
+            <button id="pickerTabNT">신약 (40~66)</button>
           </div>
           <form id="formModalJump" style="display:flex;flex:1;min-width:170px;gap:6px;">
             <input id="inputModalJump" type="text" class="ctrl-input flex-1 min-w-0" placeholder="직접 입력: 계 11:1, 시 23" />
@@ -3363,11 +3451,11 @@
         </div>
         <div class="modal-body picker-layout">
           <div>
-            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;">1. 책 선택</div>
+            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;">권 선택</div>
             <div id="pickerBooksGrid" class="books-grid"></div>
           </div>
           <div>
-            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;"><span id="pickerSelectedBookLabel">창세기</span> — 2. 장 선택</div>
+            <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);margin-bottom:7px;">장 선택: <span id="pickerSelectedBookLabel">창세기</span></div>
             <div id="pickerChaptersGrid" class="chapters-grid"></div>
           </div>
         </div>
@@ -3387,8 +3475,8 @@
             <input id="inputSearchQuery2" type="text" class="ctrl-input search-term-input" placeholder="단어 2 (선택)" aria-label="검색 단어 2" />
             <input id="inputSearchQuery3" type="text" class="ctrl-input search-term-input" placeholder="단어 3 (선택)" aria-label="검색 단어 3" />
           </div>
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="search-action-bar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <div class="search-action-left" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <div class="search-mode-group" role="group" aria-label="검색 조건">
                 <button type="button" id="btnSearchModeAnd" class="search-mode-btn active" data-search-mode="and" aria-pressed="true">AND</button>
                 <button type="button" id="btnSearchModeOr" class="search-mode-btn" data-search-mode="or" aria-pressed="false">OR</button>
@@ -3399,7 +3487,7 @@
                 <option value="all">열린 번역본 전체</option>
               </select>
             </div>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div class="search-action-right" style="display:flex;align-items:center;gap:6px;">
               <button type="button" id="btnSearchClearAll" class="btn btn-soft btn-sm">지우기</button>
               <button type="submit" id="btnSearchSubmit" class="btn btn-primary btn-sm">찾기</button>
             </div>
@@ -3425,8 +3513,8 @@
             <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">범위:</span>
             <select id="selectSearchRangeMode" class="ctrl-select" style="min-height:30px;height:auto;font-size:var(--ui-font);font-weight:700;">
               <option value="all">전체 (66권)</option>
-              <option value="ot">앞부분 (1~39권)</option>
-              <option value="nt">뒷부분 (40~66권)</option>
+              <option value="ot">구약 (1~39권)</option>
+              <option value="nt">신약 (40~66권)</option>
               <option value="book">현재 권만</option>
               <option value="chapter">현재 장만</option>
               <option value="custom">범위 직접 고르기</option>
@@ -7006,7 +7094,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
       const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
-      const uiBody = fs - 1;
+      const uiBody = Math.max(13, Math.min(24, fs - 1));
       const uiFont = Math.max(12.5, Math.min(18, +(13.5 + (fs - 16) * 0.4).toFixed(1)));
       const uiSm = Math.max(11, Math.min(15.5, +(12 + (fs - 16) * 0.3).toFixed(1)));
       const uiTitle = Math.max(15, Math.min(22, +(16.5 + (fs - 16) * 0.45).toFixed(1)));
@@ -11033,8 +11121,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function getSearchBookRange() {
       const mode = $('selectSearchRangeMode').value;
-      if (mode === 'ot') return { start: 1, end: 39, ch: 0, label: '앞부분 (1~39권)' };
-      if (mode === 'nt') return { start: 40, end: 66, ch: 0, label: '뒷부분 (40~66권)' };
+      if (mode === 'ot') return { start: 1, end: 39, ch: 0, label: '구약 (1~39권)' };
+      if (mode === 'nt') return { start: 40, end: 66, ch: 0, label: '신약 (40~66권)' };
       if (mode === 'book') {
         const b = BOOK_MAP_BY_ID.get(state.book);
         return { start: state.book, end: state.book, ch: 0, label: `${b?.name || ''} 전체` };
