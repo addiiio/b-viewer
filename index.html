@@ -3621,6 +3621,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       highlightConfig: DEFAULT_HIGHLIGHT_CONFIG.map(x => ({ ...x })),
       highlightUndoStack: [],
       highlightRedoStack: [],
+      suppressScrollSync: false,
       bmTab: 'active',
       noteConflictResolver: null,
       noteJumpResolver: null,
@@ -4595,28 +4596,79 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function captureAllScrollPositions() {
-      const saved = [];
       const byv = $('byverseContainer');
-      if (byv) saved.push({ el: byv, top: byv.scrollTop });
-      document.querySelectorAll('.pane-scroll, .side-pane-content').forEach(el => {
-        saved.push({ el, top: el.scrollTop });
-      });
-      return saved;
+      const panes = Array.from(document.querySelectorAll('.pane-scroll')).map(el => el.scrollTop);
+      const sides = Array.from(document.querySelectorAll('.side-pane-content')).map(el => el.scrollTop);
+      return {
+        byvTop: byv ? byv.scrollTop : null,
+        panes,
+        sides
+      };
     }
 
     function restoreAllScrollPositions(saved) {
-      if (!Array.isArray(saved)) return;
-      for (const s of saved) {
-        if (s && s.el && Math.abs(s.el.scrollTop - s.top) > 0.5) {
-          s.el.scrollTop = s.top;
-        }
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.byvTop !== null && saved.byvTop !== undefined) {
+        const byv = $('byverseContainer');
+        if (byv && Math.abs(byv.scrollTop - saved.byvTop) > 0.5) byv.scrollTop = saved.byvTop;
+      }
+      if (Array.isArray(saved.panes)) {
+        const panes = document.querySelectorAll('.pane-scroll');
+        saved.panes.forEach((top, i) => {
+          if (panes[i] && Math.abs(panes[i].scrollTop - top) > 0.5) panes[i].scrollTop = top;
+        });
+      }
+      if (Array.isArray(saved.sides)) {
+        const sides = document.querySelectorAll('.side-pane-content');
+        saved.sides.forEach((top, i) => {
+          if (sides[i] && Math.abs(sides[i].scrollTop - top) > 0.5) sides[i].scrollTop = top;
+        });
       }
     }
 
     function renderViewPreservingScroll() {
       const saved = captureAllScrollPositions();
-      renderView();
-      restoreAllScrollPositions(saved);
+      state.suppressScrollSync = true;
+      try {
+        renderView();
+        restoreAllScrollPositions(saved);
+      } finally {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            restoreAllScrollPositions(saved);
+            state.suppressScrollSync = false;
+          });
+        } else {
+          state.suppressScrollSync = false;
+        }
+      }
+    }
+
+    function applySingleTextHighlightInPlace(entry) {
+      if (!entry || entry.book !== state.book || entry.chapter !== state.chapter) return false;
+      const srcKey = String(entry.sourceKey || '');
+      const verseNodes = document.querySelectorAll(`[data-verse-num="${entry.verse}"]`);
+      if (!verseNodes.length) return false;
+      let appliedAny = false;
+      verseNodes.forEach(vEl => {
+        const bodies = vEl.querySelectorAll('.verse-text');
+        bodies.forEach(bodyEl => {
+          const elKey = bodyEl.getAttribute('data-hl-source-key') || '';
+          if (srcKey && elKey && elKey !== srcKey) return;
+          // Remove any stale duplicate mark for this id before re-wrapping
+          const existingMarks = bodyEl.querySelectorAll(`mark.verse-hl-mark[data-hl-id="${entry.id}"]`);
+          existingMarks.forEach(m => {
+            const p = m.parentNode;
+            if (!p) return;
+            while (m.firstChild) p.insertBefore(m.firstChild, m);
+            p.removeChild(m);
+            if (typeof p.normalize === 'function') p.normalize();
+          });
+          const cnt = applyTextHighlightsToContainer(bodyEl, { fileName: srcKey }, entry.book, entry.chapter, entry.verse);
+          if (cnt > 0) appliedAny = true;
+        });
+      });
+      return appliedAny;
     }
 
     function refreshVerseHighlightDomInPlace(book, chapter, verse) {
@@ -4700,25 +4752,37 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           else delete state.deletedHighlightIds[op.id];
 
           if (targetVal && !op.before && !isUndo) {
-            needFullFallback = true;
+            if (!applySingleTextHighlightInPlace(targetVal)) needFullFallback = true;
           } else if (isUndo && op.before && !op.after) {
-            needFullFallback = true;
+            if (!applySingleTextHighlightInPlace(targetVal)) needFullFallback = true;
           } else if (isUndo && !op.before && op.after) {
             unwrapTextHighlightMarksInPlace(op.id);
           } else if (!isUndo && !op.after && op.before) {
             unwrapTextHighlightMarksInPlace(op.id);
           } else if (targetVal) {
             const ok = refreshTextHighlightMarkColorInPlace(op.id, targetVal);
-            if (!ok) needFullFallback = true;
+            if (!ok && !applySingleTextHighlightInPlace(targetVal)) needFullFallback = true;
           }
         }
       }
 
-      if (needFullFallback) {
-        renderViewPreservingScroll();
-      } else {
-        touchedVerses.forEach(v => refreshVerseHighlightDomInPlace(state.book, state.chapter, v));
-        restoreAllScrollPositions(savedScroll);
+      state.suppressScrollSync = true;
+      try {
+        if (needFullFallback) {
+          renderViewPreservingScroll();
+        } else {
+          touchedVerses.forEach(v => refreshVerseHighlightDomInPlace(state.book, state.chapter, v));
+          restoreAllScrollPositions(savedScroll);
+        }
+      } finally {
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => {
+            restoreAllScrollPositions(savedScroll);
+            state.suppressScrollSync = false;
+          });
+        } else {
+          state.suppressScrollSync = false;
+        }
       }
       saveBookmarks();
       return true;
@@ -8287,6 +8351,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
 
       paneBody.addEventListener('scroll', () => {
+        if (state.suppressScrollSync) return;
         if (!syncingFromDriver) trimTempSnapPadding(paneBody);
         if (!syncingFromDriver) scheduleSideSyncFromContainer(paneBody);
         if (!state.syncScroll || syncingFromDriver) return;
@@ -8606,6 +8671,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             }
             const bodySpan = document.createElement('span');
             bodySpan.className = 'verse-text';
+            bodySpan.setAttribute('data-hl-source-key', getDocSourceKey(doc));
             if (raw) {
               const _rawSrc = doc.data.get(state.book)?.get(state.chapter)?.get(v) || '';
               bodySpan.innerHTML = formatVerseRichHtml(_rawSrc || raw);
@@ -8735,6 +8801,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             }
             const bodySpan = document.createElement('span');
             bodySpan.className = 'verse-text';
+            bodySpan.setAttribute('data-hl-source-key', getDocSourceKey(doc));
             if (raw) {
               const _rawSrc = doc.data.get(state.book)?.get(state.chapter)?.get(v) || '';
               bodySpan.innerHTML = formatVerseRichHtml(_rawSrc || raw);
