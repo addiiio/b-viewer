@@ -9890,7 +9890,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             applyVerseHighlightToEl(item, key);
             item.addEventListener('click', () => {
               if (getSelectedTextTrimmed()) return;
-              selectVerse(v, true);
+              selectVerse(v, false);
             });
             item.addEventListener('contextmenu', e => openVerseContextMenu(e, doc, v, bObj, idx));
 
