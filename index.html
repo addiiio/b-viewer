@@ -5717,24 +5717,39 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         showLoading('불러오는 중...', `${items.length}개 파일 복원 중...`);
         await yieldFrame();
         if (state.isDemo) { state.sources = []; state.isDemo = false; }
-        state.sources = items.map(it => ({
-          id: 'src_' + Math.random().toString(36).slice(2, 9),
-          name: it.name,
-          displayName: autoPrettyName(it.name, it.headerTitle || ''),
-          headerTitle: it.headerTitle || '',
-          ext: String(it.ext || (it.name.split('.').pop() || '')).toLowerCase(),
-          kind: it.kind || guessKindFromExt(String(it.ext || (it.name.split('.').pop() || '')).toLowerCase()),
-          size: it.size || 0,
-          format: it.format || '캐시 복원',
-          encoding: it.encoding || '-',
-          status: 'ok',
-          error: null,
-          diagnostics: { hex: '', ascii: '', schema: null },
-          data: deserializeBookData(it.serializedData || it.data),
-          strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
-          verseCount: it.verseCount || 0,
-          hasHanja: !!it.hasHanja,
-        }));
+        const _restored = [];
+        for (const it of items) {
+          if (!it || !it.name) continue;
+          try {
+            const _ext = String(it.ext || (it.name.split('.').pop() || '')).toLowerCase();
+            const _src = {
+              id: 'src_' + Math.random().toString(36).slice(2, 9),
+              name: it.name,
+              displayName: autoPrettyName(it.name, it.headerTitle || ''),
+              headerTitle: it.headerTitle || '',
+              ext: _ext,
+              kind: it.kind || guessKindFromExt(_ext),
+              size: it.size || 0,
+              format: it.format || '캐시 복원',
+              encoding: it.encoding || '-',
+              status: 'ok',
+              error: null,
+              diagnostics: { hex: '', ascii: '', schema: null },
+              data: deserializeBookData(it.serializedData || it.data),
+              strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
+              verseCount: it.verseCount || 0,
+              hasHanja: !!it.hasHanja,
+            };
+            if (_ext === 'dct' || (_src.strongMap && _src.strongMap.size)) {
+              try { if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(_src); } catch (_) {}
+            }
+            _restored.push(_src);
+          } catch (itemErr) {
+            console.warn('개별 캐시 항목 복원 건너뜀:', it.name, itemErr);
+          }
+        }
+        if (!_restored.length) return false;
+        state.sources = _restored;
         deduplicateDisplayNames();
         sortSourcesByPreference();
         syncAfterLoad(true);
@@ -11204,24 +11219,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const _tbEl = document.querySelector('.reader-toolbar');
         if (_tbEl) new ResizeObserver(() => updateToolbarOverflow()).observe(_tbEl);
       }
-      $('tabCommentary').addEventListener('click', () => {
-        state.sideTab = 'cdb';
-        const hit = resolvePreferredSideSource(getValidSources('cdb'), getSavedSideSourceKey(1, 'cdb'), null);
-        state.sideSourceId = hit ? hit.id : null;
-        ensureSidePanelPrefsObj().tab1 = 'cdb';
-        saveSettings();
-        renderSidePanel();
-        saveSession();
-      });
-      $('tabStrong').addEventListener('click', () => {
-        state.sideTab = 'sdb';
-        const hit = resolvePreferredSideSource(getValidSources('sdb'), getSavedSideSourceKey(1, 'sdb'), null);
-        state.sideSourceId = hit ? hit.id : null;
-        ensureSidePanelPrefsObj().tab1 = 'sdb';
-        saveSettings();
-        renderSidePanel();
-        saveSession();
-      });
+
 
       const _btnSideSplitDir = $('btnSideSplitDir');
       if (_btnSideSplitDir) {
@@ -11307,13 +11305,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderSidePanel();
         saveSession();
       });
-      $('selectSideSource').addEventListener('change', e => {
-        state.sideSourceId = e.target.value;
-        const picked = getValidSources(state.sideTab).find(s => s.id === e.target.value);
-        if (picked) saveSidePanePref(1, state.sideTab, picked);
-        renderSidePanel();
-        saveSession();
-      });
+
 
       // Search Scope & Presets
       $('formSearch').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
@@ -11530,8 +11522,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         });
       }
     } catch (_) {}
-    loadStorage();
-    bindEvents();
+    try { loadStorage(); } catch (err) { console.warn('설정 복원 경고:', err); }
+    try { bindEvents(); } catch (err) { console.warn('이벤트 연결 경고:', err); }
     let _lastAutoSyncAt = 0;
     async function maybeAutoResyncNotes() {
       if (!state.notesDirHandle || state.notesPermission !== 'granted') return;
@@ -11545,8 +11537,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     window.addEventListener('focus', maybeAutoResyncNotes);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeAutoResyncNotes(); });
 
-    initNotesStorage();
-    initRecentFolder();
+    try { initNotesStorage(); } catch (err) { console.warn('메모 초기화 경고:', err); }
+    try { initRecentFolder(); } catch (err) { console.warn('최근 폴더 복원 경고:', err); }
     window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
   })();
   </script>
