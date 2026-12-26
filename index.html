@@ -1036,6 +1036,7 @@
       position: fixed;
       inset: 0;
       z-index: 900;
+      pointer-events: none;
       background: rgba(15, 23, 42, 0.45);
       display: flex;
       align-items: center;
@@ -6806,7 +6807,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const extraLen = cd.getUint16(off + 30, true);
           const commentLen = cd.getUint16(off + 32, true);
           const name = dec.decode(cdBytes.subarray(off + 46, off + 46 + nameLen));
-          if (name === 'note.json') return true;
+          if (name.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase() === 'note.json') return true;
           off += 46 + nameLen + extraLen + commentLen;
         }
         return false;
@@ -6822,9 +6823,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try {
         const ab = await file.arrayBuffer();
         const entries = await parseSharedNoteZipEntries(ab);
-        if (!entries || !entries.has('note.json')) return false;
+        if (!entries) return false;
+        let noteBytes = entries.get('note.json');
+        if (!noteBytes) {
+          for (const [k, v] of entries.entries()) {
+            if (String(k).replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase() === 'note.json') { noteBytes = v; break; }
+          }
+        }
+        if (!noteBytes) return false;
         const dec = new TextDecoder('utf-8');
-        const meta = JSON.parse(dec.decode(entries.get('note.json')));
+        const meta = JSON.parse(dec.decode(noteBytes));
         const book = Number(meta.book);
         const chapter = Number(meta.chapter);
         const verse = Number(meta.verse);
@@ -7658,43 +7666,84 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
       });
 
-      // Global drag & drop for shared note .zip files (passes normal data .zip straight through)
+      // Global drag & drop: ALWAYS preventDefault() synchronously before any await!
       let _noteDragDepth = 0;
       const _dropOv = $('noteDropOverlay');
       const _isInsideNoteEditor = target => !!(target && target.closest && target.closest('.note-inline-editor'));
-      const _hasFilesDrag = e => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'));
+      const _hasFilesDrag = e => !!(
+        e.dataTransfer && (
+          Array.from(e.dataTransfer.types || []).includes('Files') ||
+          (e.dataTransfer.files && e.dataTransfer.files.length > 0)
+        )
+      );
+      const _dndOpts = { capture: true, passive: false };
       window.addEventListener('dragenter', e => {
-        if (!_hasFilesDrag(e) || _isInsideNoteEditor(e.target)) return;
+        if (!_hasFilesDrag(e)) return;
+        e.preventDefault();
+        if (_isInsideNoteEditor(e.target)) return;
+        e.stopPropagation();
         _noteDragDepth++;
         if (_dropOv) _dropOv.classList.remove('hidden');
-      });
+      }, _dndOpts);
       window.addEventListener('dragover', e => {
-        if (!_hasFilesDrag(e) || _isInsideNoteEditor(e.target)) return;
+        if (!_hasFilesDrag(e)) return;
         e.preventDefault();
-      });
+        if (e.dataTransfer) { try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {} }
+        if (_isInsideNoteEditor(e.target)) return;
+        e.stopPropagation();
+      }, _dndOpts);
       window.addEventListener('dragleave', e => {
         if (!_hasFilesDrag(e)) return;
         _noteDragDepth = Math.max(0, _noteDragDepth - 1);
         if (_noteDragDepth === 0 && _dropOv) _dropOv.classList.add('hidden');
-      });
-      window.addEventListener('drop', async e => {
+      }, _dndOpts);
+      window.addEventListener('drop', e => {
+        const hasFiles = _hasFilesDrag(e);
+        if (!hasFiles) return;
+        // CRITICAL: prevent default synchronously BEFORE any async/await so the browser never opens/downloads the file
+        e.preventDefault();
         _noteDragDepth = 0;
         if (_dropOv) _dropOv.classList.add('hidden');
-        if (_isInsideNoteEditor(e.target)) return;
+
         const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
-        const zipFiles = files.filter(f => /\.zip$/i.test(f.name || ''));
-        if (!zipFiles.length) return;
-        const noteZips = [];
-        for (const zf of zipFiles) {
-          if (await isSharedNoteZipFile(zf)) noteZips.push(zf);
+        if (!files.length) return;
+
+        // If dropped inside a note editor and ALL files are images, let the editor's own drop handler insert them
+        if (_isInsideNoteEditor(e.target) && files.every(f => f.type && f.type.startsWith('image/'))) {
+          return;
         }
-        if (!noteZips.length) return; // normal data .zip passes through untouched
-        e.preventDefault();
         e.stopPropagation();
-        for (const nz of noteZips) {
-          await importSharedNoteZipFile(nz);
-        }
-      });
+
+        (async () => {
+          try {
+            const jsonFiles = files.filter(f => /\.json$/i.test(f.name || ''));
+            const zipCandidates = [];
+            for (const f of files) {
+              if (/\.zip$/i.test(f.name || '') || await isZipMagicHeader(f)) {
+                zipCandidates.push(f);
+              }
+            }
+            const noteZips = [];
+            const dataZips = [];
+            for (const zf of zipCandidates) {
+              if (await isSharedNoteZipFile(zf)) noteZips.push(zf);
+              else dataZips.push(zf);
+            }
+            for (const jf of jsonFiles) {
+              await importNotesJsonFile(jf);
+            }
+            for (const nz of noteZips) {
+              const ok = await importSharedNoteZipFile(nz);
+              if (!ok) showToast('공유 메모를 불러오지 못했어요: ' + (nz.name || ''), 'error');
+            }
+            if (!jsonFiles.length && !noteZips.length && dataZips.length) {
+              await handleFileList(dataZips);
+            }
+          } catch (err) {
+            showToast('파일 드롭 처리 실패: ' + (err?.message || '알 수 없는 오류'), 'error');
+          }
+        })();
+      }, _dndOpts);
       document.addEventListener('click', e => {
         const actBtn = e.target && e.target.closest ? e.target.closest('[data-notes-act]') : null;
         if (!actBtn) return;
