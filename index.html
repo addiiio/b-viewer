@@ -2787,6 +2787,59 @@
     }
     .menu-item:hover { background: var(--bg-subtle); }
     .menu-divider { height: 1px; background: var(--border-color); margin: 4px 0; }
+    .more-settings-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .more-settings-toggle:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .more-settings-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .more-settings-gear {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      color: var(--text-secondary);
+    }
+    .more-settings-chev {
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+    }
+    .more-settings-toggle[aria-expanded="true"] .more-settings-chev {
+      transform: rotate(90deg);
+    }
+    .more-settings-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 4px;
+      padding: 6px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .more-settings-drawer.hidden {
+      display: none;
+    }
+    .more-settings-drawer .menu-item {
+      font-size: var(--ui-sm);
+      padding: 7px 9px;
+    }
     .theme-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 3px 2px; }
     .custom-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 520px) { .custom-theme-grid { grid-template-columns: 1fr; } }
@@ -3031,8 +3084,6 @@
               <div id="moreCustomItems" class="more-custom-items hidden"></div>
               <div id="moreCustomDivider" class="menu-divider hidden"></div>
               <button type="button" id="btnGoHome" class="menu-item">🏠 처음 화면</button>
-              <button type="button" id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
-              <button type="button" id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
               <button type="button" id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
               <button type="button" id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button type="button" id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
@@ -3043,14 +3094,8 @@
               </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
-              <button type="button" id="btnMenuToolbarConfig" class="menu-item">⚙️ 툴바 · 더보기 설정</button>
-              <button type="button" id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
-              <button type="button" id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
+              <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
               <div class="menu-divider"></div>
-              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
-                <span>한자 숨기기</span>
-                <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
-              </label>
               <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="켜면 메모가 있는 절은 클릭하지 않아도 본문 아래에 자동으로 펼쳐져 보여요">
                 <span>메모 항상 보기</span>
                 <input id="chkAlwaysShowNotes" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
@@ -3103,6 +3148,24 @@
                 <button type="button" data-theme-btn="dark">다크</button>
                 <button type="button" data-theme-btn="sepia">따뜻한</button>
                 <button type="button" data-theme-btn="custom">커스텀</button>
+              </div>
+              <div class="menu-divider"></div>
+              <button type="button" id="btnMoreSettingsToggle" class="menu-item more-settings-toggle" aria-expanded="false" aria-controls="moreSettingsDrawer">
+                <span class="more-settings-toggle-left">
+                  <svg class="more-settings-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+                    <path d="M12 11v4"></path>
+                    <path d="M10 13h4"></path>
+                  </svg>
+                  <span>파일 · 데이터 설정</span>
+                </span>
+                <span class="more-settings-chev" aria-hidden="true">▸</span>
+              </button>
+              <div id="moreSettingsDrawer" class="more-settings-drawer hidden" role="group" aria-label="초기 설정 및 파일 관리">
+                <button type="button" id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
+                <button type="button" id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
+                <button type="button" id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
+                <button type="button" id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
               </div>
             </div>
           </div>
@@ -3858,7 +3921,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -6730,8 +6793,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.querySelectorAll('[data-theme-btn]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-btn') === state.settings.theme);
       });
-      const chkHanja = $('chkHideHanja');
-      if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
       const chkAlwaysNotes = $('chkAlwaysShowNotes');
       if (chkAlwaysNotes) chkAlwaysNotes.checked = !!state.settings.alwaysShowNotes;
       const chkShowHl = $('chkShowHighlights');
@@ -7117,7 +7178,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function formatVerseText(raw) {
       if (!raw) return '';
       const cleaned = replaceDisplayBodyWord(cleanVerseMarkup(raw));
-      return state.settings.hideHanja ? stripHanja(cleaned) : cleaned;
+      return cleaned;
     }
 
     function decodeHtmlEntitiesOnce(str) {
@@ -7255,7 +7316,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function sanitizeCommentaryHtml(raw, opts = {}) {
       if (!raw) return '';
       const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof isDarkSurface === 'function' ? isDarkSurface() : (typeof state !== 'undefined' && state.settings?.theme === 'dark'));
-      const hideHanja = typeof opts.hideHanja === 'boolean' ? opts.hideHanja : (typeof state !== 'undefined' && !!state.settings?.hideHanja);
+      const hideHanja = false;
       let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
       // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &lt;b&gt;)
       s = decodeHtmlEntitiesOnce(decodeHtmlEntitiesOnce(s));
@@ -8559,9 +8620,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '');
 
       // Optional hanja hide before escaping
-      if (state && state.settings && state.settings.hideHanja && typeof stripHanja === 'function') {
-        s = stripHanja(s);
-      }
 
       // Normalize spaces & excessive blank lines
       s = s
@@ -8608,7 +8666,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function formatVerseRichHtml(raw) {
       if (!raw) return '';
-      const hh = (typeof state !== 'undefined' && state.settings && state.settings.hideHanja) ? '1' : '0';
+      const hh = '0';
       const th = (typeof state !== 'undefined' && state.settings && state.settings.theme) ? state.settings.theme : 'light';
       const cacheKey = `v92|${hh}|${th}|${raw}`;
       const hit = _lruCacheGet(_verseHtmlCache, cacheKey);
@@ -10160,7 +10218,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function _renderStrongPinCardHtml(activeCode, targetDict, paneNum, dictList) {
       const found = findStrongEntryInSource(targetDict, activeCode);
       if (found) {
-        const _sk = `${(state.settings && state.settings.theme) || 'light'}|${(state.settings && state.settings.hideHanja) ? '1' : '0'}|${found.text}`;
+        const _sk = `${(state.settings && state.settings.theme) || 'light'}|${'0'}|${found.text}`;
         let bodyHtml = _lruCacheGet(_strongHtmlCache, _sk);
         if (bodyHtml === undefined) {
           bodyHtml = _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(found.text), 1500);
@@ -10609,7 +10667,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const rendered = isCdb
             ? sanitizeCommentaryHtml(raw)
             : (() => {
-                const _sk = `${(state.settings && state.settings.theme) || 'light'}|${(state.settings && state.settings.hideHanja) ? '1' : '0'}|${raw}`;
+                const _sk = `${(state.settings && state.settings.theme) || 'light'}|${'0'}|${raw}`;
                 const _hit = _lruCacheGet(_strongHtmlCache, _sk);
                 if (_hit !== undefined) return _hit;
                 return _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(raw), 1500);
@@ -13389,7 +13447,31 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => btn.addEventListener('click', toggleDarkMode));
-      $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); positionMoreMenu(); });
+      $('btnMoreMenu').addEventListener('click', e => {
+        e.stopPropagation();
+        const menu = $('moreMenu');
+        const willOpen = menu.classList.contains('hidden');
+        if (willOpen) {
+          const drw = $('moreSettingsDrawer');
+          const tgl = $('btnMoreSettingsToggle');
+          if (drw) drw.classList.add('hidden');
+          if (tgl) tgl.setAttribute('aria-expanded', 'false');
+        }
+        menu.classList.toggle('hidden');
+        positionMoreMenu();
+      });
+      const _btnMoreSettings = $('btnMoreSettingsToggle');
+      if (_btnMoreSettings) {
+        _btnMoreSettings.addEventListener('click', e => {
+          e.stopPropagation();
+          const drw = $('moreSettingsDrawer');
+          if (!drw) return;
+          const isOpen = !drw.classList.contains('hidden');
+          drw.classList.toggle('hidden', isOpen);
+          _btnMoreSettings.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          positionMoreMenu();
+        });
+      }
       const _fontBox = $('fontSettingBox');
       if (_fontBox) _fontBox.addEventListener('click', e => e.stopPropagation());
       const _inpFontSearch = $('inputFontSearch');
@@ -13769,14 +13851,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         await clearCachedFiles();
         await initRecentFolder();
         showToast('브라우저에 저장된 파일 목록을 비웠어요. (원본 파일은 안전해요)', 'ok');
-      });
-      $('chkHideHanja').addEventListener('change', e => {
-        state.settings.hideHanja = !!e.target.checked;
-        saveSettings();
-        renderView();
-        renderSidePanel();
-        if (state.lastSearchHits && state.lastSearchHits.length) renderSearchResults();
-        showToast(state.settings.hideHanja ? '한자를 숨겨요. (원본은 그대로)' : '한자를 다시 보여 줘요.');
       });
       const _chkAlwaysNotes = $('chkAlwaysShowNotes');
       if (_chkAlwaysNotes) {
