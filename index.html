@@ -564,7 +564,47 @@
     .btn-sync-toggle.active:hover {
       filter: brightness(0.95);
     }
-    .btn-bold-toggle.active {
+    .btn-install-app:not(.menu-item) {
+      border-radius: 999px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+      padding: 0 11px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    .btn-install-app:not(.menu-item):hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .btn-install-app:not(.menu-item) {
+      background: rgba(96, 165, 250, 0.22);
+      border-color: #60a5fa;
+      color: #dbeafe;
+    }
+    [data-theme="dark"] .btn-install-app:not(.menu-item):hover {
+      background: #3b82f6;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    [data-theme="sepia"] .btn-install-app:not(.menu-item) {
+      background: rgba(154, 91, 19, 0.14);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    [data-theme="sepia"] .btn-install-app:not(.menu-item):hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .reader-toolbar .btn-install-app:not(.menu-item) {
+        padding: 0 8px;
+        font-size: max(11px, calc(var(--tb-font) - 1px));
+      }
+    }
+    .btn-bold-toggle {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
@@ -1532,7 +1572,7 @@
           <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
           <button id="btnPickZip" class="btn btn-ghost" title="무압축/일반 압축 .zip 파일을 메모리 안전하게 엽니다">ZIP 파일 열기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
-          <button id="btnInstallAppHome" class="btn btn-ghost btn-install-app hidden" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+          <button id="btnInstallAppHome" type="button" class="btn btn-install-app hidden" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <button id="btnToggleDarkHome" class="btn btn-ghost btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
         </div>
       </div>
@@ -1613,7 +1653,7 @@
             <option value="sepia">따뜻한</option>
             <option value="custom">커스텀</option>
           </select>
-          <button type="button" id="btnInstallApp" class="btn btn-soft btn-sm btn-install-app hidden" data-overflow-priority="1" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+          <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <div id="moreMenuWrap" class="menu-wrap">
             <button type="button" id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
@@ -7967,20 +8007,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     let deferredInstallPrompt = null;
+    let isAppInstalledThisSession = false;
+    function shouldShowInstallButtons() {
+      return !isStandaloneWindow() && !isAppInstalledThisSession;
+    }
     function syncInstallButtons() {
-      const show = !!deferredInstallPrompt && !isStandaloneWindow();
+      const show = shouldShowInstallButtons();
       document.querySelectorAll('.btn-install-app').forEach(btn => btn.classList.toggle('hidden', !show));
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => updateToolbarOverflow(true));
       else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow(true);
     }
     async function triggerInstallApp() {
       if (!deferredInstallPrompt) {
-        const isMac = /Mac/i.test(navigator.platform || navigator.userAgent || '');
-        const isSafari = /Safari/i.test(navigator.userAgent || '') && !/Chrome|Chromium|Edg/i.test(navigator.userAgent || '');
-        if (isMac && isSafari) {
+        const ua = navigator.userAgent || '';
+        const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+        const isMac = /Mac/i.test(navigator.platform || ua);
+        const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua);
+        if (isIOS && isSafari) {
+          showToast('Safari 하단/상단의 공유 버튼을 누른 뒤 [홈 화면에 추가]를 선택해 주세요.');
+        } else if (isMac && isSafari) {
           showToast('Safari 상단 메뉴 [파일 → Dock에 추가]를 누르면 앱으로 설치돼요.');
         } else {
-          showToast('이 브라우저에서는 자동 설치 버튼이 지원되지 않아요. 브라우저 메뉴의 설치/앱 추가를 이용해 주세요.');
+          showToast('브라우저 주소창 오른쪽 설치 아이콘이나 메뉴의 [앱 설치 / 홈 화면에 추가]를 이용해 주세요.');
         }
         return false;
       }
@@ -7990,6 +8038,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const res = await promptEvent.userChoice;
         if (res && res.outcome === 'accepted') {
           deferredInstallPrompt = null;
+          isAppInstalledThisSession = true;
           syncInstallButtons();
           showToast('B 뷰어가 앱으로 설치되었어요.', 'ok');
           return true;
@@ -8337,7 +8386,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnSidePosBottom').addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
       document.querySelectorAll('.btn-install-app').forEach(btn => btn.addEventListener('click', () => { const m = $('moreMenu'); if (m) m.classList.add('hidden'); triggerInstallApp(); }));
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; syncInstallButtons(); });
-      window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
+      window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; isAppInstalledThisSession = true; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
       syncInstallButtons();
       registerPwaServiceWorker();
       window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); });
