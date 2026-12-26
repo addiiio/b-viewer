@@ -2063,6 +2063,10 @@
       min-height: 0;
       overflow: hidden;
       background: var(--bg-surface);
+      container-type: inline-size;
+    }
+    @container (max-width: 240px) {
+      .side-pane-badge { display: none; }
     }
     .side-panes-wrap.dir-horizontal > .side-pane-card + .side-pane-card {
       border-left: 1px solid var(--border-color);
@@ -2077,10 +2081,15 @@
       padding: 4px 7px;
       height: 36px;
       flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
       border-bottom: 1px solid var(--border-color);
       background: var(--bg-surface);
       min-width: 0;
     }
+    .side-pane-head-spacer { flex: 1 1 auto; min-width: 0; }
+    .side-pane-head .side-pos-group { flex-shrink: 0; margin: 0; }
+    .side-pane-head .side-split-dir-btn { flex-shrink: 0; margin: 0; padding: 2px 6px; font-size: 11px; }
     .side-pane-kind {
       flex-shrink: 0;
       display: inline-flex;
@@ -2102,8 +2111,9 @@
     }
     .side-pane-select {
       flex: 1 1 auto;
-      min-width: 0;
+      min-width: 48px;
       max-width: 180px;
+      width: auto;
       height: 26px;
       padding: 0 22px 0 6px;
       border: 1px solid var(--border-color);
@@ -2114,6 +2124,7 @@
       line-height: 1.2;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .side-pane-badge {
       flex-shrink: 0;
@@ -2617,15 +2628,6 @@
         <div id="byverseContainer" class="byverse-wrap hidden"></div>
 
         <aside id="sidePanel" class="side-panel hidden">
-          <div class="side-toolbar-top">
-            <span class="side-toolbar-spacer"></span>
-            <button type="button" id="btnSideSplitDir" class="side-split-btn side-split-dir-btn" title="보조 창 배치 방향 전환 (가로 / 세로)">가로</button>
-            <div class="side-pos-group" role="group" aria-label="보조 창 위치">
-              <button type="button" id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
-              <button type="button" id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
-            </div>
-            <button type="button" id="btnCloseSidePanel" class="btn btn-ghost btn-xs" title="모든 보조 창 닫기" style="margin:0 2px;">✕</button>
-          </div>
           <div id="sidePanesWrap" class="side-panes-wrap dir-horizontal"></div>
         </aside>
       </div>
@@ -8303,7 +8305,52 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnClose.textContent = '×';
         btnClose.addEventListener('click', () => closeSidePaneAt(idx));
 
-        head.append(kindBadge, sel, refBadge, btnClose);
+        head.append(kindBadge, sel, refBadge);
+        const headSpacer = document.createElement('span');
+        headSpacer.className = 'side-pane-head-spacer';
+        head.appendChild(headSpacer);
+
+        const isCornerPane = isHoriz ? (idx === panes.length - 1) : (idx === 0);
+        if (isCornerPane) {
+          if (panes.length >= 2) {
+            const btnDirIn = document.createElement('button');
+            btnDirIn.type = 'button';
+            btnDirIn.className = 'side-split-btn side-split-dir-btn';
+            btnDirIn.textContent = isHoriz ? '가로' : '세로';
+            btnDirIn.title = isHoriz ? '현재 가로(좌·우) — 클릭하면 세로(위·아래)로 전환' : '현재 세로(위·아래) — 클릭하면 가로(좌·우)로 전환';
+            btnDirIn.addEventListener('click', () => {
+              state.sideSplitDir = state.sideSplitDir === 'horizontal' ? 'vertical' : 'horizontal';
+              persistSidePanesPrefs();
+              renderSidePanel();
+              saveSession();
+            });
+            head.appendChild(btnDirIn);
+          }
+          const posGroup = document.createElement('div');
+          posGroup.className = 'side-pos-group';
+          posGroup.setAttribute('role', 'group');
+          posGroup.setAttribute('aria-label', '보조 창 위치');
+          const curPos = (state.settings && state.settings.sidePanelPos) || 'auto';
+          const effectiveRight = curPos === 'right' || (curPos === 'auto' && !document.body.classList.contains('side-pos-bottom'));
+          [['right', '옆', '오른쪽(옆)에 배치'], ['bottom', '아래', '아래쪽(밑)에 배치']].forEach(([val, lbl, tip]) => {
+            const pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'side-pos-btn' + (((val === 'right' && effectiveRight) || (val === 'bottom' && !effectiveRight)) ? ' active' : '');
+            pb.setAttribute('data-side-pos', val);
+            pb.title = tip;
+            pb.textContent = lbl;
+            pb.addEventListener('click', () => {
+              state.settings.sidePanelPos = val;
+              saveSettings();
+              if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+              renderSidePanel();
+              saveSession();
+            });
+            posGroup.appendChild(pb);
+          });
+          head.appendChild(posGroup);
+        }
+        head.appendChild(btnClose);
 
         const body = document.createElement('div');
         body.className = 'side-body side-pane-body';
@@ -11206,9 +11253,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('selectLineHeight').addEventListener('change', e => { state.settings.lineHeight = +e.target.value; saveSettings(); applySettings(); });
 
       // Side Panel
-      $('btnCloseSidePanel').addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
-      $('btnSidePosRight').addEventListener('click', () => { state.settings.sidePanelPos = 'right'; saveSettings(); syncSidePanelPos(); });
-      $('btnSidePosBottom').addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
+      const _oldCloseSP = $('btnCloseSidePanel'); if (_oldCloseSP) _oldCloseSP.addEventListener('click', () => { state.sidePanelOpen = false; renderToolbar(); saveSession(); });
+      const _oldPosR = $('btnSidePosRight'); if (_oldPosR) _oldPosR.addEventListener('click', () => { state.settings.sidePanelPos = 'right'; saveSettings(); syncSidePanelPos(); });
+      const _oldPosB = $('btnSidePosBottom'); if (_oldPosB) _oldPosB.addEventListener('click', () => { state.settings.sidePanelPos = 'bottom'; saveSettings(); syncSidePanelPos(); });
       document.querySelectorAll('.btn-install-app').forEach(btn => btn.addEventListener('click', () => { const m = $('moreMenu'); if (m) m.classList.add('hidden'); triggerInstallApp(); }));
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; syncInstallButtons(); });
       window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; isAppInstalledThisSession = true; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
