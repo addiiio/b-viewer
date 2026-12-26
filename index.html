@@ -1458,6 +1458,65 @@
       background: var(--bg-hover);
       color: var(--text-primary);
     }
+
+    .font-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .font-search-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 24px 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+    .font-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    [data-theme="dark"] .font-search-input {
+      background: #1a1a1a;
+      border-color: #3a3a3a;
+      color: #f1f5f9;
+    }
+    [data-theme="sepia"] .font-search-input {
+      background: #fbf6ec;
+      border-color: #d4c0a1;
+      color: #362a1e;
+    }
+    .font-search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .font-search-clear:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .font-search-clear.hidden { display: none !important; }
+    #moreMenu {
+      max-height: calc(100vh - 72px);
+      overflow-y: auto;
+    }
     .font-select {
       width: 100%;
       height: 30px;
@@ -1961,6 +2020,10 @@
                 <div class="font-setting-head">
                   <span class="font-setting-title">본문 글꼴</span>
                   <button type="button" id="btnResetFont" class="font-reset-btn" title="기본 글꼴로 되돌리기">기본값</button>
+                </div>
+                <div class="font-search-wrap">
+                  <input type="text" id="inputFontSearch" class="font-search-input" placeholder="글꼴 검색..." aria-label="글꼴 검색" autocomplete="off" />
+                  <button type="button" id="btnClearFontSearch" class="font-search-clear hidden" aria-label="검색어 지우기" title="검색어 지우기">×</button>
                 </div>
                 <select id="selectBodyFont" class="ctrl-select font-select" aria-label="본문 글꼴 선택">
                   <option value="default">기본 (시스템 고딕)</option>
@@ -2809,6 +2872,94 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     };
     let _cachedLocalFonts = null;
 
+    const BASE_FONT_OPTIONS = [
+      { value: 'default', label: '기본 (시스템 고딕)' },
+      { value: 'noto-sans', label: '고딕 (Noto Sans KR)' },
+      { value: 'noto-serif', label: '명조 (Noto Serif KR)' },
+      { value: 'batang', label: '바탕 (Batang / AppleMyungjo)' },
+      { value: 'custom', label: '직접 입력' }
+    ];
+
+    function filterFontEntries(query, baseOptions, localFamilies) {
+      const q = String(query || '').trim().toLowerCase();
+      const base = Array.isArray(baseOptions) ? baseOptions : BASE_FONT_OPTIONS;
+      const locals = Array.isArray(localFamilies) ? localFamilies : [];
+      if (!q) {
+        return {
+          presets: base.slice(),
+          locals: locals.slice(),
+          totalCount: base.length + locals.length
+        };
+      }
+      const presets = base.filter(o =>
+        String(o.label || '').toLowerCase().includes(q) ||
+        String(o.value || '').toLowerCase().includes(q)
+      );
+      const matchedLocals = locals.filter(fam => String(fam || '').toLowerCase().includes(q));
+      return {
+        presets,
+        locals: matchedLocals,
+        totalCount: presets.length + matchedLocals.length
+      };
+    }
+
+    function renderFilteredFontSelect(query) {
+      const sel = $('selectBodyFont');
+      if (!sel) return;
+      const q = String(query || '').trim();
+      const btnClear = $('btnClearFontSearch');
+      if (btnClear) btnClear.classList.toggle('hidden', !q);
+
+      const cur = String(state.settings.fontPreset || 'default');
+      const locals = (_cachedLocalFonts && _cachedLocalFonts.length) ? _cachedLocalFonts.slice() : [];
+      // Ensure previously saved local font remains visible when unfiltered
+      if (!q && cur.startsWith('local:')) {
+        const savedFam = cur.slice(6);
+        if (savedFam && !locals.includes(savedFam)) locals.unshift(savedFam);
+      }
+      const filtered = filterFontEntries(q, BASE_FONT_OPTIONS, locals);
+
+      sel.innerHTML = '';
+      if (filtered.totalCount === 0) {
+        const emptyOpt = document.createElement('option');
+        emptyOpt.value = '';
+        emptyOpt.textContent = '일치하는 글꼴이 없어요.';
+        sel.appendChild(emptyOpt);
+        sel.disabled = true;
+        setFontStatusNote('일치하는 글꼴이 없어요.');
+        return;
+      }
+
+      sel.disabled = false;
+      for (const o of filtered.presets) {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        sel.appendChild(opt);
+      }
+      if (filtered.locals.length) {
+        const grp = document.createElement('optgroup');
+        grp.id = 'localFontsOptgroup';
+        grp.label = 'PC 설치 글꼴';
+        for (const fam of filtered.locals) {
+          const opt = document.createElement('option');
+          opt.value = 'local:' + fam;
+          opt.textContent = fam;
+          grp.appendChild(opt);
+        }
+        sel.appendChild(grp);
+      }
+      if (Array.from(sel.options).some(o => o.value === cur)) {
+        sel.value = cur;
+      }
+      if (q) {
+        setFontStatusNote(`검색 결과 ${filtered.totalCount}개`);
+      } else {
+        setFontStatusNote('');
+      }
+    }
+
+
     function sanitizeFontFamilyName(name) {
       return String(name || '').replace(/["';{}\\<>\r\n]/g, '').trim().slice(0, 80);
     }
@@ -2838,20 +2989,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function populateLocalFontsSelect(families) {
-      const grp = $('localFontsOptgroup');
-      const sel = $('selectBodyFont');
-      if (!grp || !sel) return;
-      grp.innerHTML = '';
-      if (!families || !families.length) { grp.hidden = true; return; }
-      for (const fam of families) {
-        const opt = document.createElement('option');
-        opt.value = 'local:' + fam;
-        opt.textContent = fam;
-        grp.appendChild(opt);
-      }
-      grp.hidden = false;
-      const cur = String(state.settings.fontPreset || 'default');
-      if (cur.startsWith('local:')) sel.value = cur;
+      const inp = $('inputFontSearch');
+      renderFilteredFontSelect(inp ? inp.value : '');
     }
 
     function applyBodyFont() {
@@ -2861,17 +3000,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--verse-font-family', fam);
       const sel = $('selectBodyFont');
       if (sel) {
-        if (preset.startsWith('local:') && !Array.from(sel.options).some(o => o.value === preset)) {
-          const grp = $('localFontsOptgroup');
-          if (grp) {
-            const opt = document.createElement('option');
-            opt.value = preset;
-            opt.textContent = preset.slice(6);
-            grp.appendChild(opt);
-            grp.hidden = false;
-          }
+        const srch = $('inputFontSearch');
+        const q = srch ? srch.value.trim() : '';
+        if (!q && preset.startsWith('local:') && !Array.from(sel.options).some(o => o.value === preset)) {
+          renderFilteredFontSelect('');
         }
-        sel.value = preset;
+        if (Array.from(sel.options).some(o => o.value === preset)) sel.value = preset;
       }
       const customRow = $('fontCustomRow');
       if (customRow) customRow.classList.toggle('hidden', preset !== 'custom');
@@ -8631,9 +8765,35 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); positionMoreMenu(); });
       const _fontBox = $('fontSettingBox');
       if (_fontBox) _fontBox.addEventListener('click', e => e.stopPropagation());
+      const _inpFontSearch = $('inputFontSearch');
+      const _btnClearFontSearch = $('btnClearFontSearch');
+      if (_inpFontSearch) {
+        _inpFontSearch.addEventListener('input', e => {
+          renderFilteredFontSelect(e.target.value);
+        });
+        _inpFontSearch.addEventListener('keydown', e => {
+          e.stopPropagation();
+          if (e.key === 'Escape' && _inpFontSearch.value) {
+            e.preventDefault();
+            _inpFontSearch.value = '';
+            renderFilteredFontSelect('');
+          }
+        });
+      }
+      if (_btnClearFontSearch) {
+        _btnClearFontSearch.addEventListener('click', e => {
+          e.stopPropagation();
+          if (_inpFontSearch) {
+            _inpFontSearch.value = '';
+            renderFilteredFontSelect('');
+            _inpFontSearch.focus();
+          }
+        });
+      }
       const _selBodyFont = $('selectBodyFont');
       if (_selBodyFont) {
         _selBodyFont.addEventListener('change', e => {
+          if (!e.target.value) return;
           const val = String(e.target.value || 'default');
           state.settings.fontPreset = val;
           saveSettings();
