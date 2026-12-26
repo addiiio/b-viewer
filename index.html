@@ -269,6 +269,10 @@
     [data-theme="dark"] .pane-head select,
     [data-theme="dark"] .side-controls select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      background-size: 12px 12px;
+      padding-right: 24px;
     }
     .ctrl-select:focus, .ctrl-input:focus { border-color: var(--accent); }
 
@@ -635,7 +639,7 @@
     [data-theme="dark"] .ctrl-input,
     [data-theme="dark"] .size-ctrl,
     [data-theme="dark"] .sync-toggle {
-      background: #1a1a1a;
+      background-color: #1a1a1a;
       color: var(--text-primary);
       border-color: #383838;
     }
@@ -682,7 +686,7 @@
       .reader-toolbar { gap: 3px; padding: 4px 6px; }
       .tb-search-txt { display: none; }
       #selectLineHeight { min-width: 0; padding: 0 4px; }
-      .reader-toolbar .ctrl-select { padding: 0 4px; }
+      .reader-toolbar .ctrl-select { padding: 0 20px 0 6px; background-position: right 5px center; }
       .reader-toolbar .btn-sm { padding: 0 6px; }
       .size-ctrl button { min-width: 0; padding: 0 6px; }
       .size-ctrl span { min-width: 0; padding: 0 4px; }
