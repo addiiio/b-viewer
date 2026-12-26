@@ -2726,7 +2726,8 @@
       border: 1px solid var(--border-color);
       transition: background-color 0.16s ease, border-color 0.16s ease;
     }
-    .side-verse-card.side-verse-active {
+    .side-verse-card.side-verse-active,
+    .side-verse-card.active {
       background: var(--accent-soft);
       border-color: var(--accent);
     }
@@ -9358,7 +9359,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         if (curIdx < 0) curIdx = cards.length - 1;
         const nextIdx = Math.max(0, Math.min(cards.length - 1, curIdx + dir));
-        applyKeyboardSnapScroll(byvEl, cards[nextIdx], nextIdx === 0);
+        const targetByvEl = cards[nextIdx];
+        const targetByvVerse = parseInt(targetByvEl.getAttribute('data-verse-num') || '0', 10);
+        applyKeyboardSnapScroll(byvEl, targetByvEl, nextIdx === 0);
+        if (targetByvVerse > 0) {
+          state.selectedVerse = targetByvVerse;
+          document.querySelectorAll('[data-verse-num]').forEach(el => {
+            el.classList.toggle('selected-verse', +el.getAttribute('data-verse-num') === targetByvVerse);
+          });
+          const _bObjKb = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+          const _refElKb = $('currentRefLabel'); if (_refElKb) _refElKb.textContent = `${_bObjKb.abbr} ${state.chapter}:${targetByvVerse}`;
+          const _jumpKb = $('inputRefJump'); if (_jumpKb) _jumpKb.value = `${_bObjKb.abbr} ${state.chapter}:${targetByvVerse}`;
+          _lastSideSyncVerse = targetByvVerse;
+          if (state.sidePanelOpen && state.syncScroll) syncSidePanelToVerse(targetByvVerse, true);
+        }
         return true;
       }
 
@@ -9389,6 +9403,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const found = findTargetVerseEl(other, targetVerseNum);
             if (found && found.el) applyKeyboardSnapScroll(other, found.el, false);
           });
+        }
+        if (targetVerseNum > 0) {
+          state.selectedVerse = targetVerseNum;
+          document.querySelectorAll('[data-verse-num]').forEach(el => {
+            el.classList.toggle('selected-verse', +el.getAttribute('data-verse-num') === targetVerseNum);
+          });
+          const _bObjKb2 = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+          const _refElKb2 = $('currentRefLabel'); if (_refElKb2) _refElKb2.textContent = `${_bObjKb2.abbr} ${state.chapter}:${targetVerseNum}`;
+          const _jumpKb2 = $('inputRefJump'); if (_jumpKb2) _jumpKb2.value = `${_bObjKb2.abbr} ${state.chapter}:${targetVerseNum}`;
+          _lastSideSyncVerse = targetVerseNum;
+          if (state.sidePanelOpen && state.syncScroll) {
+            syncSidePanelToVerse(targetVerseNum, true);
+          }
         }
       } finally {
         const release = () => { syncingFromDriver = false; };
@@ -10920,14 +10947,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const cards = contentEl.querySelectorAll('[data-side-verse]');
       if (!cards.length) return false;
       let target = null;
+      let fallbackPrev = null;
+      let fallbackPrevV = -1;
       for (const c of cards) {
         const cv = parseInt(c.getAttribute('data-side-verse') || '0', 10);
-        const isHit = cv === verseNum;
+        if (cv === verseNum) target = c;
+        if (cv > 0 && cv <= verseNum && cv > fallbackPrevV) {
+          fallbackPrevV = cv;
+          fallbackPrev = c;
+        }
+      }
+      const chosen = target || fallbackPrev;
+      for (const c of cards) {
+        const isHit = c === chosen;
         c.classList.toggle('side-verse-active', isHit);
         c.classList.toggle('active', isHit);
-        if (isHit) target = c;
       }
-      if (!target) return false;
+      if (!chosen) return false;
+      target = chosen;
       // Internal container scroll only (never touches window/page scroll, strictly one-way)
       const cRect = contentEl.getBoundingClientRect();
       const tRect = target.getBoundingClientRect();
@@ -10939,7 +10976,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function syncSidePanelToVerse(verseNum, force = false) {
-      if (!state.sidePanelOpen || !state.syncScroll) return false;
+      if (!state.sidePanelOpen || (!state.syncScroll && !force)) return false;
       const v = parseInt(verseNum || '0', 10);
       if (!Number.isFinite(v) || v <= 0) return false;
       if (!force && v === _lastSideSyncVerse) return false;
@@ -11158,7 +11195,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 return _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(raw), 1500);
               })();
           const isCur = v === syncTargetV;
-          h += `<div class="side-verse-card${isCur ? ' active' : ''}" data-side-verse="${v}"><div class="side-verse-head">${bObj.abbr} ${state.chapter}:${v}</div><div class="${bodyCls}">${rendered}</div></div>`;
+          h += `<div class="side-verse-card${isCur ? ' side-verse-active active' : ''}" data-side-verse="${v}"><div class="side-verse-head">${bObj.abbr} ${state.chapter}:${v}</div><div class="${bodyCls}">${rendered}</div></div>`;
         }
         body.innerHTML = h;
         if (syncTargetV > 0) scrollSidePaneToVerse(body, syncTargetV, false);
