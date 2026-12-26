@@ -6,6 +6,7 @@
   <title>B 뷰어</title>
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2843,6 +2844,157 @@
     .theme-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 3px 2px; }
     .custom-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 520px) { .custom-theme-grid { grid-template-columns: 1fr; } }
+    /* v99: Per-translation (1~4) custom colors (only in custom theme & multi-pane view) */
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-1,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-1 {
+      background: var(--pane-1-custom-bg, var(--pane-1));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-2,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-2 {
+      background: var(--pane-2-custom-bg, var(--pane-2));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-3,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-3 {
+      background: var(--pane-3-custom-bg, var(--pane-3));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-4,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-4 {
+      background: var(--pane-4-custom-bg, var(--pane-4));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-1 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-1 .byverse-text {
+      color: var(--pane-1-custom-text, var(--text-primary));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-2 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-2 .byverse-text {
+      color: var(--pane-2-custom-text, var(--text-primary));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-3 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-3 .byverse-text {
+      color: var(--pane-3-custom-text, var(--text-primary));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-4 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-4 .byverse-text {
+      color: var(--pane-4-custom-text, var(--text-primary));
+    }
+    /* Keep verse highlights, footnotes, and strong codes readable inside custom-colored panes */
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane .pane-body .strong-code,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row .strong-code {
+      color: var(--accent);
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane .pane-body mark.verse-hl-mark,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row mark.verse-hl-mark {
+      color: #1c2430;
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane .pane-body mark.search-hit,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row mark.search-hit {
+      color: var(--hl-text);
+    }
+    /* Collapsible per-pane colors UI inside customThemeModal */
+    .ct-pane-details {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .ct-pane-details > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    .ct-pane-details > summary::-webkit-details-marker { display: none; }
+    .ct-pane-details > summary::after {
+      content: '▸';
+      font-size: 11px;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    .ct-pane-details[open] > summary::after {
+      transform: rotate(90deg);
+    }
+    .ct-pane-details > summary:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .ct-pane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 0 10px 10px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 9px;
+    }
+    .ct-pane-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+    .ct-pane-title {
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 78px;
+    }
+    .ct-pane-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+    .ct-pane-badge.is-custom {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+    .ct-pane-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .ct-pane-pick {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .ct-pane-pick input[type="color"] {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .ct-pane-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      padding: 0 2px;
+    }
     .ct-field {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-color);
@@ -3554,6 +3706,44 @@
           <label class="ct-field"><span>테두리색</span><span class="ct-field-right"><span id="ctHexBorder" class="ct-hex">#d6dde6</span><input id="ctBorder" type="color" value="#d6dde6" /></span></label>
           <label class="ct-field"><span>강조색</span><span class="ct-field-right"><span id="ctHexAccent" class="ct-hex">#2563eb</span><input id="ctAccent" type="color" value="#2563eb" /></span></label>
         </div>
+        <details id="ctPaneDetails" class="ct-pane-details">
+          <summary><span>번역본별 색상 (선택)</span></summary>
+          <div class="ct-pane-list">
+            <div class="ct-pane-row" data-ct-pane-row="1">
+              <span class="ct-pane-title">1번 번역본 <span id="ctPaneBadge1" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg1" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText1" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset1" class="btn btn-ghost btn-xs" data-ct-pane-reset="1">공통색</button>
+              </span>
+            </div>
+            <div class="ct-pane-row" data-ct-pane-row="2">
+              <span class="ct-pane-title">2번 번역본 <span id="ctPaneBadge2" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg2" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText2" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset2" class="btn btn-ghost btn-xs" data-ct-pane-reset="2">공통색</button>
+              </span>
+            </div>
+            <div class="ct-pane-row" data-ct-pane-row="3">
+              <span class="ct-pane-title">3번 번역본 <span id="ctPaneBadge3" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg3" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText3" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset3" class="btn btn-ghost btn-xs" data-ct-pane-reset="3">공통색</button>
+              </span>
+            </div>
+            <div class="ct-pane-row" data-ct-pane-row="4">
+              <span class="ct-pane-title">4번 번역본 <span id="ctPaneBadge4" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg4" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText4" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset4" class="btn btn-ghost btn-xs" data-ct-pane-reset="4">공통색</button>
+              </span>
+            </div>
+            <div class="ct-pane-hint">원하는 칸만 개별 배경색·글자색을 지정할 수 있어요. 번역본 1개만 보거나 일반 테마에서는 공통 테마색이 유지돼요.</div>
+          </div>
+        </details>
         <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.45;">색상을 바꾸면 화면에 바로 미리 보기가 적용되고 자동으로 저장돼요.</div>
         <div style="display:flex;justify-content:flex-end;gap:6px;">
           <button type="button" class="btn btn-primary btn-sm" data-close-modal="customThemeModal">적용 완료</button>
@@ -3875,7 +4065,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       dark:  { bg: '#141414', surface: '#1c1c1c', text: '#e6e6e6', muted: '#909090', border: '#333333', accent: '#5c5c5c' },
       sepia: { bg: '#ebe2d2', surface: '#f7f1e3', text: '#2b2117', muted: '#7a6550', border: '#d2c2a8', accent: '#9a5b13' }
     };
-    const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4'];
+    const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4','--pane-1-custom-bg','--pane-2-custom-bg','--pane-3-custom-bg','--pane-4-custom-bg','--pane-1-custom-text','--pane-2-custom-text','--pane-3-custom-text','--pane-4-custom-text'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
     const STORAGE_KEY_NOTES_DELETED = 'b_viewer_notes_deleted_ids_v1';
     const STORAGE_KEY_HIGHLIGHTS = 'b_viewer_verse_highlights_v1';
@@ -4075,6 +4265,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const ok = {};
             for (const k of ['bg', 'surface', 'text', 'muted', 'border', 'accent']) {
               if (/^#[0-9a-fA-F]{6}$/.test(String(cp[k] || ''))) ok[k] = cp[k].toLowerCase();
+            }
+            if (cp.panes && typeof cp.panes === 'object') {
+              const cleanPanes = {};
+              for (const n of ['1', '2', '3', '4']) {
+                const pv = cp.panes[n];
+                if (pv && typeof pv === 'object') {
+                  const item = {};
+                  if (/^#[0-9a-fA-F]{6}$/.test(String(pv.bg || ''))) item.bg = pv.bg.toLowerCase();
+                  if (/^#[0-9a-fA-F]{6}$/.test(String(pv.text || ''))) item.text = pv.text.toLowerCase();
+                  if (item.bg || item.text) cleanPanes[n] = item;
+                }
+              }
+              if (Object.keys(cleanPanes).length) ok.panes = cleanPanes;
             }
             state.customThemeColors = { ...THEME_PRESETS.light, ...ok };
           }
@@ -7064,7 +7267,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
     function syncThemeColorMeta() {
       const t = state.settings.theme;
-      const color = t === 'dark' ? '#181818'
+      const color = t === 'dark' ? '#1c1c1c'
         : t === 'sepia' ? '#fbf6ec'
         : t === 'custom' ? getCustomThemeColors().surface
         : '#ffffff';
@@ -7075,6 +7278,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         document.head.appendChild(meta);
       }
       if (meta) meta.setAttribute('content', color);
+
+      const statusStyle = isDarkSurface() ? 'black' : 'default';
+      let iosMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+      if (!iosMeta && document.head && typeof document.createElement === 'function') {
+        iosMeta = document.createElement('meta');
+        iosMeta.setAttribute('name', 'apple-mobile-web-app-status-bar-style');
+        document.head.appendChild(iosMeta);
+      }
+      if (iosMeta) iosMeta.setAttribute('content', statusStyle);
       return color;
     }
 
@@ -7106,6 +7318,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       st.setProperty('--pane-2', shiftHex(c.bg, dark ? 6 : -5));
       st.setProperty('--pane-3', shiftHex(c.bg, dark ? -4 : 5));
       st.setProperty('--pane-4', shiftHex(c.bg, dark ? 10 : -8));
+      const panes = (c.panes && typeof c.panes === 'object') ? c.panes : {};
+      for (const n of ['1', '2', '3', '4']) {
+        const pv = panes[n];
+        if (pv && /^#[0-9a-fA-F]{6}$/.test(String(pv.bg || ''))) {
+          st.setProperty(`--pane-${n}-custom-bg`, pv.bg.toLowerCase());
+        } else {
+          st.removeProperty(`--pane-${n}-custom-bg`);
+        }
+        if (pv && /^#[0-9a-fA-F]{6}$/.test(String(pv.text || ''))) {
+          st.setProperty(`--pane-${n}-custom-text`, pv.text.toLowerCase());
+        } else {
+          st.removeProperty(`--pane-${n}-custom-text`);
+        }
+      }
       document.body.classList.toggle('is-dark-surface', dark);
       syncThemeColorMeta();
     }
@@ -7116,6 +7342,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (inp) inp.value = c[k];
         if (hx) hx.textContent = c[k];
       });
+      const panes = (c.panes && typeof c.panes === 'object') ? c.panes : {};
+      for (const n of ['1', '2', '3', '4']) {
+        const pv = panes[n] || {};
+        const bgInp = $('ctPaneBg' + n);
+        const txInp = $('ctPaneText' + n);
+        const badge = $('ctPaneBadge' + n);
+        const hasCustom = !!(pv.bg || pv.text);
+        if (bgInp) bgInp.value = pv.bg || c.bg;
+        if (txInp) txInp.value = pv.text || c.text;
+        if (badge) {
+          badge.textContent = hasCustom ? '개별색' : '공통색';
+          badge.classList.toggle('is-custom', hasCustom);
+        }
+      }
     }
     function openCustomThemeModal() {
       syncCustomThemeInputs();
@@ -9273,7 +9513,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // By-verse grouped view
       if (state.layout === 'byverse' && active.length > 1) {
-        panesEl.classList.add('hidden'); byvEl.classList.remove('hidden'); byvEl.innerHTML = '';
+        panesEl.classList.add('hidden'); byvEl.classList.remove('hidden'); byvEl.classList.toggle('has-multi-panes', active.length > 1);
+      byvEl.innerHTML = '';
         if (!verses.length) { byvEl.innerHTML = `<div style="text-align:center;padding:36px;color:var(--text-muted);">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`; return; }
         verses.forEach(v => {
           const card = document.createElement('div');
@@ -13935,6 +14176,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (state.sidePanelOpen) renderSidePanel();
         });
       });
+      for (const n of ['1', '2', '3', '4']) {
+        [['bg', 'ctPaneBg' + n], ['text', 'ctPaneText' + n]].forEach(([field, inpId]) => {
+          const inp = $(inpId);
+          if (inp) inp.addEventListener('input', e => {
+            const cur = getCustomThemeColors();
+            const nextPanes = { ...(cur.panes || {}) };
+            nextPanes[n] = { ...(nextPanes[n] || {}), [field]: e.target.value.toLowerCase() };
+            state.customThemeColors = { ...cur, panes: nextPanes };
+            state.settings.theme = 'custom';
+            saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
+          });
+        });
+        const rst = $('btnCtPaneReset' + n);
+        if (rst) rst.addEventListener('click', () => {
+          const cur = getCustomThemeColors();
+          const nextPanes = { ...(cur.panes || {}) };
+          delete nextPanes[n];
+          state.customThemeColors = { ...cur, panes: nextPanes };
+          state.settings.theme = 'custom';
+          saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
+        });
+      }
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
       document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.add('hidden'); }));
 
