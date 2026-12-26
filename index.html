@@ -1906,6 +1906,9 @@
     }
     .side-split-dir-btn.hidden { display: none !important; }
 
+
+    /* v73 safe rendering containment for long lists (popovers/lightbox unaffected) */
+    .verse-line, .byverse-card, .side-verse-card { contain: layout style; }
     .side-verse-card {
       padding: 8px 10px;
       border-radius: 8px;
@@ -5796,7 +5799,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         try {
           const res = await parseSqlite(u8);
           base.diagnostics.schema = res.schemaSummary;
-          if (res.strongMap && res.strongMap.size) base.strongMap = res.strongMap;
+          if (res.strongMap && res.strongMap.size) { base.strongMap = res.strongMap; if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(base); }
           base.headerTitle = res.headerTitle || '';
           base.displayName = autoPrettyName(name, base.headerTitle);
           if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false; }
@@ -5824,7 +5827,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const _txtTry = parsePlainText(decoded.text);
         if (_parsedCount(_txtTry) > 0) parsed = _txtTry;
       }
-      if (parsed && parsed.strongMap && parsed.strongMap.size) base.strongMap = parsed.strongMap;
+      if (parsed && parsed.strongMap && parsed.strongMap.size) { base.strongMap = parsed.strongMap; if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(base); }
       base.headerTitle = (parsed && parsed.headerTitle) || '';
       base.displayName = autoPrettyName(name, base.headerTitle);
       const finalCount = _parsedCount(parsed);
@@ -6394,15 +6397,47 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return out.trim();
     }
 
+    const _VERSE_HTML_CACHE_MAX = 2500;
+    const _verseHtmlCache = new Map();
+    const _strongHtmlCache = new Map();
+
+    function _lruCacheGet(map, key) {
+      if (!map.has(key)) return undefined;
+      const val = map.get(key);
+      map.delete(key);
+      map.set(key, val);
+      return val;
+    }
+
+    function _lruCacheSet(map, key, val, maxSize = _VERSE_HTML_CACHE_MAX) {
+      if (map.has(key)) map.delete(key);
+      map.set(key, val);
+      if (map.size > maxSize) {
+        const oldest = map.keys().next().value;
+        map.delete(oldest);
+      }
+      return val;
+    }
+
     function formatVerseRichHtml(raw) {
       if (!raw) return '';
+      const hh = (typeof state !== 'undefined' && state.settings && state.settings.hideHanja) ? '1' : '0';
+      const th = (typeof state !== 'undefined' && state.settings && state.settings.theme) ? state.settings.theme : 'light';
+      const cacheKey = `${hh}|${th}|${raw}`;
+      const hit = _lruCacheGet(_verseHtmlCache, cacheKey);
+      if (hit !== undefined) return hit;
+
       const plainCheck = cleanVerseMarkup(raw);
+      let out = '';
       if (looksLikeMorphAnalysis(plainCheck)) {
         const morphHtml = formatMorphAnalysisHtml(plainCheck);
-        if (morphHtml) return morphHtml;
+        if (morphHtml) out = morphHtml;
       }
-      const safeHtml = cleanVerseRichMarkupToHtml(raw);
-      return wrapOriginalLang(highlightStrong(safeHtml));
+      if (!out) {
+        const safeHtml = cleanVerseRichMarkupToHtml(raw);
+        out = wrapOriginalLang(highlightStrong(safeHtml));
+      }
+      return _lruCacheSet(_verseHtmlCache, cacheKey, out);
     }
 
 
@@ -7083,6 +7118,57 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return Array.from(set);
     }
 
+    function buildStrongLookupIndex(source) {
+      if (!source || source._strongIndex instanceof Map) return source ? source._strongIndex : null;
+      const idx = new Map();
+      const putKey = (k, entry) => {
+        const nk = normalizeStrongCode(k);
+        if (nk && !idx.has(nk)) idx.set(nk, entry);
+      };
+      for (const bagName of ['strongMap', 'dict', 'entries']) {
+        const bag = source[bagName];
+        if (!bag) continue;
+        if (bag instanceof Map) {
+          for (const [k, val] of bag.entries()) {
+            if (!val) continue;
+            const txt = typeof val === 'string' ? val : String(val.text || val.body || '');
+            if (!txt) continue;
+            const nk = normalizeStrongCode(k);
+            putKey(k, { book: 0, chapter: 0, verse: nk ? parseInt(nk.slice(1), 10) : 0, text: txt });
+          }
+        } else if (typeof bag === 'object') {
+          for (const k of Object.keys(bag)) {
+            const val = bag[k];
+            if (!val) continue;
+            const txt = typeof val === 'string' ? val : String(val.text || val.body || '');
+            if (!txt) continue;
+            const nk = normalizeStrongCode(k);
+            putKey(k, { book: 0, chapter: 0, verse: nk ? parseInt(nk.slice(1), 10) : 0, text: txt });
+          }
+        }
+      }
+      if (idx.size === 0 && source.data instanceof Map) {
+        const headRe = /^\s*(?:\[|\(|<)?\s*(?:W)?([HG])0*(\d{1,5})(?![0-9])/i;
+        for (const [bk, chMap] of source.data.entries()) {
+          if (!(chMap instanceof Map)) continue;
+          for (const [ch, vMap] of chMap.entries()) {
+            if (!(vMap instanceof Map)) continue;
+            for (const [v, val] of vMap.entries()) {
+              if (!val) continue;
+              const txt = String(val);
+              const m = txt.match(headRe);
+              if (m) {
+                const nk = m[1].toUpperCase() + String(parseInt(m[2], 10));
+                if (!idx.has(nk)) idx.set(nk, { book: bk, chapter: ch, verse: v, text: txt });
+              }
+            }
+          }
+        }
+      }
+      source._strongIndex = idx;
+      return idx;
+    }
+
     function findStrongEntryInSource(source, code) {
       const norm = normalizeStrongCode(code);
       if (!source || !norm) return null;
@@ -7090,6 +7176,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const numStr = norm.slice(1);
       const targetNum = parseInt(numStr, 10);
       const variants = getStrongCodeVariants(norm);
+
+      // Fast O(1) normalized index cache (built once per source)
+      const _sIdx = buildStrongLookupIndex(source);
+      if (_sIdx && _sIdx.size > 0) {
+        return _sIdx.get(norm) || null;
+      }
 
       // Stage 0: direct map/object lookup (dict / entries / strongMap) if present
       for (const bagName of ['strongMap', 'dict', 'entries']) {
@@ -7220,32 +7312,90 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return !!(s.strongMap && s.strongMap.size > 0);
     }
 
+    function getDictPriority(s) {
+      if (!s) return 99;
+      const n = String(s.name || '').toLowerCase();
+      const d = String(s.displayName || '').toLowerCase();
+      if (n.includes('hebgrkko') || d.includes('한글원어사전')) return 0;
+      if (n.includes('hebgrken') || d.includes('영문원어사전')) return 2;
+      if (isDictSource(s)) return 1;
+      return 10;
+    }
+
+    function sortDictSourcesKoFirst(list) {
+      return (list || []).slice().sort((a, b) => getDictPriority(a) - getDictPriority(b));
+    }
+
     function getFailedDctSources() {
       return (state.sources || []).filter(s => String(s.ext || '').toLowerCase() === 'dct' && s.status !== 'ok');
+    }
+
+    function _renderStrongPinCardHtml(activeCode, targetDict, paneNum, dictList) {
+      const found = findStrongEntryInSource(targetDict, activeCode);
+      if (found) {
+        const _sk = `${(state.settings && state.settings.theme) || 'light'}|${(state.settings && state.settings.hideHanja) ? '1' : '0'}|${found.text}`;
+        let bodyHtml = _lruCacheGet(_strongHtmlCache, _sk);
+        if (bodyHtml === undefined) {
+          bodyHtml = _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(found.text), 1500);
+        }
+        return `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="whitespace-pre-line strong-body" style="font-size:var(--ui-body);">${bodyHtml}</div></div>`;
+      }
+      const otherHit = dictList.find(s => s.id !== targetDict.id && !!findStrongEntryInSource(s, activeCode));
+      const switchBtn = otherHit
+        ? `<button type="button" class="side-strong-clear" data-switch-sdb-pane="${paneNum}" data-switch-sdb-id="${escapeHtml(otherHit.id)}">${escapeHtml(otherHit.displayName)}에서 보기</button>`
+        : '';
+      return `<div class="side-strong-miss"><span>${escapeHtml(activeCode)} 항목을 '${escapeHtml(targetDict.displayName)}'에서 찾지 못했어요.</span><span style="display:inline-flex;gap:4px;flex-shrink:0;">${switchBtn}<button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></span></div>`;
+    }
+
+    function _updateStrongPinInContainer(contentEl, badgeEl, activeCode, targetDict, paneNum, dictList) {
+      if (!contentEl || !targetDict) return false;
+      const oldPin = contentEl.querySelector('.side-strong-pin, .side-strong-miss');
+      if (!oldPin) return false;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = _renderStrongPinCardHtml(activeCode, targetDict, paneNum, dictList);
+      const nextPin = tmp.firstElementChild;
+      if (nextPin) {
+        oldPin.replaceWith(nextPin);
+        if (badgeEl) badgeEl.textContent = activeCode;
+        contentEl.scrollTop = 0;
+        return true;
+      }
+      return false;
     }
 
     function openStrongCode(rawCode) {
       const code = normalizeStrongCode(rawCode);
       if (!code) return false;
+      const alreadyOpenHoriz = !!state.sidePanelOpen && !!state.sideSplit && state.sideSplitDir === 'horizontal';
+      const dicts = sortDictSourcesKoFirst(getValidSources('sdb').filter(isDictSource));
+      const pane1IsDict = state.sideTab === 'sdb' && dicts.some(s => s.id === state.sideSourceId);
+
+      // Fast no-op pulse if clicking the exact same code while already shown in horizontal 2-pane
+      if (alreadyOpenHoriz && state.activeStrongCode === code) {
+        const pinEl = document.querySelector('#sideContent2 .side-strong-pin, #sideContent .side-strong-pin');
+        if (pinEl) {
+          pinEl.animate ? pinEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], { duration: 180 }) : null;
+          return true;
+        }
+      }
+
+      const prevSource2 = state.sideSourceId2;
       state.activeStrongCode = code;
       state.sidePanelOpen = true;
-      // Always expand into horizontal 2-pane split so the clicked dictionary opens next to the current side pane
       state.sideSplit = true;
       state.sideSplitDir = 'horizontal';
-      const dicts = getValidSources('sdb').filter(isDictSource);
-      const pane1IsDict = state.sideTab === 'sdb' && dicts.some(s => s.id === state.sideSourceId);
-      // Keep pane 1 as-is (commentary/text); always open dictionary in pane 2
       state.sideTab2 = 'sdb';
+
+      let target2 = null;
       if (dicts.length) {
         if (pane1IsDict && dicts.length >= 2) {
-          // Both panes already hold dictionaries (e.g. Ko + En) -> keep them synced on the clicked code
-          const cur1 = dicts.find(s => s.id === state.sideSourceId) || dicts[0];
+          const cur1 = dicts[0];
+          const other = dicts[1];
           state.sideSourceId = cur1.id;
-          const other = dicts.find(s => s.id !== cur1.id) || dicts[1];
           state.sideSourceId2 = other.id;
+          target2 = other;
         } else {
-          // Pick best dictionary for pane 2 while leaving pane 1 untouched
-          let target2 = dicts.find(s => s.id === state.sideSourceId2) || dicts[0];
+          target2 = dicts.find(s => s.id === state.sideSourceId2) || dicts[0];
           if (!findStrongEntryInSource(target2, code)) {
             const hitOther = dicts.find(s => s.id !== target2.id && !!findStrongEntryInSource(s, code));
             if (hitOther) target2 = hitOther;
@@ -7253,6 +7403,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           state.sideSourceId2 = target2.id;
         }
       }
+
+      // Fast partial DOM update when already open in horizontal 2-pane & dictionary source unchanged
+      if (alreadyOpenHoriz && target2 && prevSource2 === target2.id) {
+        const ok2 = _updateStrongPinInContainer($('sideContent2'), $('sideBadge2'), code, target2, 2, dicts);
+        if (pane1IsDict && dicts.length >= 2) {
+          const cur1 = dicts.find(s => s.id === state.sideSourceId);
+          if (cur1) _updateStrongPinInContainer($('sideContent'), $('sideBadge'), code, cur1, 1, dicts);
+        }
+        if (ok2) {
+          if (typeof saveSession === 'function') saveSession();
+          return true;
+        }
+      }
+
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       renderSidePanel();
       if (typeof saveSession === 'function') saveSession();
@@ -7273,7 +7437,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _rawList = getValidSources(tab);
       const list = isCdb
         ? _rawList
-        : _rawList.slice().sort((a, b) => (isDictSource(b) ? 1 : 0) - (isDictSource(a) ? 1 : 0));
+        : sortDictSourcesKoFirst(_rawList);
       const dictList = isCdb ? [] : list.filter(isDictSource);
       const failedDcts = isCdb ? [] : getFailedDctSources();
       selEl.innerHTML = '';
@@ -7361,19 +7525,25 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function detectTopVisibleVerse(container) {
       if (!container) return 0;
-      const cRect = container.getBoundingClientRect();
       const items = container.querySelectorAll('[data-verse-num]');
-      if (!items.length) return 0;
-      const topLine = cRect.top + 8;
-      for (const el of items) {
-        const r = el.getBoundingClientRect();
-        if (r.bottom > topLine) {
-          const v = parseInt(el.getAttribute('data-verse-num') || '0', 10);
-          if (Number.isFinite(v) && v > 0) return v;
+      const len = items.length;
+      if (!len) return 0;
+      const targetY = (container.scrollTop || 0) + 8;
+      let lo = 0, hi = len - 1, found = len - 1;
+      // Binary search over offsetTop + offsetHeight to avoid forcing per-element getBoundingClientRect reflows
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const el = items[mid];
+        const bottom = (el.offsetTop || 0) + (el.offsetHeight || 0);
+        if (bottom > targetY) {
+          found = mid;
+          hi = mid - 1;
+        } else {
+          lo = mid + 1;
         }
       }
-      const lastV = parseInt(items[items.length - 1].getAttribute('data-verse-num') || '0', 10);
-      return Number.isFinite(lastV) && lastV > 0 ? lastV : 0;
+      const v = parseInt(items[found].getAttribute('data-verse-num') || '0', 10);
+      return Number.isFinite(v) && v > 0 ? v : 0;
     }
 
     function scrollSidePaneToVerse(contentEl, verseNum, isPinnedStrong) {
@@ -9869,8 +10039,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _inpFontSearch = $('inputFontSearch');
       const _btnClearFontSearch = $('btnClearFontSearch');
       if (_inpFontSearch) {
+        let _fontSearchTimer = 0;
         _inpFontSearch.addEventListener('input', e => {
-          renderFilteredFontSelect(e.target.value);
+          const _q = e.target.value;
+          if (_fontSearchTimer) clearTimeout(_fontSearchTimer);
+          _fontSearchTimer = setTimeout(() => { _fontSearchTimer = 0; renderFilteredFontSelect(_q); }, 70);
         });
         _inpFontSearch.addEventListener('keydown', e => {
           e.stopPropagation();
