@@ -3126,6 +3126,15 @@
                     <option value="noto-sans">고딕 (Noto Sans KR)</option>
                     <option value="noto-serif">명조 (Noto Serif KR)</option>
                     <option value="batang">바탕 (Batang / AppleMyungjo)</option>
+                    <option value="apple-sd-gothic-neo">애플 SD 산돌고딕 Neo (Apple SD Gothic Neo)</option>
+                    <option value="apple-myungjo">애플명조 (AppleMyungjo)</option>
+                    <option value="apple-gothic">애플고딕 (AppleGothic)</option>
+                    <option value="gungseo-mac">궁서(맥) (GungSeo)</option>
+                    <option value="pc-myungjo">PC명조 (PCMyungjo)</option>
+                    <option value="nanum-gothic">나눔고딕 (NanumGothic)</option>
+                    <option value="nanum-myeongjo">나눔명조 (NanumMyeongjo)</option>
+                    <option value="kopub-world-batang">KoPubWorld 바탕 (KoPubWorldBatang)</option>
+                    <option value="kopub-world-dotum">KoPubWorld 돋움 (KoPubWorldDotum)</option>
                     <option value="custom">직접 입력</option>
                     <optgroup id="localFontsOptgroup" label="PC 설치 글꼴" hidden></optgroup>
                   </select>
@@ -4089,15 +4098,33 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       'default': '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif',
       'noto-sans': '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
       'noto-serif': '"Noto Serif KR", "AppleMyungjo", "Batang", serif',
-      'batang': '"Batang", "AppleMyungjo", "Noto Serif KR", serif'
+      'batang': '"Batang", "AppleMyungjo", "Noto Serif KR", serif',
+      'apple-sd-gothic-neo': '"Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif',
+      'apple-myungjo': '"AppleMyungjo", "Noto Serif KR", "Batang", serif',
+      'apple-gothic': '"AppleGothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+      'gungseo-mac': '"GungSeo", "Gungsuh", "AppleMyungjo", "Batang", serif',
+      'pc-myungjo': '"PCMyungjo", "AppleMyungjo", "Batang", serif',
+      'nanum-gothic': '"NanumGothic", "Nanum Gothic", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      'nanum-myeongjo': '"NanumMyeongjo", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif',
+      'kopub-world-batang': '"KoPubWorldBatang", "KoPubWorldBatang Pro", "KoPubBatang", "AppleMyungjo", serif',
+      'kopub-world-dotum': '"KoPubWorldDotum", "KoPubWorldDotum Pro", "KoPubDotum", "Apple SD Gothic Neo", sans-serif'
     };
     let _cachedLocalFonts = null;
 
     const BASE_FONT_OPTIONS = [
       { value: 'default', label: '기본 (시스템 고딕)' },
-      { value: 'noto-sans', label: '고딕 (Noto Sans KR)' },
-      { value: 'noto-serif', label: '명조 (Noto Serif KR)' },
-      { value: 'batang', label: '바탕 (Batang / AppleMyungjo)' },
+      { value: 'noto-sans', label: '고딕 (Noto Sans KR)', keywords: 'noto sans kr 본고딕 고딕' },
+      { value: 'noto-serif', label: '명조 (Noto Serif KR)', keywords: 'noto serif kr 본명조 명조' },
+      { value: 'batang', label: '바탕 (Batang / AppleMyungjo)', keywords: 'batang 바탕 applemyungjo' },
+      { value: 'apple-sd-gothic-neo', label: '애플 SD 산돌고딕 Neo (Apple SD Gothic Neo)', keywords: '맥 mac safari 사파리 애플 sd 산돌고딕 apple sd gothic neo' },
+      { value: 'apple-myungjo', label: '애플명조 (AppleMyungjo)', keywords: '맥 mac safari 사파리 애플명조 명조 applemyungjo' },
+      { value: 'apple-gothic', label: '애플고딕 (AppleGothic)', keywords: '맥 mac safari 사파리 애플고딕 고딕 applegothic' },
+      { value: 'gungseo-mac', label: '궁서(맥) (GungSeo)', keywords: '맥 mac safari 사파리 궁서 궁서체 gungseo gungsuh' },
+      { value: 'pc-myungjo', label: 'PC명조 (PCMyungjo)', keywords: '맥 mac safari 사파리 pc명조 pc myungjo pcmyungjo' },
+      { value: 'nanum-gothic', label: '나눔고딕 (NanumGothic)', keywords: '나눔고딕 나눔 고딕 nanumgothic nanum gothic' },
+      { value: 'nanum-myeongjo', label: '나눔명조 (NanumMyeongjo)', keywords: '나눔명조 나눔 명조 nanummyeongjo nanum myeongjo' },
+      { value: 'kopub-world-batang', label: 'KoPubWorld 바탕 (KoPubWorldBatang)', keywords: '코펍 kopub kopubworld 바탕 명조 batang' },
+      { value: 'kopub-world-dotum', label: 'KoPubWorld 돋움 (KoPubWorldDotum)', keywords: '코펍 kopub kopubworld 돋움 고딕 dotum' },
       { value: 'custom', label: '직접 입력' }
     ];
 
@@ -4125,9 +4152,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       'gulimche': '굴림체',
       'gungsuh': '궁서',
       'gungsuhche': '궁서체',
-      'apple sd gothic neo': '애플 산돌고딕 Neo',
+      'apple sd gothic neo': '애플 SD 산돌고딕 Neo',
       'applemyungjo': '애플명조',
       'applegothic': '애플고딕',
+      'gungseo': '궁서(맥)',
+      'pcmyungjo': 'PC명조',
       'nanumgothic': '나눔고딕',
       'nanum gothic': '나눔고딕',
       'nanummyeongjo': '나눔명조',
@@ -4175,7 +4204,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       'h2sa1m': '휴먼옛체'
     };
 
-    const LOCAL_FONT_KO_PRIORITY_RE = /^(hcr|hancom|han\s*santteut|hy[a-z]|h2[a-z]|nanum|kopub|malgun|batang|dotum|gulim|gungsuh|maruburi|gowun|ridibatang|pretendard|spoqa|noto\s+(sans|serif)\s+kr|apple\s*(sd\s*gothic|myungjo|gothic)|ibm\s*plex\s*sans\s*kr)/i;
+    const LOCAL_FONT_KO_PRIORITY_RE = /^(hcr|hancom|han\s*santteut|hy[a-z]|h2[a-z]|nanum|kopub|malgun|batang|dotum|gulim|gungsuh|maruburi|gowun|ridibatang|pretendard|spoqa|noto\s+(sans|serif)\s+kr|apple\s*(sd\s*gothic|myungjo|gothic)|gungseo|pcmyungjo|ibm\s*plex\s*sans\s*kr)/i;
     const HANGUL_CHAR_RE = /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/;
 
     function getLocalFontDisplayInfo(fam) {
@@ -4233,7 +4262,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (qCompact && t.replace(/\s+/g, '').includes(qCompact)) return true;
         return false;
       };
-      const presets = base.filter(o => matchesQuery(o.label) || matchesQuery(o.value));
+      const presets = base.filter(o => matchesQuery(o.label) || matchesQuery(o.value) || matchesQuery(o.keywords));
       const matchedLocals = locals.filter(fam => {
         const info = getLocalFontDisplayInfo(fam);
         return matchesQuery(info.searchText) || matchesQuery(info.label) || matchesQuery(fam);
@@ -4525,7 +4554,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function loadLocalFontsForMenu() {
       if (typeof window.queryLocalFonts !== 'function') {
-        setFontStatusNote('이 브라우저에서는 PC 글꼴 불러오기를 지원하지 않아요. 기본 추천 글꼴이나 직접 입력을 사용해 주세요.');
+        const isSafariBrowser = typeof navigator !== 'undefined' && /^((?!chrome|android).)*safari/i.test(navigator.userAgent || '');
+        setFontStatusNote(isSafariBrowser
+          ? 'Safari에서는 자동 불러오기가 지원되지 않아 위 기본 목록이나 직접 입력으로 고르거나 Chrome을 이용해 주세요.'
+          : '이 브라우저에서는 PC 글꼴 자동 불러오기가 지원되지 않아요. 위 기본 목록이나 직접 입력으로 고르거나 Chrome을 이용해 주세요.');
         return;
       }
       if (_cachedLocalFonts && _cachedLocalFonts.length) {
