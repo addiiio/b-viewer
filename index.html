@@ -4591,6 +4591,61 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       el.style.setProperty('--hl-bar', styles.bar);
     }
 
+    function captureAllScrollPositions() {
+      const saved = [];
+      const byv = $('byverseContainer');
+      if (byv) saved.push({ el: byv, top: byv.scrollTop });
+      document.querySelectorAll('.pane-scroll, .side-pane-content').forEach(el => {
+        saved.push({ el, top: el.scrollTop });
+      });
+      return saved;
+    }
+
+    function restoreAllScrollPositions(saved) {
+      if (!Array.isArray(saved)) return;
+      for (const s of saved) {
+        if (s && s.el && Math.abs(s.el.scrollTop - s.top) > 0.5) {
+          s.el.scrollTop = s.top;
+        }
+      }
+    }
+
+    function renderViewPreservingScroll() {
+      const saved = captureAllScrollPositions();
+      renderView();
+      restoreAllScrollPositions(saved);
+    }
+
+    function refreshVerseHighlightDomInPlace(book, chapter, verse) {
+      if (book !== state.book || chapter !== state.chapter) return false;
+      const key = `${book}:${chapter}:${verse}`;
+      const nodes = document.querySelectorAll(`[data-verse-num="${verse}"]`);
+      if (!nodes.length) return false;
+      nodes.forEach(el => applyVerseHighlightToEl(el, key));
+      return true;
+    }
+
+    function refreshTextHighlightMarkColorInPlace(hlId, slot) {
+      const marks = document.querySelectorAll(`mark.verse-hl-mark[data-hl-id="${hlId}"]`);
+      if (!marks.length) return false;
+      const bg = hexToTextMarkBg(slot.color, state.settings && state.settings.theme);
+      marks.forEach(m => m.style.setProperty('--hl-bg', bg));
+      return true;
+    }
+
+    function unwrapTextHighlightMarksInPlace(hlId) {
+      const marks = document.querySelectorAll(`mark.verse-hl-mark[data-hl-id="${hlId}"]`);
+      if (!marks.length) return false;
+      marks.forEach(mark => {
+        const parent = mark.parentNode;
+        if (!parent) return;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+        if (typeof parent.normalize === 'function') parent.normalize();
+      });
+      return true;
+    }
+
     function setVerseHighlight(book, chapter, verse, slot) {
       if (!slot) return;
       const key = `${book}:${chapter}:${verse}`;
@@ -4604,7 +4659,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         delete state.deletedHighlightIds[key];
       }
       saveBookmarks();
-      renderView();
+      if (!refreshVerseHighlightDomInPlace(book, chapter, verse)) renderViewPreservingScroll();
       showToast(slot.label ? `${slot.label} 형광펜으로 표시했어요.` : '형광펜으로 표시했어요.');
     }
 
@@ -4615,7 +4670,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
       state.deletedHighlightIds[key] = new Date().toISOString();
       saveBookmarks();
-      renderView();
+      if (!refreshVerseHighlightDomInPlace(book, chapter, verse)) renderViewPreservingScroll();
       showToast('형광펜을 지웠어요.');
     }
 
@@ -4946,7 +5001,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } catch (_) {}
     }
 
-    function addTextHighlight(doc, book, chapter, verse, text, occurrence, slot) {
+    function addTextHighlight(doc, book, chapter, verse, text, occurrence, slot, targetBodyEl = null) {
       const sourceKey = getDocSourceKey(doc);
       if (!sourceKey || !text || !slot) return null;
       const now = new Date().toISOString();
@@ -4967,7 +5022,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       state.textHighlights.push(entry);
       saveBookmarks();
       clearBrowserSelection();
-      renderView();
+      const savedScroll = captureAllScrollPositions();
+      const applied = targetBodyEl ? applyTextHighlightsToContainer(targetBodyEl, doc, Number(book), Number(chapter), Number(verse)) : 0;
+      if (!applied) renderViewPreservingScroll();
+      else restoreAllScrollPositions(savedScroll);
       showToast(slot.label ? `문구에 ${slot.label} 형광펜 표시했어요.` : '문구에 형광펜 표시했어요.');
       return entry;
     }
@@ -4980,7 +5038,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       target.color = normalizeHexColor(slot.color, target.color);
       target.updatedAt = new Date().toISOString();
       saveBookmarks();
-      renderView();
+      if (!refreshTextHighlightMarkColorInPlace(hlId, slot)) renderViewPreservingScroll();
       showToast(slot.label ? `${slot.label} 색상으로 바꿨어요.` : '형광펜 색상을 바꿨어요.');
       return true;
     }
@@ -4993,7 +5051,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
       state.deletedHighlightIds[hlId] = new Date().toISOString();
       saveBookmarks();
-      renderView();
+      if (!unwrapTextHighlightMarksInPlace(hlId)) renderViewPreservingScroll();
       showToast('문구 형광펜을 지웠어요.');
       return true;
     }
@@ -8092,7 +8150,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
               } else if (selInfo) {
-                addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot);
+                addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
               } else {
                 setVerseHighlight(state.book, state.chapter, v, slot);
               }
@@ -8114,20 +8172,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             removeTextHighlight(clickedTextHl.id);
           });
           hlSec.appendChild(clrText);
-        } else if (selInfo && enabledSlots.length > 0) {
-          const wholeBtn = document.createElement('button');
-          wholeBtn.type = 'button';
-          wholeBtn.className = 'ctx-hl-sub-btn';
-          wholeBtn.setAttribute('role', 'menuitem');
-          wholeBtn.textContent = enabledSlots[0].label ? `이 절 전체에 칠하기 (${enabledSlots[0].label})` : '이 절 전체에 칠하기';
-          wholeBtn.addEventListener('click', ev => {
-            ev.stopPropagation();
-            closeVerseContextMenu();
-            setVerseHighlight(state.book, state.chapter, v, enabledSlots[0]);
-            clearBrowserSelection();
-          });
-          hlSec.appendChild(wholeBtn);
-        } else if (curHl) {
+        } else if (!selInfo && curHl) {
           const clr = document.createElement('button');
           clr.type = 'button';
           clr.className = 'ctx-hl-clear';
@@ -12521,7 +12566,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           state.settings.showHighlights = !!e.target.checked;
           saveSettings();
           applyToolbarLayout();
-          renderView();
+          renderViewPreservingScroll();
           showToast(state.settings.showHighlights ? '형광펜을 다시 보여 줘요.' : '형광펜 표시를 잠시 숨겼어요.');
         });
       }
@@ -12544,7 +12589,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           state.highlightConfig = DEFAULT_HIGHLIGHT_CONFIG.map(x => ({ ...x }));
           saveBookmarks();
           renderHighlightConfigModal();
-          renderView();
+          renderViewPreservingScroll();
           showToast('형광펜 설정을 기본값으로 되돌렸어요.');
         });
       }
