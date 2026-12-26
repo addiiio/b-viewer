@@ -1361,9 +1361,7 @@
     .strong-code:hover {
       opacity: 0.8;
     }
-    [data-theme="dark"] .strong-code {
-      color: #60a5fa;
-    }
+    /* .strong-code follows var(--accent) across all themes */
     .orig-he,
     .verse-text .orig-he,
     .byverse-text .orig-he,
@@ -2849,7 +2847,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '' },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -2930,6 +2928,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
           if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
           if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
+          if (p.sidePanelPrefs && typeof p.sidePanelPrefs === 'object') {
+            const sp = p.sidePanelPrefs;
+            const cur = state.settings.sidePanelPrefs;
+            if (sp.tab1 === 'cdb' || sp.tab1 === 'sdb') cur.tab1 = sp.tab1;
+            if (sp.tab2 === 'cdb' || sp.tab2 === 'sdb') cur.tab2 = sp.tab2;
+            if (typeof sp.split === 'boolean') cur.split = sp.split;
+            if (typeof sp.lastCdb1 === 'string') cur.lastCdb1 = sp.lastCdb1;
+            if (typeof sp.lastSdb1 === 'string') cur.lastSdb1 = sp.lastSdb1;
+            if (typeof sp.lastCdb2 === 'string') cur.lastCdb2 = sp.lastCdb2;
+            if (typeof sp.lastSdb2 === 'string') cur.lastSdb2 = sp.lastSdb2;
+            state.sideTab = cur.tab1;
+            state.sideTab2 = cur.tab2;
+            state.sideSplit = cur.split;
+          }
         }
       } catch (_) {}
       try {
@@ -4660,10 +4672,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // 3) Strip HTML comments and non-content blocks
       s = s.replace(/<!--[\s\S]*?-->/g, '');
       s = s.replace(/<(script|style|iframe|object|embed|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-      // 4) Clean <sup>...</sup>: drop tags & English/attr junk, keep only pure short footnote mark (e.g. 1), [a], *, †, ㄱ)
+      // 3.5) Preserve Strong codes BEFORE general tag stripping (e.g. <WH7225>, <WG1722>, <H7225>, <G1722>, <S>H7225</S>)
+      const _fmtStrongTok = (hg, digits) => {
+        const num = parseInt(digits, 10);
+        if (!Number.isFinite(num) || num <= 0) return '';
+        return ' ' + hg.toUpperCase() + String(num) + ' ';
+      };
+      s = s.replace(/<s\b[^>]*>\s*(?:w)?([hg])0*(\d{1,5})\s*<\/s>/gi, (_, hg, d) => _fmtStrongTok(hg, d));
+      s = s.replace(/<\s*(?:w)?([hg])0*(\d{1,5})\s*\/?>/gi, (_, hg, d) => _fmtStrongTok(hg, d));
+
+      // 4) Clean <sup>...</sup>: preserve Strong codes first, else keep only pure short footnote mark (e.g. 1), [a], *, †, ㄱ)
       s = s.replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (_, inner) => {
         const clean = String(inner || '').replace(/<[^>]+>/g, '').trim();
         if (!clean) return '';
+        const sm = clean.match(/^[(\[]?\s*(?:w)?([hg])0*(\d{1,5})\s*[)\]]?$/i);
+        if (sm) return _fmtStrongTok(sm[1], sm[2]);
         if (/^(?:\[\s*[a-zA-Z0-9ㄱ-ㅎ]{1,2}\s*\]|[0-9①-⑳㉠-㉿*†‡§()\[\].,\-+]{1,6})$/.test(clean)) return clean;
         return '';
       });
@@ -5786,7 +5809,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     // Rendering
     // ------------------------------------------------------------------
     function getValidSources(kind) { return state.sources.filter(s => s.status === 'ok' && s.kind === kind); }
-    function highlightStrong(escaped) { return escaped.replace(/\b([HG]\d{1,5})\b/g, '<span class="strong-code">$1</span>'); }
+    function highlightStrong(escaped) {
+      if (!escaped) return '';
+      const parts = String(escaped).split(/(<[^>]+>)/g);
+      for (let i = 0; i < parts.length; i += 2) {
+        if (!parts[i]) continue;
+        parts[i] = parts[i].replace(/(?<![A-Za-z])(?:[Ww])?([HhGg])0*(\d{1,5})(?![A-Za-z0-9])/g, (full, hg, digits) => {
+          const num = parseInt(digits, 10);
+          if (!Number.isFinite(num) || num <= 0) return full;
+          return `<span class="strong-code">${hg.toUpperCase()}${num}</span>`;
+        });
+      }
+      return parts.join('');
+    }
 
     function wrapOriginalLang(htmlStr) {
       if (!htmlStr) return '';
@@ -5916,9 +5951,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (['vertical', 'horizontal', 'byverse'].includes(ss.layout)) state.layout = ss.layout;
       if (typeof ss.syncScroll === 'boolean') state.syncScroll = ss.syncScroll;
       if (typeof ss.sidePanelOpen === 'boolean') state.sidePanelOpen = ss.sidePanelOpen;
-      if (ss.sideTab === 'cdb' || ss.sideTab === 'sdb') state.sideTab = ss.sideTab;
-      if (typeof ss.sideSplit === 'boolean') state.sideSplit = ss.sideSplit;
-      if (ss.sideTab2 === 'cdb' || ss.sideTab2 === 'sdb') state.sideTab2 = ss.sideTab2;
+      const _spR = ensureSidePanelPrefsObj();
+      if (ss.sideTab === 'cdb' || ss.sideTab === 'sdb') { state.sideTab = ss.sideTab; _spR.tab1 = ss.sideTab; }
+      if (typeof ss.sideSplit === 'boolean') { state.sideSplit = ss.sideSplit; _spR.split = ss.sideSplit; }
+      if (ss.sideTab2 === 'cdb' || ss.sideTab2 === 'sdb') { state.sideTab2 = ss.sideTab2; _spR.tab2 = ss.sideTab2; }
       if (typeof ss.sideSourceId2 === 'string' && ss.sideSourceId2) state.sideSourceId2 = ss.sideSourceId2;
       if (Array.isArray(ss.compareNames) && ss.compareNames.length) {
         const mapped = ss.compareNames.map(nm => docs.find(d => d.name === nm)?.id).filter(Boolean);
@@ -5940,7 +5976,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!restore && docs.length < 2 && state.compareCount > 1) state.compareCount = 1;
       ensureCompareSlots();
       const sideList = getValidSources(state.sideTab);
-      if (sideList.length && !sideList.some(s => s.id === state.sideSourceId)) state.sideSourceId = sideList[0].id;
+      if (sideList.length) { const _prefSide = resolvePreferredSideSource(sideList, getSavedSideSourceKey(1, state.sideTab), state.sideSourceId); if (_prefSide) state.sideSourceId = _prefSide.id; }
 
       if (docs.length) {
         const p = docs.find(b => b.id === state.primaryDocId) || docs[0];
@@ -6488,6 +6524,57 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       bodies.forEach(b => attachScrollSync(b, bodies));
     }
 
+    function getSideSourceKey(src) {
+      if (!src) return '';
+      return String(src.fileName || src.displayName || src.id || '').trim();
+    }
+
+    function getSidePrefField(pane, tab) {
+      const isBottom = pane === 2;
+      const isCdb = tab === 'cdb';
+      if (isBottom) return isCdb ? 'lastCdb2' : 'lastSdb2';
+      return isCdb ? 'lastCdb1' : 'lastSdb1';
+    }
+
+    function ensureSidePanelPrefsObj() {
+      if (!state.settings.sidePanelPrefs || typeof state.settings.sidePanelPrefs !== 'object') {
+        state.settings.sidePanelPrefs = { tab1: 'cdb', tab2: 'sdb', split: false, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' };
+      }
+      return state.settings.sidePanelPrefs;
+    }
+
+    function getSavedSideSourceKey(pane, tab) {
+      const sp = ensureSidePanelPrefsObj();
+      return String(sp[getSidePrefField(pane, tab)] || '').trim();
+    }
+
+    function saveSidePanePref(pane, tab, srcOrKey) {
+      const sp = ensureSidePanelPrefsObj();
+      const key = typeof srcOrKey === 'string' ? srcOrKey.trim() : getSideSourceKey(srcOrKey);
+      if (pane === 2) sp.tab2 = tab;
+      else sp.tab1 = tab;
+      if (key) sp[getSidePrefField(pane, tab)] = key;
+      if (typeof saveSettings === 'function') saveSettings();
+    }
+
+    function resolvePreferredSideSource(list, prefKey, fallbackId) {
+      if (!Array.isArray(list) || !list.length) return null;
+      const pk = String(prefKey || '').trim();
+      if (pk) {
+        const hit = list.find(s =>
+          String(s.fileName || '').trim() === pk ||
+          String(s.displayName || '').trim() === pk ||
+          String(s.id || '').trim() === pk
+        );
+        if (hit) return hit;
+      }
+      if (fallbackId) {
+        const hitId = list.find(s => s.id === fallbackId);
+        if (hitId) return hitId;
+      }
+      return list[0];
+    }
+
     function normalizeStrongCode(raw) {
       const m = String(raw || '').trim().toUpperCase().match(/([HG])0*(\d{1,5})/);
       if (!m) return '';
@@ -6561,7 +6648,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function renderSidePane(opts) {
-      const { tab, sourceId, setSourceId, tabCdbEl, tabSdbEl, selEl, badgeEl, contentEl } = opts;
+      const { paneNum = 1, tab, sourceId, setSourceId, tabCdbEl, tabSdbEl, selEl, badgeEl, contentEl } = opts;
       if (!selEl || !contentEl || !badgeEl) return;
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       const isCdb = tab === 'cdb';
@@ -6580,9 +6667,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         contentEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">열린 ${isCdb ? '주석' : '원어'} 파일이 없어요.</div>`;
         return;
       }
-      let curId = sourceId;
-      if (!list.some(s => s.id === curId)) {
-        curId = list[0].id;
+      const prefKey = getSavedSideSourceKey(paneNum, tab);
+      const preferred = resolvePreferredSideSource(list, prefKey, sourceId);
+      const curId = preferred ? preferred.id : list[0].id;
+      if (preferred && sourceId !== preferred.id && (!prefKey || getSideSourceKey(preferred) === prefKey || String(preferred.displayName || '').trim() === prefKey || preferred.id === prefKey)) {
         setSourceId(curId);
       }
       list.forEach(s => {
@@ -6592,7 +6680,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (s.id === curId) o.selected = true;
         selEl.appendChild(o);
       });
-      const active = list.find(s => s.id === curId) || list[0];
+      const active = preferred || list[0];
       const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line strong-body';
       const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
 
@@ -6640,6 +6728,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (paneBottom) paneBottom.classList.toggle('hidden', !isSplit);
 
       renderSidePane({
+        paneNum: 1,
         tab: state.sideTab,
         sourceId: state.sideSourceId,
         setSourceId: id => { state.sideSourceId = id; },
@@ -6652,6 +6741,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       if (isSplit) {
         renderSidePane({
+          paneNum: 2,
           tab: state.sideTab2,
           sourceId: state.sideSourceId2,
           setSourceId: id => { state.sideSourceId2 = id; },
@@ -9400,24 +9490,76 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const _tbEl = document.querySelector('.reader-toolbar');
         if (_tbEl) new ResizeObserver(() => updateToolbarOverflow()).observe(_tbEl);
       }
-      $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
-      $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
+      $('tabCommentary').addEventListener('click', () => {
+        state.sideTab = 'cdb';
+        const hit = resolvePreferredSideSource(getValidSources('cdb'), getSavedSideSourceKey(1, 'cdb'), null);
+        state.sideSourceId = hit ? hit.id : null;
+        ensureSidePanelPrefsObj().tab1 = 'cdb';
+        saveSettings();
+        renderSidePanel();
+        saveSession();
+      });
+      $('tabStrong').addEventListener('click', () => {
+        state.sideTab = 'sdb';
+        const hit = resolvePreferredSideSource(getValidSources('sdb'), getSavedSideSourceKey(1, 'sdb'), null);
+        state.sideSourceId = hit ? hit.id : null;
+        ensureSidePanelPrefsObj().tab1 = 'sdb';
+        saveSettings();
+        renderSidePanel();
+        saveSession();
+      });
       const _btnSideSplit = $('btnSideSplit');
       if (_btnSideSplit) {
         _btnSideSplit.addEventListener('click', () => {
           state.sideSplit = !state.sideSplit;
-          if (state.sideSplit && !state.sideSourceId2) ensureSecondPaneDefault();
+          ensureSidePanelPrefsObj().split = state.sideSplit;
+          if (state.sideSplit && !state.sideSourceId2 && !getSavedSideSourceKey(2, state.sideTab2)) {
+            ensureSecondPaneDefault();
+            const list2 = getValidSources(state.sideTab2);
+            const picked2 = list2.find(s => s.id === state.sideSourceId2);
+            if (picked2) saveSidePanePref(2, state.sideTab2, picked2);
+          } else {
+            saveSettings();
+          }
           renderSidePanel();
           saveSession();
         });
       }
       const _tabC2 = $('tabCommentary2');
-      if (_tabC2) _tabC2.addEventListener('click', () => { state.sideTab2 = 'cdb'; state.sideSourceId2 = null; renderSidePanel(); saveSession(); });
+      if (_tabC2) _tabC2.addEventListener('click', () => {
+        state.sideTab2 = 'cdb';
+        const hit = resolvePreferredSideSource(getValidSources('cdb'), getSavedSideSourceKey(2, 'cdb'), null);
+        state.sideSourceId2 = hit ? hit.id : null;
+        ensureSidePanelPrefsObj().tab2 = 'cdb';
+        saveSettings();
+        renderSidePanel();
+        saveSession();
+      });
       const _tabS2 = $('tabStrong2');
-      if (_tabS2) _tabS2.addEventListener('click', () => { state.sideTab2 = 'sdb'; state.sideSourceId2 = null; renderSidePanel(); saveSession(); });
+      if (_tabS2) _tabS2.addEventListener('click', () => {
+        state.sideTab2 = 'sdb';
+        const hit = resolvePreferredSideSource(getValidSources('sdb'), getSavedSideSourceKey(2, 'sdb'), null);
+        state.sideSourceId2 = hit ? hit.id : null;
+        ensureSidePanelPrefsObj().tab2 = 'sdb';
+        saveSettings();
+        renderSidePanel();
+        saveSession();
+      });
       const _selS2 = $('selectSideSource2');
-      if (_selS2) _selS2.addEventListener('change', e => { state.sideSourceId2 = e.target.value; renderSidePanel(); saveSession(); });
-      $('selectSideSource').addEventListener('change', e => { state.sideSourceId = e.target.value; renderSidePanel(); });
+      if (_selS2) _selS2.addEventListener('change', e => {
+        state.sideSourceId2 = e.target.value;
+        const picked = getValidSources(state.sideTab2).find(s => s.id === e.target.value);
+        if (picked) saveSidePanePref(2, state.sideTab2, picked);
+        renderSidePanel();
+        saveSession();
+      });
+      $('selectSideSource').addEventListener('change', e => {
+        state.sideSourceId = e.target.value;
+        const picked = getValidSources(state.sideTab).find(s => s.id === e.target.value);
+        if (picked) saveSidePanePref(1, state.sideTab, picked);
+        renderSidePanel();
+        saveSession();
+      });
 
       // Search Scope & Presets
       $('formSearch').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
