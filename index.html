@@ -967,6 +967,79 @@
       border-radius: 6px;
       cursor: pointer;
     }
+    .search-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .search-term-input {
+      flex: 1 1 110px;
+      min-width: 90px;
+    }
+    .search-mode-group {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-subtle);
+      flex: 0 0 auto;
+    }
+    .search-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+    }
+    .search-mode-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .search-mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .search-mode-btn.active {
+      background: #4b5563;
+      color: #ffffff;
+    }
+    .search-ch-hl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+    .search-ch-hl-bar.hidden { display: none; }
+    .search-ch-hl-label {
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .search-ch-hl-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .search-ch-hl-chips .ctx-hl-chip:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .search-ch-hl-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
     .ctx-hl-sub-btn:hover {
       background: var(--bg-hover);
       color: var(--text-primary);
@@ -2931,13 +3004,28 @@
           <span>단어 찾기 (범위 지정)</span>
           <button data-close-modal="modalSearch" class="btn btn-soft btn-sm">닫기</button>
         </div>
-        <form id="formSearch" class="modal-subbar">
-          <input id="inputSearchQuery" type="text" class="ctrl-input flex-1 min-w-0" placeholder="찾을 단어 입력 (띄어쓰기로 여러 단어 AND)" />
-          <select id="selectSearchFileScope" class="ctrl-select" style="font-size:var(--ui-font);">
-            <option value="current">지금 번역본만</option>
-            <option value="all">열린 번역본 전체</option>
-          </select>
-          <button type="submit" class="btn btn-primary">찾기</button>
+        <form id="formSearch" class="modal-subbar" style="flex-direction:column;align-items:stretch;gap:7px;">
+          <div class="search-inputs-row">
+            <input id="inputSearchQuery" type="text" class="ctrl-input search-term-input" placeholder="단어 1" aria-label="검색 단어 1" />
+            <input id="inputSearchQuery2" type="text" class="ctrl-input search-term-input" placeholder="단어 2 (선택)" aria-label="검색 단어 2" />
+            <input id="inputSearchQuery3" type="text" class="ctrl-input search-term-input" placeholder="단어 3 (선택)" aria-label="검색 단어 3" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <div class="search-mode-group" role="group" aria-label="검색 조건">
+                <button type="button" id="btnSearchModeAnd" class="search-mode-btn active" data-search-mode="and" aria-pressed="true">AND</button>
+                <button type="button" id="btnSearchModeOr" class="search-mode-btn" data-search-mode="or" aria-pressed="false">OR</button>
+              </div>
+              <select id="selectSearchFileScope" class="ctrl-select" style="font-size:var(--ui-font);">
+                <option value="current">지금 번역본만</option>
+                <option value="all">열린 번역본 전체</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" id="btnSearchClearAll" class="btn btn-soft btn-sm">지우기</button>
+              <button type="submit" class="btn btn-primary btn-sm">찾기</button>
+            </div>
+          </div>
         </form>
 
         <!-- Search Range / Scope Bar -->
@@ -2949,6 +3037,11 @@
               <button type="button" class="search-target-btn" data-search-target="all" role="tab" aria-selected="false">전체</button>
             </div>
             <span id="searchTargetHint" style="font-size:var(--ui-sm);color:var(--text-muted);">본문에서 단어를 찾아요</span>
+          </div>
+          <div id="searchChapterHlBar" class="search-ch-hl-bar" aria-label="현재 장 일괄 형광펜">
+            <span class="search-ch-hl-label">현재 장 일괄 형광펜</span>
+            <div id="searchChapterHlChips" class="search-ch-hl-chips"></div>
+            <span id="searchChapterHlHint" class="search-ch-hl-hint"></span>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">범위:</span>
@@ -3645,7 +3738,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       recentSearches: [],
       searchFilterBook: 0,
       lastSearchHits: [],
-      lastSearchQuery: '', lastMemoSearchHits: [], searchTarget: 'verse', highlightMemoId: '',
+      lastSearchQuery: '', lastMemoSearchHits: [], searchTarget: 'verse', searchMode: 'and', highlightMemoId: '',
       sqlPromise: null
     };
 
@@ -3793,6 +3886,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function filterFontEntries(query, baseOptions, localFamilies) {
       const q = String(query || '').trim().toLowerCase();
+      const qCompact = q.replace(/\s+/g, '');
       const base = Array.isArray(baseOptions) ? baseOptions : BASE_FONT_OPTIONS;
       const locals = Array.isArray(localFamilies) ? localFamilies : [];
       if (!q) {
@@ -3802,11 +3896,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           totalCount: base.length + locals.length
         };
       }
-      const presets = base.filter(o =>
-        String(o.label || '').toLowerCase().includes(q) ||
-        String(o.value || '').toLowerCase().includes(q)
-      );
-      const matchedLocals = locals.filter(fam => String(fam || '').toLowerCase().includes(q));
+      const matchesQuery = (str) => {
+        const low = String(str || '').toLowerCase();
+        if (low.includes(q)) return true;
+        if (qCompact && low.replace(/\s+/g, '').includes(qCompact)) return true;
+        return false;
+      };
+      const presets = base.filter(o => matchesQuery(o.label) || matchesQuery(o.value));
+      const matchedLocals = locals.filter(fam => matchesQuery(fam));
       return {
         presets,
         locals: matchedLocals,
@@ -3831,13 +3928,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const filtered = filterFontEntries(q, BASE_FONT_OPTIONS, locals);
 
       sel.innerHTML = '';
+      const loadedCount = (_cachedLocalFonts && _cachedLocalFonts.length) ? _cachedLocalFonts.length : 0;
       if (filtered.totalCount === 0) {
         const emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '일치하는 글꼴이 없어요.';
         sel.appendChild(emptyOpt);
         sel.disabled = true;
-        setFontStatusNote('일치하는 글꼴이 없어요.');
+        // Keep active body font & loaded local fonts completely untouched
+        setFontStatusNote(loadedCount > 0
+          ? `일치하는 글꼴이 없어요. (불러온 PC 글꼴 ${loadedCount}개 유지 중)`
+          : '일치하는 글꼴이 없어요.');
         return;
       }
 
@@ -3864,7 +3965,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         sel.value = cur;
       }
       if (q) {
-        setFontStatusNote(`검색 결과 ${filtered.totalCount}개`);
+        setFontStatusNote(loadedCount > 0
+          ? `검색 결과 ${filtered.totalCount}개 (PC 글꼴 ${loadedCount}개 포함)`
+          : `검색 결과 ${filtered.totalCount}개`);
+      } else if (loadedCount > 0) {
+        setFontStatusNote(`PC 설치 글꼴 ${loadedCount}개가 목록에 준비되어 있어요.`);
       } else {
         setFontStatusNote('');
       }
@@ -10128,10 +10233,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return { start: 1, end: 66, ch: 0, label: '전체 (66권)' };
     }
 
-    function searchMemosInMap(bookmarksMap, query, range = { start: 1, end: 66, ch: 0 }) {
-      const q = String(query || '').trim();
-      if (!q) return [];
-      const termsLower = q.split(/\s+/).filter(Boolean).map(t => t.toLowerCase());
+    function searchMemosInMap(bookmarksMap, queryOrTerms, range = { start: 1, end: 66, ch: 0 }, mode = 'and') {
+      const terms = Array.isArray(queryOrTerms)
+        ? queryOrTerms.map(t => String(t || '').trim()).filter(Boolean)
+        : String(queryOrTerms || '').trim().split(/\s+/).filter(Boolean);
+      const termsLower = terms.map(t => t.toLowerCase());
       if (!termsLower.length) return [];
       const hits = [];
       for (const raw of Object.values(bookmarksMap || {})) {
@@ -10141,11 +10247,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (range.ch && entry.chapter !== range.ch) continue;
         for (const memo of entry.memos) {
           const hay = `${memo.title || ''}\n${memo.note || ''}`.toLowerCase();
-          let ok = true;
-          for (let i = 0; i < termsLower.length; i++) {
-            if (!hay.includes(termsLower[i])) { ok = false; break; }
-          }
-          if (ok) {
+          if (matchesSearchTerms(hay, termsLower, mode)) {
             hits.push({
               bId: entry.book,
               ch: entry.chapter,
@@ -10180,6 +10282,259 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return (start > 0 ? '…' : '') + s.slice(start, end) + (end < s.length ? '…' : '');
     }
 
+    function getSearchInputTerms() {
+      const ids = ['inputSearchQuery', 'inputSearchQuery2', 'inputSearchQuery3'];
+      const seen = new Set();
+      const terms = [];
+      for (const id of ids) {
+        const el = $(id);
+        const raw = el && typeof el.value === 'string' ? el.value.trim() : '';
+        if (!raw) continue;
+        const low = raw.toLowerCase();
+        if (seen.has(low)) continue;
+        seen.add(low);
+        terms.push(raw);
+      }
+      return terms;
+    }
+
+    function matchesSearchTerms(haystackLower, termsLower, mode = 'and') {
+      if (!haystackLower || !Array.isArray(termsLower) || !termsLower.length) return false;
+      if (termsLower.length === 1) return haystackLower.includes(termsLower[0]);
+      if (mode === 'or') return termsLower.some(t => haystackLower.includes(t));
+      return termsLower.every(t => haystackLower.includes(t));
+    }
+
+    function syncSearchModeUI() {
+      const mode = state.searchMode === 'or' ? 'or' : 'and';
+      state.searchMode = mode;
+      const bAnd = $('btnSearchModeAnd');
+      const bOr = $('btnSearchModeOr');
+      if (bAnd) {
+        bAnd.classList.toggle('active', mode === 'and');
+        bAnd.setAttribute('aria-pressed', mode === 'and' ? 'true' : 'false');
+      }
+      if (bOr) {
+        bOr.classList.toggle('active', mode === 'or');
+        bOr.setAttribute('aria-pressed', mode === 'or' ? 'true' : 'false');
+      }
+    }
+
+    function renderSearchChapterHighlightBar() {
+      const bar = $('searchChapterHlBar');
+      const chipsWrap = $('searchChapterHlChips');
+      const hint = $('searchChapterHlHint');
+      if (!bar || !chipsWrap) return;
+      const target = state.searchTarget || 'verse';
+      if (target === 'memo') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const terms = getSearchInputTerms();
+      const q = terms.join(' ');
+      const slots = getEnabledHighlightSlots();
+      chipsWrap.innerHTML = '';
+      slots.forEach(slot => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const customLabel = (slot.label || '').trim();
+        chip.className = 'ctx-hl-chip' + (customLabel ? '' : ' is-swatch-only');
+        chip.disabled = !q;
+        chip.setAttribute('aria-label', customLabel ? `현재 장 ${customLabel} 형광펜` : `현재 장 형광펜 ${slot.id}`);
+        const dot = document.createElement('span');
+        dot.className = 'ctx-hl-dot';
+        dot.style.background = slot.color;
+        chip.appendChild(dot);
+        if (customLabel) {
+          const lbl = document.createElement('span');
+          lbl.textContent = customLabel;
+          chip.appendChild(lbl);
+        }
+        chip.addEventListener('click', () => {
+          highlightSearchQueryInCurrentChapter(slot);
+        });
+        chipsWrap.appendChild(chip);
+      });
+      if (hint) {
+        const bObj = BOOK_MAP_BY_ID.get(state.book);
+        const chLabel = bObj ? `${bObj.abbr} ${state.chapter}장` : `${state.chapter}장`;
+        hint.textContent = q ? `${chLabel}에서만 적용돼요` + (terms.length > 1 ? ` (${(state.searchMode || 'and').toUpperCase()})` : '') : '검색어를 입력해 주세요.';
+      }
+    }
+
+    function collectCaseInsensitiveMatchesInText(flatText, query) {
+      const matches = [];
+      if (!flatText || !query) return matches;
+      const lowFlat = flatText.toLowerCase();
+      const lowQ = query.toLowerCase();
+      const qLen = lowQ.length;
+      if (!qLen) return matches;
+      let from = 0;
+      while (from <= lowFlat.length - qLen) {
+        const pos = lowFlat.indexOf(lowQ, from);
+        if (pos === -1) break;
+        const matchedText = flatText.slice(pos, pos + qLen);
+        // Count exact-case occurrence before pos so findNthIndex matches identically
+        let occ = 0;
+        let scan = 0;
+        while (scan < pos) {
+          const prev = flatText.indexOf(matchedText, scan);
+          if (prev === -1 || prev >= pos) break;
+          occ++;
+          scan = prev + Math.max(1, matchedText.length);
+        }
+        matches.push({ text: matchedText, occurrence: occ, pos });
+        from = pos + Math.max(1, qLen);
+      }
+      return matches;
+    }
+
+    function highlightSearchQueryInCurrentChapter(slot) {
+      if (!slot) return { added: 0, updated: 0, already: 0 };
+      const terms = getSearchInputTerms();
+      const mode = state.searchMode === 'or' ? 'or' : 'and';
+      const termsLower = terms.map(t => t.toLowerCase());
+      if (!terms.length) {
+        showToast('검색어를 입력해 주세요.');
+        return { added: 0, updated: 0, already: 0 };
+      }
+      const docs = getValidSources('bdb');
+      const doc = docs.find(d => d.id === state.primaryDocId) || docs[0];
+      if (!doc) {
+        showToast('열린 본문이 없어요.');
+        return { added: 0, updated: 0, already: 0 };
+      }
+      const sourceKey = getDocSourceKey(doc);
+      const book = Number(state.book);
+      const chapter = Number(state.chapter);
+      if (!Array.isArray(state.textHighlights)) state.textHighlights = [];
+
+      // Collect verse text nodes strictly from the current chapter & primary translation
+      const chMap = doc.data && doc.data.get(book) ? doc.data.get(book).get(chapter) : null;
+      const bodyEls = Array.from(document.querySelectorAll('.verse-text')).filter(el => {
+        const sk = el.getAttribute('data-hl-source-key') || '';
+        return !sk || sk === sourceKey;
+      });
+      const seenVerses = new Set();
+      const targetColor = normalizeHexColor(slot.color, '#6ee755');
+      const targetColorId = String(slot.id);
+      const now = new Date().toISOString();
+      const groupId = 'hg_ch_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      const ops = [];
+      const touchedEntries = [];
+      let added = 0;
+      let updated = 0;
+      let already = 0;
+
+      for (const bodyEl of bodyEls) {
+        const vEl = (typeof bodyEl.closest === 'function') ? bodyEl.closest('[data-verse-num]') : null;
+        const verse = vEl ? parseInt(vEl.getAttribute('data-verse-num') || '0', 10) : 0;
+        if (!verse || verse < 1 || seenVerses.has(verse)) continue;
+        seenVerses.add(verse);
+
+        let flatText = '';
+        const walker = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
+        let node;
+        while ((node = walker.nextNode())) {
+          flatText += (node.nodeValue || '');
+        }
+        if (!matchesSearchTerms(flatText.toLowerCase(), termsLower, mode)) continue;
+        const matches = [];
+        const seenMatchKey = new Set();
+        for (const term of terms) {
+          for (const m of collectCaseInsensitiveMatchesInText(flatText, term)) {
+            const mk = `${m.text}::${m.occurrence}`;
+            if (!seenMatchKey.has(mk)) {
+              seenMatchKey.add(mk);
+              matches.push(m);
+            }
+          }
+        }
+        if (!matches.length) continue;
+
+        for (let i = 0; i < matches.length; i++) {
+          const m = matches[i];
+          const existing = state.textHighlights.find(h =>
+            h.sourceKey === sourceKey &&
+            h.book === book &&
+            h.chapter === chapter &&
+            h.verse === verse &&
+            h.text === m.text &&
+            (h.occurrence || 0) === m.occurrence
+          );
+          if (existing) {
+            if (String(existing.colorId) === targetColorId && normalizeHexColor(existing.color, targetColor) === targetColor) {
+              already++;
+              continue;
+            }
+            const before = cloneHlEntry(existing);
+            existing.colorId = targetColorId;
+            existing.color = targetColor;
+            existing.updatedAt = now;
+            existing.groupId = groupId;
+            ops.push({ type: 'text', id: existing.id, before, after: cloneHlEntry(existing), delBefore: null, delAfter: null });
+            touchedEntries.push({ entry: existing, isUpdate: true });
+            updated++;
+          } else {
+            const id = 'th_' + Date.now().toString(36) + '_' + verse + '_' + i + '_' + Math.random().toString(36).slice(2, 5);
+            const entry = {
+              id,
+              book,
+              chapter,
+              verse,
+              sourceKey,
+              text: m.text,
+              occurrence: m.occurrence,
+              colorId: targetColorId,
+              color: targetColor,
+              groupId,
+              updatedAt: now
+            };
+            state.textHighlights.push(entry);
+            ops.push({ type: 'text', id, before: null, after: cloneHlEntry(entry), delBefore: null, delAfter: null });
+            touchedEntries.push({ entry, isUpdate: false });
+            added++;
+          }
+        }
+      }
+
+      const totalChanged = added + updated;
+      if (totalChanged > 0) {
+        const savedScroll = captureAllScrollPositions();
+        state.suppressScrollSync = true;
+        try {
+          for (const t of touchedEntries) {
+            if (t.isUpdate) {
+              if (!refreshTextHighlightMarkColorInPlace(t.entry.id, t.entry)) {
+                applySingleTextHighlightInPlace(t.entry);
+              }
+            } else {
+              applySingleTextHighlightInPlace(t.entry);
+            }
+          }
+          restoreAllScrollPositions(savedScroll);
+        } finally {
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => {
+              restoreAllScrollPositions(savedScroll);
+              state.suppressScrollSync = false;
+            });
+          } else {
+            state.suppressScrollSync = false;
+          }
+        }
+        pushHighlightHistory(ops);
+        saveBookmarks();
+        showToast(`현재 장 ${totalChanged}곳에 형광펜을 칠했어요.`);
+      } else if (already > 0) {
+        showToast('이미 모두 칠해져 있어요.');
+      } else {
+        showToast('현재 장에서 일치하는 단어가 없어요.');
+      }
+      return { added, updated, already };
+    }
+
     function syncSearchTargetUI() {
       const target = state.searchTarget || 'verse';
       document.querySelectorAll('#searchTargetTabs .search-target-btn').forEach(btn => {
@@ -10190,6 +10545,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const input = $('inputSearchQuery');
       const hint = $('searchTargetHint');
       const fileSel = $('selectSearchFileScope');
+      renderSearchChapterHighlightBar();
       if (target === 'memo') {
         if (input) input.placeholder = '메모 제목 · 내용 검색 (띄어쓰기 AND)';
         if (hint) hint.textContent = '메모 제목과 내용에서 찾아요';
@@ -10285,18 +10641,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function runSearch() {
-      const q = $('inputSearchQuery').value.trim();
+      const terms = getSearchInputTerms();
+      const mode = state.searchMode === 'or' ? 'or' : 'and';
+      const modeLabel = terms.length > 1 ? ` (${mode.toUpperCase()})` : '';
+      const q = terms.join(' ');
       const fileScope = $('selectSearchFileScope').value;
       const target = state.searchTarget || 'verse';
       const meta = $('searchMeta'), countBar = $('bookCountsBar'), box = $('searchResults');
       box.innerHTML = ''; countBar.innerHTML = ''; countBar.classList.add('hidden');
       state.searchFilterBook = 0; state.lastSearchQuery = q; state.lastSearchHits = []; state.lastMemoSearchHits = [];
 
-      if (!q) { renderRecentSearches(); meta.textContent = '찾고 싶은 단어를 입력해 주세요.'; return; }
+      if (!terms.length) { renderRecentSearches(); meta.textContent = '찾고 싶은 단어를 입력해 주세요.'; return; }
       addRecentSearch(q);
 
       const range = getSearchBookRange();
-      const terms = q.split(/\s+/).filter(Boolean);
       const termsLower = terms.map(t => t.toLowerCase());
       const bookCounts = new Map();
       let verseTotal = 0;
@@ -10312,9 +10670,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (range.ch && ch !== range.ch) continue;
               for (const [v, txt] of cm.entries()) {
                 const lower = txt.toLowerCase();
-                let ok = true;
-                for (let i = 0; i < termsLower.length; i++) { if (!lower.includes(termsLower[i])) { ok = false; break; } }
-                if (ok) {
+                if (matchesSearchTerms(lower, termsLower, mode)) {
                   verseTotal++;
                   bookCounts.set(bId, (bookCounts.get(bId) || 0) + 1);
                   if (state.lastSearchHits.length < 500) state.lastSearchHits.push({ s, bId, ch, v, txt });
@@ -10326,7 +10682,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
 
       if (target === 'memo' || target === 'all') {
-        const mHits = searchMemosInMap(state.bookmarks, q, range);
+        const mHits = searchMemosInMap(state.bookmarks, terms, range, mode);
         state.lastMemoSearchHits = mHits;
         memoTotal = mHits.length;
         for (const h of mHits) {
@@ -10337,11 +10693,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const total = verseTotal + memoTotal;
       if (target === 'memo') {
         meta.textContent = memoTotal
-          ? `[${range.label}] 메모에서 "${q}" — 총 ${memoTotal.toLocaleString()}건 찾았어요` + (memoTotal > 200 ? ' (상위 200건 표시)' : '')
+          ? `[${range.label}] 메모에서 "${q}"${modeLabel} — 총 ${memoTotal.toLocaleString()}건 찾았어요` + (memoTotal > 200 ? ' (상위 200건 표시)' : '')
           : `[${range.label}] 메모에서 "${q}" 단어를 찾지 못했어요.`;
       } else if (target === 'all') {
         meta.textContent = total
-          ? `[${range.label}] "${q}" — 본문 ${verseTotal.toLocaleString()}곳 · 메모 ${memoTotal.toLocaleString()}건 찾았어요`
+          ? `[${range.label}] "${q}"${modeLabel} — 본문 ${verseTotal.toLocaleString()}곳 · 메모 ${memoTotal.toLocaleString()}건 찾았어요`
           : `[${range.label}] "${q}" 단어를 찾지 못했어요.`;
       } else {
         meta.textContent = verseTotal
@@ -10386,7 +10742,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (id === 'modalBookmarks') { renderNotesStatusUI(); renderBookmarksModal(); }
       if (id === 'modalNotesFolder') renderNotesStatusUI();
       if (id === 'modalFiles') renderFilesModal();
-      if (id === 'modalSearch') { populateRangeDropdowns(); syncSearchTargetUI(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
+      if (id === 'modalSearch') { populateRangeDropdowns(); syncSearchTargetUI(); syncSearchModeUI(); renderSearchChapterHighlightBar(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
     }
     function closeModal(id) { $(id).classList.add('hidden'); }
 
@@ -12435,17 +12791,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (_fontBox) _fontBox.addEventListener('click', e => e.stopPropagation());
       const _inpFontSearch = $('inputFontSearch');
       const _btnClearFontSearch = $('btnClearFontSearch');
+      let _fontSearchTimer = 0;
+      const _cancelFontSearchTimer = () => {
+        if (_fontSearchTimer) { clearTimeout(_fontSearchTimer); _fontSearchTimer = 0; }
+      };
       if (_inpFontSearch) {
-        let _fontSearchTimer = 0;
         _inpFontSearch.addEventListener('input', e => {
           const _q = e.target.value;
-          if (_fontSearchTimer) clearTimeout(_fontSearchTimer);
+          _cancelFontSearchTimer();
           _fontSearchTimer = setTimeout(() => { _fontSearchTimer = 0; renderFilteredFontSelect(_q); }, 70);
         });
         _inpFontSearch.addEventListener('keydown', e => {
           e.stopPropagation();
           if (e.key === 'Escape' && _inpFontSearch.value) {
             e.preventDefault();
+            _cancelFontSearchTimer();
             _inpFontSearch.value = '';
             renderFilteredFontSelect('');
           }
@@ -12454,6 +12814,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (_btnClearFontSearch) {
         _btnClearFontSearch.addEventListener('click', e => {
           e.stopPropagation();
+          _cancelFontSearchTimer();
           if (_inpFontSearch) {
             _inpFontSearch.value = '';
             renderFilteredFontSelect('');
@@ -12770,11 +13131,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
       $('btnMenuClearCache').addEventListener('click', async () => {
-        safeSessionSet(SESSION_SKIP_AUTO_KEY, '1');
         $('moreMenu').classList.add('hidden');
+        const ok = await askDeleteConfirm(
+          '저장된 파일을 모두 비울까요?',
+          '브라우저에 저장된 본문·주석·원어·사전 파일 목록이 비워지며, 다시 보려면 폴더나 ZIP 파일을 새로 열어야 해요. (따로 연결해 둔 메모 폴더의 메모·형광펜은 그대로 안전해요.)',
+          '비우기'
+        );
+        if (!ok) return;
+        safeSessionSet(SESSION_SKIP_AUTO_KEY, '1');
         await clearCachedFiles();
         await initRecentFolder();
-        showToast('브라우저에 저장된 파일 캐시를 비웠어요. (원본 파일은 그대로)', 'ok');
+        showToast('브라우저에 저장된 파일 목록을 비웠어요. (원본 파일은 안전해요)', 'ok');
       });
       $('chkHideHanja').addEventListener('change', e => {
         state.settings.hideHanja = !!e.target.checked;
@@ -12926,6 +13293,34 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (mm) mm.classList.add('hidden');
           renderHighlightConfigModal();
           openModal('modalHighlightConfig');
+        });
+      }
+      ['inputSearchQuery', 'inputSearchQuery2', 'inputSearchQuery3'].forEach(sid => {
+        const el = $(sid);
+        if (el) el.addEventListener('input', () => renderSearchChapterHighlightBar());
+      });
+      ['btnSearchModeAnd', 'btnSearchModeOr'].forEach(bid => {
+        const btn = $(bid);
+        if (btn) {
+          btn.addEventListener('click', () => {
+            state.searchMode = btn.getAttribute('data-search-mode') === 'or' ? 'or' : 'and';
+            syncSearchModeUI();
+            renderSearchChapterHighlightBar();
+            if (getSearchInputTerms().length > 0) runSearch();
+          });
+        }
+      });
+      const _btnClearSearchAll = $('btnSearchClearAll');
+      if (_btnClearSearchAll) {
+        _btnClearSearchAll.addEventListener('click', () => {
+          ['inputSearchQuery', 'inputSearchQuery2', 'inputSearchQuery3'].forEach(sid => {
+            const el = $(sid);
+            if (el) el.value = '';
+          });
+          renderSearchChapterHighlightBar();
+          runSearch();
+          const first = $('inputSearchQuery');
+          if (first) first.focus();
         });
       }
       const _btnHlSlotAdd = $('btnHighlightSlotAdd');
