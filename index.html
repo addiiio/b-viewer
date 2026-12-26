@@ -623,7 +623,13 @@
       background: var(--bg-surface);
       color: var(--text-primary);
       padding: 2px 8px;
-      max-width: 240px;
+      width: 144px;
+      max-width: 144px;
+      min-width: 0;
+      flex: 0 1 144px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       cursor: pointer;
     }
     .pane-body {
@@ -815,6 +821,63 @@
     .note-memo-card.is-edit {
       background: var(--bg-surface);
       border-color: var(--accent);
+    }
+    .note-memo-card.is-search-hit {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+      background: var(--bg-surface);
+    }
+    .note-memo-title-input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: var(--ui-font);
+      font-weight: 700;
+      outline: none;
+    }
+    .note-memo-title-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+    .note-memo-title-view {
+      font-size: var(--ui-font);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.4;
+      word-break: break-word;
+      padding: 0 2px;
+    }
+    .search-target-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+    .search-target-btn {
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-target-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .search-section-label {
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 2px 2px;
+      margin-top: 4px;
     }
     .note-memo-meta {
       font-size: 11px;
@@ -1556,6 +1619,14 @@
 
         <!-- Search Range / Scope Bar -->
         <div class="modal-subbar" style="flex-direction:column;align-items:stretch;gap:7px;background:var(--bg-surface);">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="search-target-tabs" id="searchTargetTabs" role="tablist" aria-label="검색 대상">
+              <button type="button" class="search-target-btn active" data-search-target="verse" role="tab" aria-selected="true">본문</button>
+              <button type="button" class="search-target-btn" data-search-target="memo" role="tab" aria-selected="false">메모</button>
+              <button type="button" class="search-target-btn" data-search-target="all" role="tab" aria-selected="false">전체</button>
+            </div>
+            <span id="searchTargetHint" style="font-size:var(--ui-sm);color:var(--text-muted);">본문에서 단어를 찾아요</span>
+          </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <span style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);">범위:</span>
             <select id="selectSearchRangeMode" class="ctrl-select" style="min-height:30px;height:auto;font-size:var(--ui-font);font-weight:700;">
@@ -2139,7 +2210,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       recentSearches: [],
       searchFilterBook: 0,
       lastSearchHits: [],
-      lastSearchQuery: '',
+      lastSearchQuery: '', lastMemoSearchHits: [], searchTarget: 'verse', highlightMemoId: '',
       sqlPromise: null
     };
 
@@ -2326,16 +2397,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function normalizeSingleMemo(m, book, chapter, verse, fallbackTime = '', fallbackId = '') {
       if (!m || typeof m !== 'object') return null;
+      const title = typeof m.title === 'string' ? m.title.trim() : '';
       const rawHtml = typeof m.noteHtml === 'string' ? sanitizeNoteHtml(m.noteHtml) : '';
       let note = typeof m.note === 'string' ? m.note : '';
       if (rawHtml && !note.trim()) note = noteHtmlToPlainText(rawHtml);
-      if (!note.trim() && !rawHtml) return null;
+      if (!title && !note.trim() && !rawHtml) return null;
       const updatedAt = (typeof m.updatedAt === 'string' && m.updatedAt) ? m.updatedAt : (fallbackTime || new Date().toISOString());
       const createdAt = (typeof m.createdAt === 'string' && m.createdAt) ? m.createdAt : updatedAt;
       const id = (typeof m.id === 'string' && m.id.trim())
         ? m.id.trim()
         : (fallbackId || makeMemoId(book, chapter, verse));
-      const out = { id, note, createdAt, updatedAt };
+      const out = { id, title, note, createdAt, updatedAt };
       if (rawHtml) out.noteHtml = rawHtml;
       return out;
     }
@@ -2369,7 +2441,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function isSameMemoSignature(a, b) {
       if (!a || !b) return false;
-      return (a.note || '').trim() === (b.note || '').trim()
+      return (a.title || '').trim() === (b.title || '').trim()
+        && (a.note || '').trim() === (b.note || '').trim()
         && (a.noteHtml || '') === (b.noteHtml || '');
     }
 
@@ -2501,10 +2574,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const chapter = Number(item.chapter);
       const verse = Number(item.verse);
       if (!book || !chapter || !verse) return null;
+      const title = typeof item.title === 'string' ? item.title.trim() : '';
       const rawHtml = typeof item.noteHtml === 'string' ? sanitizeNoteHtml(item.noteHtml) : '';
       let note = typeof item.note === 'string' ? item.note : '';
       if (rawHtml && !note.trim()) note = noteHtmlToPlainText(rawHtml);
-      if (!note.trim() && !rawHtml) return null;
+      if (!title && !note.trim() && !rawHtml) return null;
       const deletedAt = typeof item.deletedAt === 'string' && item.deletedAt ? item.deletedAt : new Date().toISOString();
       const updatedAt = typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : deletedAt;
       const createdAt = typeof item.createdAt === 'string' && item.createdAt ? item.createdAt : updatedAt;
@@ -2512,7 +2586,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const trashId = typeof item.trashId === 'string' && item.trashId
         ? item.trashId
         : `tr_${book}_${chapter}_${verse}_${parseNoteTime(deletedAt)}`;
-      const out = { trashId, memoId, book, chapter, verse, bookmarked: !!item.bookmarked, note, createdAt, updatedAt, deletedAt };
+      const out = { trashId, memoId, book, chapter, verse, bookmarked: !!item.bookmarked, title, note, createdAt, updatedAt, deletedAt };
       if (rawHtml) out.noteHtml = rawHtml;
       return out;
     }
@@ -5067,7 +5141,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           renderToolbar(); renderView(); saveSession();
         });
         const chapLabel = document.createElement('span');
-        chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);';
+        chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);white-space:nowrap;flex-shrink:0;';
         chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
         head.append(sel, chapLabel);
         pane.appendChild(head);
@@ -5235,38 +5309,169 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return { start: 1, end: 66, ch: 0, label: '전체 (66권)' };
     }
 
+    function searchMemosInMap(bookmarksMap, query, range = { start: 1, end: 66, ch: 0 }) {
+      const q = String(query || '').trim();
+      if (!q) return [];
+      const termsLower = q.split(/\s+/).filter(Boolean).map(t => t.toLowerCase());
+      if (!termsLower.length) return [];
+      const hits = [];
+      for (const raw of Object.values(bookmarksMap || {})) {
+        const entry = normalizeNoteEntry(null, raw);
+        if (!entry) continue;
+        if (entry.book < range.start || entry.book > range.end) continue;
+        if (range.ch && entry.chapter !== range.ch) continue;
+        for (const memo of entry.memos) {
+          const hay = `${memo.title || ''}\n${memo.note || ''}`.toLowerCase();
+          let ok = true;
+          for (let i = 0; i < termsLower.length; i++) {
+            if (!hay.includes(termsLower[i])) { ok = false; break; }
+          }
+          if (ok) {
+            hits.push({
+              bId: entry.book,
+              ch: entry.chapter,
+              v: entry.verse,
+              memoId: memo.id,
+              title: memo.title || '',
+              note: memo.note || '',
+              hasImage: !!memo.noteHtml,
+              createdAt: memo.createdAt || '',
+              updatedAt: memo.updatedAt || ''
+            });
+          }
+        }
+      }
+      hits.sort((a, b) => (a.bId - b.bId) || (a.ch - b.ch) || (a.v - b.v) || String(a.createdAt).localeCompare(String(b.createdAt)));
+      return hits;
+    }
+
+    function buildMemoSnippet(text, terms) {
+      const s = String(text || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      if (s.length <= 140) return s;
+      const low = s.toLowerCase();
+      let firstIdx = -1;
+      for (const t of terms) {
+        const i = low.indexOf(t.toLowerCase());
+        if (i >= 0 && (firstIdx < 0 || i < firstIdx)) firstIdx = i;
+      }
+      if (firstIdx < 0) return s.slice(0, 140) + '…';
+      const start = Math.max(0, firstIdx - 40);
+      const end = Math.min(s.length, start + 140);
+      return (start > 0 ? '…' : '') + s.slice(start, end) + (end < s.length ? '…' : '');
+    }
+
+    function syncSearchTargetUI() {
+      const target = state.searchTarget || 'verse';
+      document.querySelectorAll('#searchTargetTabs .search-target-btn').forEach(btn => {
+        const active = btn.getAttribute('data-search-target') === target;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      const input = $('inputSearchQuery');
+      const hint = $('searchTargetHint');
+      const fileSel = $('selectSearchFileScope');
+      if (target === 'memo') {
+        if (input) input.placeholder = '메모 제목 · 내용 검색 (띄어쓰기 AND)';
+        if (hint) hint.textContent = '메모 제목과 내용에서 찾아요';
+        if (fileSel) fileSel.style.opacity = '0.45';
+      } else if (target === 'all') {
+        if (input) input.placeholder = '본문 · 메모 단어 입력 (띄어쓰기 AND)';
+        if (hint) hint.textContent = '본문과 메모를 함께 찾아요';
+        if (fileSel) fileSel.style.opacity = '';
+      } else {
+        if (input) input.placeholder = '찾을 단어 입력 (띄어쓰기로 여러 단어 AND)';
+        if (hint) hint.textContent = '본문에서 단어를 찾아요';
+        if (fileSel) fileSel.style.opacity = '';
+      }
+    }
+
     function renderSearchHitsList() {
       const box = $('searchResults'); box.innerHTML = '';
       const q = state.lastSearchQuery;
       const terms = q.split(/\s+/).filter(Boolean);
-      const filtered = state.searchFilterBook
+      const re = terms.length ? new RegExp([...terms].sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi') : null;
+      const target = state.searchTarget || 'verse';
+
+      const memoFiltered = state.searchFilterBook
+        ? (state.lastMemoSearchHits || []).filter(h => h.bId === state.searchFilterBook)
+        : (state.lastMemoSearchHits || []);
+      const verseFiltered = state.searchFilterBook
         ? state.lastSearchHits.filter(h => h.bId === state.searchFilterBook)
         : state.lastSearchHits;
-      const re = terms.length ? new RegExp([...terms].sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi') : null;
 
-      filtered.slice(0, 200).forEach(h => {
-        const bObj = BOOK_MAP_BY_ID.get(h.bId);
-        const btn = document.createElement('button');
-        btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
-        const dispTxt = formatVerseText(h.txt);
-        const highlighted = re ? escapeHtml(dispTxt).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(dispTxt);
-        btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:var(--ui-font);color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:var(--ui-sm);color:var(--text-muted);">${escapeHtml(h.s.displayName)}</span></div><div style="font-size:var(--ui-body);line-height:1.55;color:var(--text-primary);">${highlighted}</div>`;
-        btn.addEventListener('click', () => {
-          if (state.compareCount === 1) state.primaryDocId = h.s.id;
-          else if (!state.compareIds.includes(h.s.id)) { state.compareIds[0] = h.s.id; state.primaryDocId = h.s.id; }
-          navigateTo(h.bId, h.ch, h.v);
-          closeModal('modalSearch');
+      if ((target === 'memo' || target === 'all') && memoFiltered.length > 0) {
+        if (target === 'all') {
+          const lbl = document.createElement('div');
+          lbl.className = 'search-section-label';
+          lbl.textContent = `📝 메모 결과 (${memoFiltered.length.toLocaleString()}건)`;
+          box.appendChild(lbl);
+        }
+        memoFiltered.slice(0, 200).forEach(h => {
+          const bObj = BOOK_MAP_BY_ID.get(h.bId);
+          const btn = document.createElement('button');
+          btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;';
+          const titleHtml = h.title
+            ? `<div style="font-size:var(--ui-font);font-weight:700;color:var(--text-primary);margin-bottom:2px;">${re ? escapeHtml(h.title).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(h.title)}</div>`
+            : '';
+          const snippet = buildMemoSnippet(h.note, terms);
+          const bodyHtml = snippet
+            ? `<div style="font-size:var(--ui-body);line-height:1.5;color:var(--text-secondary);">${re ? escapeHtml(snippet).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(snippet)}</div>`
+            : (h.hasImage ? `<div style="font-size:var(--ui-sm);color:var(--text-muted);">🖼️ 이미지 메모</div>` : '');
+          btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:var(--ui-font);color:var(--warn-text);">📝 ${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:var(--ui-sm);color:var(--text-muted);">메모</span></div>${titleHtml}${bodyHtml}`;
+          btn.addEventListener('click', () => {
+            const k = `${h.bId}:${h.ch}:${h.v}`;
+            state.openNoteKeys.add(k);
+            state.editingMemoIds.delete(k);
+            state.editingNoteKeys.delete(k);
+            state.openNotePaneIdx.set(k, 0);
+            state.highlightMemoId = h.memoId;
+            if (window._hlMemoTimer) clearTimeout(window._hlMemoTimer);
+            window._hlMemoTimer = setTimeout(() => {
+              if (state.highlightMemoId === h.memoId) {
+                state.highlightMemoId = '';
+                renderView();
+              }
+            }, 2600);
+            navigateTo(h.bId, h.ch, h.v);
+            closeModal('modalSearch');
+          });
+          box.appendChild(btn);
         });
-        box.appendChild(btn);
-      });
+      }
+
+      if ((target === 'verse' || target === 'all') && verseFiltered.length > 0) {
+        if (target === 'all') {
+          const lbl = document.createElement('div');
+          lbl.className = 'search-section-label';
+          lbl.textContent = `📖 본문 결과 (${verseFiltered.length.toLocaleString()}곳)`;
+          box.appendChild(lbl);
+        }
+        verseFiltered.slice(0, 200).forEach(h => {
+          const bObj = BOOK_MAP_BY_ID.get(h.bId);
+          const btn = document.createElement('button');
+          btn.style.cssText = 'width:100%;text-align:left;padding:10px 12px;cursor:pointer;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
+          const dispTxt = formatVerseText(h.txt);
+          const highlighted = re ? escapeHtml(dispTxt).replace(re, m => `<mark class="hl">${m}</mark>`) : escapeHtml(dispTxt);
+          btn.innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:var(--ui-font);color:var(--accent);">${escapeHtml(bObj?.abbr || '')} ${h.ch}:${h.v}</strong><span style="font-size:var(--ui-sm);color:var(--text-muted);">${escapeHtml(h.s.displayName)}</span></div><div style="font-size:var(--ui-body);line-height:1.55;color:var(--text-primary);">${highlighted}</div>`;
+          btn.addEventListener('click', () => {
+            if (state.compareCount === 1) state.primaryDocId = h.s.id;
+            else if (!state.compareIds.includes(h.s.id)) { state.compareIds[0] = h.s.id; state.primaryDocId = h.s.id; }
+            navigateTo(h.bId, h.ch, h.v);
+            closeModal('modalSearch');
+          });
+          box.appendChild(btn);
+        });
+      }
     }
 
     function runSearch() {
       const q = $('inputSearchQuery').value.trim();
       const fileScope = $('selectSearchFileScope').value;
+      const target = state.searchTarget || 'verse';
       const meta = $('searchMeta'), countBar = $('bookCountsBar'), box = $('searchResults');
       box.innerHTML = ''; countBar.innerHTML = ''; countBar.classList.add('hidden');
-      state.searchFilterBook = 0; state.lastSearchQuery = q; state.lastSearchHits = [];
+      state.searchFilterBook = 0; state.lastSearchQuery = q; state.lastSearchHits = []; state.lastMemoSearchHits = [];
 
       if (!q) { renderRecentSearches(); meta.textContent = '찾고 싶은 단어를 입력해 주세요.'; return; }
       addRecentSearch(q);
@@ -5274,33 +5479,56 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const range = getSearchBookRange();
       const terms = q.split(/\s+/).filter(Boolean);
       const termsLower = terms.map(t => t.toLowerCase());
-      const docs = getValidSources('bdb');
-      const targets = fileScope === 'all' ? docs : docs.filter(b => b.id === state.primaryDocId);
       const bookCounts = new Map();
-      let total = 0;
+      let verseTotal = 0;
+      let memoTotal = 0;
 
-      for (const s of targets) {
-        for (const [bId, bm] of s.data.entries()) {
-          if (bId < range.start || bId > range.end) continue;
-          for (const [ch, cm] of bm.entries()) {
-            if (range.ch && ch !== range.ch) continue;
-            for (const [v, txt] of cm.entries()) {
-              const lower = txt.toLowerCase();
-              let ok = true;
-              for (let i = 0; i < termsLower.length; i++) { if (!lower.includes(termsLower[i])) { ok = false; break; } }
-              if (ok) {
-                total++;
-                bookCounts.set(bId, (bookCounts.get(bId) || 0) + 1);
-                if (state.lastSearchHits.length < 500) state.lastSearchHits.push({ s, bId, ch, v, txt });
+      if (target === 'verse' || target === 'all') {
+        const docs = getValidSources('bdb');
+        const targets = fileScope === 'all' ? docs : docs.filter(b => b.id === state.primaryDocId);
+        for (const s of targets) {
+          for (const [bId, bm] of s.data.entries()) {
+            if (bId < range.start || bId > range.end) continue;
+            for (const [ch, cm] of bm.entries()) {
+              if (range.ch && ch !== range.ch) continue;
+              for (const [v, txt] of cm.entries()) {
+                const lower = txt.toLowerCase();
+                let ok = true;
+                for (let i = 0; i < termsLower.length; i++) { if (!lower.includes(termsLower[i])) { ok = false; break; } }
+                if (ok) {
+                  verseTotal++;
+                  bookCounts.set(bId, (bookCounts.get(bId) || 0) + 1);
+                  if (state.lastSearchHits.length < 500) state.lastSearchHits.push({ s, bId, ch, v, txt });
+                }
               }
             }
           }
         }
       }
 
-      meta.textContent = total
-        ? `[${range.label}] "${q}" — 총 ${total.toLocaleString()}곳에서 찾았어요` + (total > 200 ? ' (상위 200곳 표시)' : '')
-        : `[${range.label}] "${q}" 단어를 찾지 못했어요.`;
+      if (target === 'memo' || target === 'all') {
+        const mHits = searchMemosInMap(state.bookmarks, q, range);
+        state.lastMemoSearchHits = mHits;
+        memoTotal = mHits.length;
+        for (const h of mHits) {
+          bookCounts.set(h.bId, (bookCounts.get(h.bId) || 0) + 1);
+        }
+      }
+
+      const total = verseTotal + memoTotal;
+      if (target === 'memo') {
+        meta.textContent = memoTotal
+          ? `[${range.label}] 메모에서 "${q}" — 총 ${memoTotal.toLocaleString()}건 찾았어요` + (memoTotal > 200 ? ' (상위 200건 표시)' : '')
+          : `[${range.label}] 메모에서 "${q}" 단어를 찾지 못했어요.`;
+      } else if (target === 'all') {
+        meta.textContent = total
+          ? `[${range.label}] "${q}" — 본문 ${verseTotal.toLocaleString()}곳 · 메모 ${memoTotal.toLocaleString()}건 찾았어요`
+          : `[${range.label}] "${q}" 단어를 찾지 못했어요.`;
+      } else {
+        meta.textContent = verseTotal
+          ? `[${range.label}] "${q}" — 총 ${verseTotal.toLocaleString()}곳에서 찾았어요` + (verseTotal > 200 ? ' (상위 200곳 표시)' : '')
+          : `[${range.label}] "${q}" 단어를 찾지 못했어요.`;
+      }
 
       if (bookCounts.size > 1) {
         countBar.classList.remove('hidden');
@@ -5339,7 +5567,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (id === 'modalBookmarks') { renderNotesStatusUI(); renderBookmarksModal(); }
       if (id === 'modalNotesFolder') renderNotesStatusUI();
       if (id === 'modalFiles') renderFilesModal();
-      if (id === 'modalSearch') { populateRangeDropdowns(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
+      if (id === 'modalSearch') { populateRangeDropdowns(); syncSearchTargetUI(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
     }
     function closeModal(id) { $(id).classList.add('hidden'); }
 
@@ -6061,12 +6289,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       renderView();
     }
 
-    function saveInlineMemo(book, chapter, verse, memoId, rawHtmlInput) {
+    function saveInlineMemo(book, chapter, verse, memoId, rawHtmlInput, titleInput = '') {
       const key = `${book}:${chapter}:${verse}`;
+      const title = typeof titleInput === 'string' ? titleInput.trim() : '';
       const safeHtml = sanitizeNoteHtml(rawHtmlInput);
       const imgIds = extractNoteImageIds(safeHtml);
       const plainText = noteHtmlToPlainText(safeHtml);
-      const hasAny = !!(plainText.trim() || imgIds.length > 0);
+      const hasAny = !!(title || plainText.trim() || imgIds.length > 0);
       const now = new Date().toISOString();
 
       const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book, chapter, verse, bookmarked: false, memos: [], updatedAt: now };
@@ -6076,6 +6305,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (hasAny) {
           const newMemo = {
             id: makeMemoId(book, chapter, verse),
+            title,
             note: plainText,
             createdAt: now,
             updatedAt: now
@@ -6089,6 +6319,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const idx = cur.memos.findIndex(m => m.id === memoId);
         if (idx >= 0) {
           if (hasAny) {
+            cur.memos[idx].title = title;
             cur.memos[idx].note = plainText;
             if (imgIds.length > 0) cur.memos[idx].noteHtml = safeHtml;
             else delete cur.memos[idx].noteHtml;
@@ -6145,6 +6376,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         memoId: target.id,
         book, chapter, verse,
         bookmarked: !!cur.bookmarked,
+        title: target.title || '',
         note: target.note || '',
         noteHtml: target.noteHtml || '',
         createdAt: target.createdAt || target.updatedAt || now,
@@ -6171,6 +6403,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           memoId: target.id,
           book, chapter, verse,
           bookmarked: !!cur.bookmarked,
+          title: target.title || '',
           note: target.note || '',
           noteHtml: target.noteHtml || '',
           createdAt: target.createdAt || target.updatedAt || now,
@@ -6226,14 +6459,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const key = `${book}:${chapter}:${verse}`;
       const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book, chapter, verse, bookmarked: false, memos: [], updatedAt: '' };
       const now = new Date().toISOString();
+      const title = typeof memoData.title === 'string' ? memoData.title.trim() : '';
       const rawHtml = typeof memoData.noteHtml === 'string' ? sanitizeNoteHtml(memoData.noteHtml) : '';
       const note = typeof memoData.note === 'string' ? memoData.note : (rawHtml ? noteHtmlToPlainText(rawHtml) : '');
-      if (!note.trim() && !rawHtml) return { added: false, duplicate: false };
+      if (!title && !note.trim() && !rawHtml) return { added: false, duplicate: false };
 
       let id = (typeof memoData.id === 'string' && memoData.id.trim()) ? memoData.id.trim() : makeMemoId(book, chapter, verse);
       const existingById = cur.memos.find(m => m.id === id);
       if (existingById) {
-        if (isSameMemoSignature(existingById, { note, noteHtml: rawHtml })) {
+        if (isSameMemoSignature(existingById, { title, note, noteHtml: rawHtml })) {
           return { added: false, duplicate: true };
         }
         id = makeMemoId(book, chapter, verse);
@@ -6241,6 +6475,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       const newMemo = {
         id,
+        title,
         note,
         createdAt: memoData.createdAt || memoData.updatedAt || now,
         updatedAt: memoData.updatedAt || now
@@ -6320,6 +6555,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const key = `${item.book}:${item.chapter}:${item.verse}`;
       const res = appendMemoToVerse(item.book, item.chapter, item.verse, {
         id: item.memoId || '',
+        title: item.title || '',
         note: item.note || '',
         noteHtml: item.noteHtml || '',
         createdAt: item.createdAt || item.updatedAt || '',
@@ -6393,6 +6629,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         book,
         chapter,
         verse,
+        title: target.title || '',
         note: target.note || '',
         createdAt: target.createdAt || target.updatedAt || new Date().toISOString(),
         updatedAt: target.updatedAt || new Date().toISOString(),
@@ -6454,13 +6691,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           return false;
         }
 
+        const incomingTitle = typeof meta.title === 'string' ? meta.title.trim() : '';
         const rawOrigHtml = typeof meta.noteHtml === 'string' ? sanitizeNoteHtml(meta.noteHtml) : '';
         const incomingNoteText = typeof meta.note === 'string' ? meta.note : (rawOrigHtml ? noteHtmlToPlainText(rawOrigHtml) : '');
         const incomingId = typeof meta.memoId === 'string' && meta.memoId.trim()
           ? meta.memoId.trim()
           : (typeof meta.id === 'string' && meta.id.trim() ? meta.id.trim() : '');
 
-        // Dedup check BEFORE writing images: skip exact same id + identical content
+        // Dedup check BEFORE writing images: skip exact same id + identical title/content
         const key = `${book}:${chapter}:${verse}`;
         const existingMemos = getVerseMemos(state.bookmarks[key]);
         if (incomingId) {
@@ -6468,7 +6706,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (sameIdMemo) {
             const origImgCount = extractNoteImageIds(rawOrigHtml).length;
             const exImgCount = extractNoteImageIds(sameIdMemo.noteHtml || '').length;
-            if ((sameIdMemo.note || '').trim() === incomingNoteText.trim() && origImgCount === exImgCount) {
+            if ((sameIdMemo.title || '').trim() === incomingTitle && (sameIdMemo.note || '').trim() === incomingNoteText.trim() && origImgCount === exImgCount) {
               showToast('이미 추가된 똑같은 메모라 건너뛰었어요.');
               return false;
             }
@@ -6507,6 +6745,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
         const res = appendMemoToVerse(book, chapter, verse, {
           id: incomingId,
+          title: incomingTitle,
           note: incomingNoteText,
           noteHtml: noteHtml || '',
           createdAt: meta.createdAt || meta.updatedAt || new Date().toISOString(),
@@ -6539,7 +6778,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
 
-    function attachEditorImageHandlers(ed, book, chapter, verse, key, memoId, onCancel) {
+    function attachEditorImageHandlers(ed, book, chapter, verse, key, memoId, onCancel, getTitle = () => '') {
       ed.addEventListener('click', ev => ev.stopPropagation());
       ed.addEventListener('paste', async ev => {
         const cd = ev.clipboardData;
@@ -6624,7 +6863,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         } else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
           ev.preventDefault();
           ev.stopPropagation();
-          saveInlineMemo(book, chapter, verse, memoId, ed.innerHTML);
+          saveInlineMemo(book, chapter, verse, memoId, ed.innerHTML, getTitle());
         }
       });
     }
@@ -6633,7 +6872,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const memoId = memo ? memo.id : NEW_MEMO_ID;
       const isNew = memoId === NEW_MEMO_ID;
       const card = document.createElement('div');
-      card.className = 'note-memo-card' + (isEditing ? ' is-edit' : ' is-view');
+      const isHit = !isEditing && state.highlightMemoId && state.highlightMemoId === memoId;
+      card.className = 'note-memo-card' + (isEditing ? ' is-edit' : ' is-view') + (isHit ? ' is-search-hit' : '');
       card.setAttribute('data-memo-card', memoId);
 
       const cancelEdit = () => {
@@ -6652,6 +6892,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       };
 
       if (isEditing) {
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.className = 'note-memo-title-input';
+        titleInput.placeholder = '메모 제목 (선택)';
+        titleInput.value = memo?.title || '';
+        titleInput.setAttribute('data-note-key', key);
+        titleInput.setAttribute('data-memo-title-input', memoId);
+        titleInput.addEventListener('click', ev => ev.stopPropagation());
+        card.appendChild(titleInput);
+
         const ed = document.createElement('div');
         ed.className = 'note-inline-editor';
         ed.contentEditable = 'true';
@@ -6663,7 +6913,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const initHtml = memo?.noteHtml ? sanitizeNoteHtml(memo.noteHtml) : plainTextToNoteHtml(memo?.note || '');
         if (initHtml) ed.innerHTML = initHtml;
         hydrateNoteImages(ed, { interactive: false });
-        attachEditorImageHandlers(ed, book, chapter, verse, key, memoId, cancelEdit);
+        attachEditorImageHandlers(ed, book, chapter, verse, key, memoId, cancelEdit, () => titleInput.value);
+        titleInput.addEventListener('keydown', ev => {
+          if (ev.key === 'Escape') {
+            ev.stopPropagation();
+            cancelEdit();
+          } else if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            saveInlineMemo(book, chapter, verse, memoId, ed.innerHTML, titleInput.value);
+          }
+        });
         card.appendChild(ed);
 
         const actions = document.createElement('div');
@@ -6692,19 +6952,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         saveBtn.setAttribute('data-memo-save', memoId);
         saveBtn.addEventListener('click', ev => {
           ev.stopPropagation();
-          saveInlineMemo(book, chapter, verse, memoId, ed.innerHTML);
+          saveInlineMemo(book, chapter, verse, memoId, ed.innerHTML, titleInput.value);
         });
 
         right.append(cancelBtn, saveBtn);
         actions.append(hint, right);
         card.appendChild(actions);
       } else {
-        const body = document.createElement('div');
-        body.className = 'note-inline-body';
+        if (memo?.title) {
+          const titleEl = document.createElement('div');
+          titleEl.className = 'note-memo-title-view';
+          titleEl.textContent = memo.title;
+          card.appendChild(titleEl);
+        }
         const viewHtml = memo?.noteHtml ? sanitizeNoteHtml(memo.noteHtml) : plainTextToNoteHtml(memo?.note || '');
-        body.innerHTML = viewHtml;
-        hydrateNoteImages(body, { interactive: true });
-        card.appendChild(body);
+        if (viewHtml) {
+          const body = document.createElement('div');
+          body.className = 'note-inline-body';
+          body.innerHTML = viewHtml;
+          hydrateNoteImages(body, { interactive: true });
+          card.appendChild(body);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'note-inline-actions';
@@ -6882,10 +7150,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const left = document.createElement('button');
             left.style.cssText = 'background:transparent;border:0;text-align:left;cursor:pointer;flex:1;min-width:0;color:inherit;padding:0;';
             const first = memos[0];
+            const titleLine = first?.title ? `<div style="font-size:var(--ui-font);font-weight:700;color:var(--text-primary);margin-top:2px;">${escapeHtml(first.title)}</div>` : '';
             const previewTxt = first ? (first.note ? first.note : (first.noteHtml ? '🖼️ 이미지 메모' : '')) : '';
             const countBadge = memos.length > 1 ? `<span class="note-count-pill">메모 ${memos.length}개</span>` : '';
             const moreTxt = memos.length > 1 ? `<div style="font-size:var(--ui-sm);color:var(--text-muted);margin-top:2px;">외 ${memos.length - 1}개의 메모</div>` : '';
-            left.innerHTML = `<div style="font-size:var(--ui-font);font-weight:700;color:var(--accent);">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}${countBadge}</div>${previewTxt ? `<div class="whitespace-pre-line" style="font-size:var(--ui-body);color:var(--text-secondary);margin-top:2px;">${escapeHtml(previewTxt)}</div>` : ''}${moreTxt}`;
+            left.innerHTML = `<div style="font-size:var(--ui-font);font-weight:700;color:var(--accent);">${item.bookmarked ? '🔖 ' : ''}${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}${countBadge}</div>${titleLine}${previewTxt ? `<div class="whitespace-pre-line" style="font-size:var(--ui-body);color:var(--text-secondary);margin-top:2px;">${escapeHtml(previewTxt)}</div>` : ''}${moreTxt}`;
             left.addEventListener('click', () => {
               if (memos.length > 0) {
                 const k = `${item.book}:${item.chapter}:${item.verse}`;
@@ -6941,6 +7210,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const prev = document.createElement('div');
             prev.className = 'whitespace-pre-line';
             prev.style.cssText = 'font-size:var(--ui-body);color:var(--text-secondary);max-height:72px;overflow:hidden;';
+            if (item.title) {
+              const tEl = document.createElement('div');
+              tEl.style.cssText = 'font-weight:700;color:var(--text-primary);margin-bottom:2px;';
+              tEl.textContent = item.title;
+              card.append(head, tEl);
+            } else {
+              card.append(head);
+            }
             prev.textContent = item.note ? item.note : (item.noteHtml ? '🖼️ 이미지 메모' : '');
 
             const acts = document.createElement('div');
@@ -6959,7 +7236,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             purgeBtn.addEventListener('click', () => permanentlyDeleteTrashItem(item.trashId));
 
             acts.append(purgeBtn, restoreBtn);
-            card.append(head, prev, acts);
+            card.append(prev, acts);
             trashList.appendChild(card);
           });
         }
@@ -7402,6 +7679,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // Search Scope & Presets
       $('formSearch').addEventListener('submit', e => { e.preventDefault(); runSearch(); });
       $('selectSearchFileScope').addEventListener('change', () => { if ($('inputSearchQuery').value.trim()) runSearch(); });
+      document.querySelectorAll('#searchTargetTabs .search-target-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.searchTarget = btn.getAttribute('data-search-target') || 'verse';
+          syncSearchTargetUI();
+          if ($('inputSearchQuery').value.trim()) runSearch();
+        });
+      });
       $('selectSearchRangeMode').addEventListener('change', () => {
         const m = $('selectSearchRangeMode').value;
         $('customRangeWrap').classList.toggle('hidden', m !== 'custom');
