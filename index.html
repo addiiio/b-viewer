@@ -3564,6 +3564,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const STORAGE_KEY_HIGHLIGHT_DELETED = 'b_viewer_highlight_deleted_v1';
     const STORAGE_KEY_HIGHLIGHT_CONFIG = 'b_viewer_highlight_config_v1';
     const MAX_HIGHLIGHT_SLOTS = 10;
+    const MAX_HIGHLIGHT_HISTORY = 50;
     const HIGHLIGHT_PRESET_COLORS = [
       { color: '#6ee755', name: '연두' },
       { color: '#facc15', name: '노랑' },
@@ -3618,6 +3619,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       textHighlights: [],
       deletedHighlightIds: {},
       highlightConfig: DEFAULT_HIGHLIGHT_CONFIG.map(x => ({ ...x })),
+      highlightUndoStack: [],
+      highlightRedoStack: [],
       bmTab: 'active',
       noteConflictResolver: null,
       noteJumpResolver: null,
@@ -4646,18 +4649,117 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return true;
     }
 
+    function cloneHlEntry(entry) {
+      return entry ? { ...entry } : null;
+    }
+
+    function pushHighlightHistory(ops) {
+      if (!Array.isArray(ops) || !ops.length) return;
+      if (!Array.isArray(state.highlightUndoStack)) state.highlightUndoStack = [];
+      state.highlightUndoStack.push({ ops, at: Date.now() });
+      if (state.highlightUndoStack.length > MAX_HIGHLIGHT_HISTORY) {
+        state.highlightUndoStack.splice(0, state.highlightUndoStack.length - MAX_HIGHLIGHT_HISTORY);
+      }
+      state.highlightRedoStack = [];
+    }
+
+    function applyHighlightHistoryBatch(batch, direction) {
+      if (!batch || !Array.isArray(batch.ops) || !batch.ops.length) return false;
+      const isUndo = direction === 'undo';
+      const ops = isUndo ? batch.ops.slice().reverse() : batch.ops.slice();
+      const savedScroll = captureAllScrollPositions();
+      const touchedVerses = new Set();
+      let needFullFallback = false;
+
+      if (!state.verseHighlights) state.verseHighlights = {};
+      if (!Array.isArray(state.textHighlights)) state.textHighlights = [];
+      if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
+
+      for (const op of ops) {
+        const targetVal = isUndo ? op.before : op.after;
+        const targetDel = isUndo ? op.delBefore : op.delAfter;
+        if (op.type === 'verse') {
+          if (targetVal) state.verseHighlights[op.key] = cloneHlEntry(targetVal);
+          else delete state.verseHighlights[op.key];
+          if (targetDel) state.deletedHighlightIds[op.key] = targetDel;
+          else delete state.deletedHighlightIds[op.key];
+          const parts = String(op.key).split(':');
+          const b = parseInt(parts[0], 10);
+          const c = parseInt(parts[1], 10);
+          const v = parseInt(parts[2], 10);
+          if (b === state.book && c === state.chapter && v > 0) touchedVerses.add(v);
+        } else if (op.type === 'text') {
+          const curIdx = state.textHighlights.findIndex(h => h.id === op.id);
+          if (targetVal) {
+            if (curIdx >= 0) state.textHighlights[curIdx] = cloneHlEntry(targetVal);
+            else state.textHighlights.push(cloneHlEntry(targetVal));
+          } else if (curIdx >= 0) {
+            state.textHighlights.splice(curIdx, 1);
+          }
+          if (targetDel) state.deletedHighlightIds[op.id] = targetDel;
+          else delete state.deletedHighlightIds[op.id];
+
+          if (targetVal && !op.before && !isUndo) {
+            needFullFallback = true;
+          } else if (isUndo && op.before && !op.after) {
+            needFullFallback = true;
+          } else if (isUndo && !op.before && op.after) {
+            unwrapTextHighlightMarksInPlace(op.id);
+          } else if (!isUndo && !op.after && op.before) {
+            unwrapTextHighlightMarksInPlace(op.id);
+          } else if (targetVal) {
+            const ok = refreshTextHighlightMarkColorInPlace(op.id, targetVal);
+            if (!ok) needFullFallback = true;
+          }
+        }
+      }
+
+      if (needFullFallback) {
+        renderViewPreservingScroll();
+      } else {
+        touchedVerses.forEach(v => refreshVerseHighlightDomInPlace(state.book, state.chapter, v));
+        restoreAllScrollPositions(savedScroll);
+      }
+      saveBookmarks();
+      return true;
+    }
+
+    function undoHighlight() {
+      if (!Array.isArray(state.highlightUndoStack) || !state.highlightUndoStack.length) return false;
+      const batch = state.highlightUndoStack.pop();
+      if (!applyHighlightHistoryBatch(batch, 'undo')) return false;
+      if (!Array.isArray(state.highlightRedoStack)) state.highlightRedoStack = [];
+      state.highlightRedoStack.push(batch);
+      showToast('형광펜 취소됨');
+      return true;
+    }
+
+    function redoHighlight() {
+      if (!Array.isArray(state.highlightRedoStack) || !state.highlightRedoStack.length) return false;
+      const batch = state.highlightRedoStack.pop();
+      if (!applyHighlightHistoryBatch(batch, 'redo')) return false;
+      if (!Array.isArray(state.highlightUndoStack)) state.highlightUndoStack = [];
+      state.highlightUndoStack.push(batch);
+      showToast('형광펜 복원됨');
+      return true;
+    }
+
     function setVerseHighlight(book, chapter, verse, slot) {
       if (!slot) return;
       const key = `${book}:${chapter}:${verse}`;
       const now = new Date().toISOString();
-      state.verseHighlights[key] = {
+      const before = cloneHlEntry(state.verseHighlights[key]);
+      const delBefore = (state.deletedHighlightIds && state.deletedHighlightIds[key]) || null;
+      const after = {
         colorId: String(slot.id),
         color: normalizeHexColor(slot.color, '#6ee755'),
         updatedAt: now
       };
+      state.verseHighlights[key] = cloneHlEntry(after);
       if (state.deletedHighlightIds && state.deletedHighlightIds[key]) {
         delete state.deletedHighlightIds[key];
       }
+      pushHighlightHistory([{ type: 'verse', key, before, after, delBefore, delAfter: null }]);
       saveBookmarks();
       if (!refreshVerseHighlightDomInPlace(book, chapter, verse)) renderViewPreservingScroll();
       showToast(slot.label ? `${slot.label} 형광펜으로 표시했어요.` : '형광펜으로 표시했어요.');
@@ -4666,9 +4768,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function removeVerseHighlight(book, chapter, verse) {
       const key = `${book}:${chapter}:${verse}`;
       if (!state.verseHighlights[key]) return;
+      const before = cloneHlEntry(state.verseHighlights[key]);
+      const delBefore = (state.deletedHighlightIds && state.deletedHighlightIds[key]) || null;
+      const delAfter = new Date().toISOString();
       delete state.verseHighlights[key];
       if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
-      state.deletedHighlightIds[key] = new Date().toISOString();
+      state.deletedHighlightIds[key] = delAfter;
+      pushHighlightHistory([{ type: 'verse', key, before, after: null, delBefore, delAfter }]);
       saveBookmarks();
       if (!refreshVerseHighlightDomInPlace(book, chapter, verse)) renderViewPreservingScroll();
       showToast('형광펜을 지웠어요.');
@@ -4825,8 +4931,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const color = normalizeHexColor(item.color, fallbackColor);
         const updatedAt = typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : new Date(0).toISOString();
         const prev = byId.get(id);
+        const groupId = typeof item.groupId === 'string' && item.groupId.trim() ? item.groupId.trim() : '';
         if (!prev || parseNoteTime(updatedAt) > parseNoteTime(prev.updatedAt)) {
-          byId.set(id, { id, book, chapter, verse, sourceKey, text, occurrence, colorId, color, updatedAt });
+          const obj = { id, book, chapter, verse, sourceKey, text, occurrence, colorId, color, updatedAt };
+          if (groupId) obj.groupId = groupId;
+          byId.set(id, obj);
         }
       }
       return Array.from(byId.values());
@@ -4994,6 +5103,165 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return { text: selectedText, occurrence };
     }
 
+
+    function computeOffsetOccurrenceInContainer(containerEl, targetNode, targetOffset, needle) {
+      if (!containerEl || !needle) return 0;
+      let flatText = '';
+      let startOffset = -1;
+      const walker = document.createTreeWalker(containerEl, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node === targetNode) {
+          startOffset = flatText.length + targetOffset;
+        }
+        flatText += (node.nodeValue || '');
+      }
+      if (startOffset < 0) return 0;
+      let occurrence = 0;
+      let from = 0;
+      while (from < startOffset) {
+        const idx = flatText.indexOf(needle, from);
+        if (idx === -1 || idx >= startOffset) break;
+        occurrence++;
+        from = idx + Math.max(1, needle.length);
+      }
+      return occurrence;
+    }
+
+    function captureCrossVerseSelectionSegments(anchorEl) {
+      if (typeof window.getSelection !== 'function') return [];
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return [];
+      const rawText = sel.toString();
+      if (!rawText || !rawText.trim()) return [];
+      const range = sel.getRangeAt(0);
+
+      // Determine the containing column / scroll area
+      let scope = null;
+      if (anchorEl && typeof anchorEl.closest === 'function') {
+        const byvRow = anchorEl.closest('.byverse-row');
+        if (byvRow) {
+          const colIdx = byvRow.getAttribute('data-col-idx');
+          const byv = $('byverseContainer');
+          if (byv) {
+            const colBodies = Array.from(byv.querySelectorAll(`.byverse-row[data-col-idx="${colIdx}"] .verse-text`));
+            scope = { bodies: colBodies };
+          }
+        } else {
+          const paneScroll = anchorEl.closest('.pane-scroll');
+          if (paneScroll) {
+            scope = { bodies: Array.from(paneScroll.querySelectorAll('.verse-text')) };
+          }
+        }
+      }
+      if (!scope || !scope.bodies.length) return [];
+
+      const segments = [];
+      for (const bodyEl of scope.bodies) {
+        let intersects = false;
+        try { intersects = range.intersectsNode(bodyEl); } catch (_) { intersects = false; }
+        if (!intersects) continue;
+
+        const verseEl = (typeof bodyEl.closest === 'function') ? bodyEl.closest('[data-verse-num]') : null;
+        const verse = verseEl ? parseInt(verseEl.getAttribute('data-verse-num') || '0', 10) : 0;
+        if (!verse || verse < 1) continue;
+
+        const subRange = document.createRange();
+        try {
+          subRange.selectNodeContents(bodyEl);
+          if (range.compareBoundaryPoints(Range.START_TO_START, subRange) > 0) {
+            subRange.setStart(range.startContainer, range.startOffset);
+          }
+          if (range.compareBoundaryPoints(Range.END_TO_END, subRange) < 0) {
+            subRange.setEnd(range.endContainer, range.endOffset);
+          }
+        } catch (_) {
+          continue;
+        }
+        const subText = subRange.toString();
+        if (!subText || !subText.trim()) continue;
+
+        // Find first text node & offset inside subRange for accurate occurrence matching
+        let occNode = subRange.startContainer;
+        let occOffset = subRange.startOffset;
+        if (occNode && occNode.nodeType !== 3) {
+          const w = document.createTreeWalker(bodyEl, NodeFilter.SHOW_TEXT, null);
+          let n;
+          while ((n = w.nextNode())) {
+            try {
+              if (subRange.intersectsNode(n)) {
+                occNode = n;
+                occOffset = 0;
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        const occurrence = computeOffsetOccurrenceInContainer(bodyEl, occNode, occOffset, subText);
+        segments.push({
+          book: Number(state.book),
+          chapter: Number(state.chapter),
+          verse,
+          text: subText,
+          occurrence,
+          bodyEl
+        });
+      }
+      return segments;
+    }
+
+    function addTextHighlightBatch(doc, segments, slot) {
+      const sourceKey = getDocSourceKey(doc);
+      if (!sourceKey || !Array.isArray(segments) || !segments.length || !slot) return [];
+      const now = new Date().toISOString();
+      const groupId = segments.length > 1 ? ('hg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)) : '';
+      if (!Array.isArray(state.textHighlights)) state.textHighlights = [];
+
+      const created = [];
+      const ops = [];
+      const savedScroll = captureAllScrollPositions();
+
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        if (!seg || !seg.text) continue;
+        const id = 'th_' + Date.now().toString(36) + '_' + i + '_' + Math.random().toString(36).slice(2, 6);
+        const entry = {
+          id,
+          book: Number(seg.book),
+          chapter: Number(seg.chapter),
+          verse: Number(seg.verse),
+          sourceKey,
+          text: String(seg.text),
+          occurrence: Math.max(0, parseInt(seg.occurrence, 10) || 0),
+          colorId: String(slot.id),
+          color: normalizeHexColor(slot.color, '#6ee755'),
+          updatedAt: now
+        };
+        if (groupId) entry.groupId = groupId;
+        state.textHighlights.push(entry);
+        created.push(entry);
+        ops.push({ type: 'text', id, before: null, after: cloneHlEntry(entry), delBefore: null, delAfter: null });
+      }
+      if (!created.length) return [];
+
+      pushHighlightHistory(ops);
+      saveBookmarks();
+      clearBrowserSelection();
+
+      let allInPlace = true;
+      for (const seg of segments) {
+        if (!seg.bodyEl || !applyTextHighlightsToContainer(seg.bodyEl, doc, Number(seg.book), Number(seg.chapter), Number(seg.verse))) {
+          allInPlace = false;
+        }
+      }
+      if (!allInPlace) renderViewPreservingScroll();
+      else restoreAllScrollPositions(savedScroll);
+
+      const cntMsg = created.length > 1 ? `${created.length}절 문구에 ` : '문구에 ';
+      showToast(slot.label ? `${cntMsg}${slot.label} 형광펜 표시했어요.` : `${cntMsg}형광펜 표시했어요.`);
+      return created;
+    }
+
     function clearBrowserSelection() {
       try {
         const sel = window.getSelection && window.getSelection();
@@ -5020,6 +5288,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       };
       if (!Array.isArray(state.textHighlights)) state.textHighlights = [];
       state.textHighlights.push(entry);
+      pushHighlightHistory([{ type: 'text', id, before: null, after: cloneHlEntry(entry), delBefore: null, delAfter: null }]);
       saveBookmarks();
       clearBrowserSelection();
       const savedScroll = captureAllScrollPositions();
@@ -5034,9 +5303,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!hlId || !slot || !Array.isArray(state.textHighlights)) return false;
       const target = state.textHighlights.find(h => h.id === hlId);
       if (!target) return false;
+      const before = cloneHlEntry(target);
       target.colorId = String(slot.id);
       target.color = normalizeHexColor(slot.color, target.color);
       target.updatedAt = new Date().toISOString();
+      pushHighlightHistory([{ type: 'text', id: hlId, before, after: cloneHlEntry(target), delBefore: null, delAfter: null }]);
       saveBookmarks();
       if (!refreshTextHighlightMarkColorInPlace(hlId, slot)) renderViewPreservingScroll();
       showToast(slot.label ? `${slot.label} 색상으로 바꿨어요.` : '형광펜 색상을 바꿨어요.');
@@ -5047,9 +5318,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!hlId || !Array.isArray(state.textHighlights)) return false;
       const idx = state.textHighlights.findIndex(h => h.id === hlId);
       if (idx < 0) return false;
+      const before = cloneHlEntry(state.textHighlights[idx]);
+      const delBefore = (state.deletedHighlightIds && state.deletedHighlightIds[hlId]) || null;
+      const delAfter = new Date().toISOString();
       state.textHighlights.splice(idx, 1);
       if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
-      state.deletedHighlightIds[hlId] = new Date().toISOString();
+      state.deletedHighlightIds[hlId] = delAfter;
+      pushHighlightHistory([{ type: 'text', id: hlId, before, after: null, delBefore, delAfter }]);
       saveBookmarks();
       if (!unwrapTextHighlightMarksInPlace(hlId)) renderViewPreservingScroll();
       showToast('문구 형광펜을 지웠어요.');
@@ -8107,9 +8382,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const verseBodyContainer = (e.currentTarget && typeof e.currentTarget.querySelector === 'function')
         ? e.currentTarget.querySelector('.verse-text')
         : null;
-      const selInfo = (!clickedTextHl && selText && verseBodyContainer)
+      const crossSegs = (!clickedTextHl && selText)
+        ? captureCrossVerseSelectionSegments(e.currentTarget)
+        : [];
+      const selInfo = (!clickedTextHl && selText && !crossSegs.length && verseBodyContainer)
         ? captureSelectionHighlightInfo(verseBodyContainer)
         : null;
+      const hasDragSelection = crossSegs.length > 0 || !!selInfo;
 
       // Highlight section: shows only currently enabled slots (1~10)
       if (enabledSlots.length > 0 || clickedTextHl || curHl) {
@@ -8118,7 +8397,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const hlTitle = document.createElement('div');
         hlTitle.className = 'ctx-hl-title';
         if (clickedTextHl) hlTitle.textContent = '문구 형광펜';
-        else if (selInfo) hlTitle.textContent = '선택 문구 형광펜';
+        else if (crossSegs.length > 1) hlTitle.textContent = `선택 문구 형광펜 (${crossSegs.length}절)`;
+        else if (hasDragSelection) hlTitle.textContent = '선택 문구 형광펜';
         else hlTitle.textContent = '형광펜 (절 전체 · 공통)';
         hlSec.appendChild(hlTitle);
 
@@ -8130,7 +8410,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             chip.type = 'button';
             const isCurrent = clickedTextHl
               ? String(clickedTextHl.colorId) === String(slot.id)
-              : (!selInfo && curHl && String(curHl.colorId) === String(slot.id));
+              : (!hasDragSelection && curHl && String(curHl.colorId) === String(slot.id));
             const customLabel = (slot.label || '').trim();
             chip.className = 'ctx-hl-chip' + (isCurrent ? ' is-current' : '') + (customLabel ? '' : ' is-swatch-only');
             chip.setAttribute('role', 'menuitem');
@@ -8149,6 +8429,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               closeVerseContextMenu();
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
+              } else if (crossSegs.length > 0) {
+                addTextHighlightBatch(doc, crossSegs, slot);
               } else if (selInfo) {
                 addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
               } else {
@@ -8172,7 +8454,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             removeTextHighlight(clickedTextHl.id);
           });
           hlSec.appendChild(clrText);
-        } else if (!selInfo && curHl) {
+        } else if (!hasDragSelection && curHl) {
           const clr = document.createElement('button');
           clr.type = 'button';
           clr.className = 'ctx-hl-clear';
@@ -12792,6 +13074,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         if (e.ctrlKey && !e.metaKey && modNoAltShift && keyLower === 'm') {
           e.preventDefault(); triggerMemoShortcut(); return;
+        }
+        const typingDeep = typing || (target && typeof target.closest === 'function' && !!target.closest('input, textarea, select, [contenteditable="true"]'));
+        const modalOpenNow = !!document.querySelector('.modal-backdrop:not(.hidden)');
+        if (!typingDeep && !modalOpenNow && state.view === 'reader' && (e.ctrlKey || e.metaKey) && !e.altKey && keyLower === 'z') {
+          if (e.shiftKey) {
+            if (redoHighlight()) { e.preventDefault(); return; }
+          } else {
+            if (undoHighlight()) { e.preventDefault(); return; }
+          }
         }
         if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
