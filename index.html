@@ -660,7 +660,7 @@
       overflow: hidden;
     }
     .panes-container {
-      flex: 1 1 auto;
+      flex: 1 1 0;
       min-width: 0;
       min-height: 0;
       height: 100%;
@@ -673,9 +673,9 @@
       overflow-y: hidden;
     }
     .panes-container.layout-vertical.cols-1 { grid-template-columns: minmax(0, 1fr); }
-    .panes-container.layout-vertical.cols-2 { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
-    .panes-container.layout-vertical.cols-3 { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
-    .panes-container.layout-vertical.cols-4 { grid-template-columns: repeat(4, minmax(180px, 1fr)); }
+    .panes-container.layout-vertical.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panes-container.layout-vertical.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .panes-container.layout-vertical.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .panes-container.layout-horizontal {
       grid-template-columns: minmax(0, 1fr);
       overflow: hidden;
@@ -1860,8 +1860,10 @@
 
     /* Side Panel (Commentary / Strong) */
     .side-panel {
-      width: 340px;
-      flex-shrink: 0;
+      flex: 1 1 0;
+      min-width: 0;
+      width: auto;
+      max-width: none;
       background: var(--bg-surface);
       border-left: 1px solid var(--border-color);
       display: flex;
@@ -1886,7 +1888,9 @@
       overflow: hidden;
     }
     .side-panel.is-split-horizontal {
-      width: min(620px, 52vw);
+      flex: 2 1 0;
+      width: auto;
+      max-width: none;
     }
     .side-panes-wrap.dir-horizontal {
       flex-direction: row;
@@ -1918,6 +1922,7 @@
       flex-direction: column;
       flex: 1 1 0%;
       min-height: 0;
+      min-width: 0;
       overflow: hidden;
     }
     .side-pane.hidden { display: none !important; }
@@ -2153,17 +2158,21 @@
 
     @media (max-width: 860px) {
       .reader-main { flex-direction: column; }
-      .side-panel { width: 100%; height: 40%; max-height: 45vh; min-height: 0; border-left: 0; border-top: 1px solid var(--border-color); }
+      .side-panel, .side-panel.is-split-horizontal { width: 100%; flex: 0 0 40%; height: 40%; max-height: 45vh; min-height: 0; border-left: 0; border-top: 1px solid var(--border-color); }
     }
     body.side-pos-right .reader-main { flex-direction: row !important; }
     body.side-pos-right .side-panel {
-      width: clamp(240px, 42%, 340px) !important;
+      width: auto !important;
+      max-width: none !important;
+      min-width: 0 !important;
       height: 100% !important; max-height: none !important; min-height: 0;
       border-left: 1px solid var(--border-color) !important; border-top: 0 !important;
     }
+    body.side-pos-right .byverse-wrap { max-width: none; }
     body.side-pos-bottom .reader-main { flex-direction: column !important; }
-    body.side-pos-bottom .side-panel {
-      width: 100% !important; height: 40% !important; max-height: 45vh !important; min-height: 0;
+    body.side-pos-bottom .side-panel,
+    body.side-pos-bottom .side-panel.is-split-horizontal {
+      width: 100% !important; flex: 0 0 40% !important; height: 40% !important; max-height: 45vh !important; min-height: 0;
       border-left: 0 !important; border-top: 1px solid var(--border-color) !important;
     }
     @media (max-width: 640px) {
@@ -5371,6 +5380,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 hasHanja: !!s.hasHanja,
                 verseCount: s.verseCount || 0,
                 serializedData: serializeBookData(s.data),
+                serializedStrongMap: (s.strongMap && s.strongMap.size) ? Array.from(s.strongMap.entries()) : null,
                 dataVersion: 2,
                 savedAt: now,
               });
@@ -5477,8 +5487,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           name: it.name,
           displayName: autoPrettyName(it.name, it.headerTitle || ''),
           headerTitle: it.headerTitle || '',
-          ext: it.ext || (it.name.split('.').pop() || '').toLowerCase(),
-          kind: it.kind || guessKindFromExt(it.ext || ''),
+          ext: String(it.ext || (it.name.split('.').pop() || '')).toLowerCase(),
+          kind: it.kind || guessKindFromExt(String(it.ext || (it.name.split('.').pop() || '')).toLowerCase()),
           size: it.size || 0,
           format: it.format || '캐시 복원',
           encoding: it.encoding || '-',
@@ -5486,6 +5496,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           error: null,
           diagnostics: { hex: '', ascii: '', schema: null },
           data: deserializeBookData(it.serializedData || it.data),
+          strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
           verseCount: it.verseCount || 0,
           hasHanja: !!it.hasHanja,
         }));
@@ -5601,7 +5612,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (curKey && line.trim()) curBuf.push(line.trim());
       }
       flush();
-      return { data, strongMap, verseCount: count, headerTitle: '', error: count > 0 ? null : '사전 항목을 찾지 못했어요.' };
+      return { ok: count > 0, data, strongMap, count, verseCount: count, headerTitle: '', error: count > 0 ? null : '사전 항목을 찾지 못했어요.' };
     }
 
     function parsePlainText(text) {
@@ -5735,7 +5746,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 }
               }
               if (sCount > 0) {
-                return { data: dMap, strongMap: sMap, verseCount: sCount, schemaSummary, headerTitle, error: null };
+                return { ok: true, data: dMap, strongMap: sMap, count: sCount, verseCount: sCount, schemaSummary, headerTitle, error: null };
               }
             }
           }
@@ -5789,7 +5800,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           base.headerTitle = res.headerTitle || '';
           base.displayName = autoPrettyName(name, base.headerTitle);
           if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false; }
-          else base.error = res.error;
+          else base.error = String(base.ext || '').toLowerCase() === 'dct'
+            ? `${name} 파일은 발견했지만 형식을 읽지 못했어요 (DB 파일${res.schemaSummary ? ', 구조: ' + String(res.schemaSummary).slice(0, 60) : ''})`
+            : res.error;
         } catch (err) { base.error = err.message || '파일을 열지 못했어요.'; }
         return base;
       }
@@ -5800,20 +5813,33 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       const decoded = decodeTextSafe(u8, magic);
       base.format = '글자 파일'; base.encoding = decoded.encoding;
-      const _isDctText = base.ext === 'dct';
+      const _isDctText = String(base.ext || '').toLowerCase() === 'dct';
       let parsed = _isDctText ? parseStrongDictText(decoded.text) : parsePlainText(decoded.text);
-      if ((!parsed || !parsed.verseCount) && !_isDctText && base.kind === 'sdb') {
+      const _parsedCount = p => (p && (p.count || p.verseCount)) || 0;
+      if (_parsedCount(parsed) === 0 && !_isDctText && base.kind === 'sdb') {
         const _dctTry = parseStrongDictText(decoded.text);
-        if (_dctTry.verseCount > 0) parsed = _dctTry;
+        if (_parsedCount(_dctTry) > 0) parsed = _dctTry;
       }
-      if ((!parsed || !parsed.verseCount) && _isDctText) {
-        parsed = parsePlainText(decoded.text);
+      if (_parsedCount(parsed) === 0 && _isDctText) {
+        const _txtTry = parsePlainText(decoded.text);
+        if (_parsedCount(_txtTry) > 0) parsed = _txtTry;
       }
       if (parsed && parsed.strongMap && parsed.strongMap.size) base.strongMap = parsed.strongMap;
-      base.headerTitle = parsed.headerTitle || '';
+      base.headerTitle = (parsed && parsed.headerTitle) || '';
       base.displayName = autoPrettyName(name, base.headerTitle);
-      if (parsed.count > 0) { base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(parsed.data, 100) : false; }
-      else base.error = '읽을 수 있는 본문 줄(예: 01창 1:1 내용 또는 창 1:1 내용)을 찾지 못했어요.';
+      const finalCount = _parsedCount(parsed);
+      if (finalCount > 0) {
+        base.status = 'ok';
+        base.data = parsed.data;
+        base.verseCount = finalCount;
+        base.hasHanja = base.kind === 'bdb' ? detectHasHanja(parsed.data, 100) : false;
+      } else if (_isDctText) {
+        const sampleText = String(decoded.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const headHex = String(dump.hex || '').split(/\s+/).slice(0, 8).join(' ');
+        base.error = `${name} 파일은 발견했지만 형식을 읽지 못했어요 (${decoded.encoding}, 앞부분: ${sampleText || headHex || '빈 파일'})`;
+      } else {
+        base.error = '읽을 수 있는 본문 줄(예: 01창 1:1 내용 또는 창 1:1 내용)을 찾지 못했어요.';
+      }
       return base;
     }
 
@@ -7122,7 +7148,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function ensureSecondPaneDefault() {
-      const sdbs = getValidSources('sdb').filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0));
+      const sdbs = getValidSources('sdb');
       const cdbs = getValidSources('cdb');
       if (state.sideTab === 'sdb' && sdbs.length >= 2) {
         state.sideTab2 = 'sdb';
@@ -7141,29 +7167,91 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
 
+    function computeEqualColumnRatios(mainCols, sideOpen, sideSplit, sideSplitDir) {
+      const m = Math.max(1, Number(mainCols) || 1);
+      if (!sideOpen) return { mainFlex: m, sideFlex: 0, totalCols: m };
+      const s = (sideSplit && sideSplitDir === 'horizontal') ? 2 : 1;
+      return { mainFlex: m, sideFlex: s, totalCols: m + s };
+    }
+
+    function updateEqualColumnLayout() {
+      const panesEl = $('panesContainer');
+      const byvEl = $('byverseContainer');
+      const sideEl = $('sidePanel');
+      const mainIsByv = byvEl && !byvEl.classList.contains('hidden');
+      let mainCols = 1;
+      if (!mainIsByv && panesEl) {
+        if (panesEl.classList.contains('layout-vertical')) {
+          const mCol = panesEl.className.match(/\bcols-(\d+)\b/);
+          mainCols = mCol ? Math.max(1, parseInt(mCol[1], 10)) : 1;
+        } else {
+          mainCols = 1;
+        }
+      }
+      const isSideOpen = !!state.sidePanelOpen && sideEl && !sideEl.classList.contains('hidden');
+      const ratios = computeEqualColumnRatios(mainCols, isSideOpen, !!state.sideSplit, state.sideSplitDir);
+      const isStackedBottom = document.body.classList.contains('side-pos-bottom');
+      if (panesEl) {
+        panesEl.style.flexGrow = String(ratios.mainFlex);
+        panesEl.style.flexShrink = '1';
+        panesEl.style.flexBasis = '0px';
+      }
+      if (byvEl) {
+        byvEl.style.flexGrow = String(ratios.mainFlex);
+        byvEl.style.flexShrink = '1';
+        byvEl.style.flexBasis = '0px';
+      }
+      if (sideEl) {
+        if (isStackedBottom) {
+          sideEl.style.flexGrow = '';
+          sideEl.style.flexShrink = '';
+          sideEl.style.flexBasis = '';
+        } else {
+          sideEl.style.flexGrow = String(ratios.sideFlex || 1);
+          sideEl.style.flexShrink = '1';
+          sideEl.style.flexBasis = '0px';
+        }
+      }
+    }
+
+    function isDictSource(s) {
+      if (!s) return false;
+      if (String(s.ext || '').toLowerCase() === 'dct') return true;
+      return !!(s.strongMap && s.strongMap.size > 0);
+    }
+
+    function getFailedDctSources() {
+      return (state.sources || []).filter(s => String(s.ext || '').toLowerCase() === 'dct' && s.status !== 'ok');
+    }
+
     function openStrongCode(rawCode) {
       const code = normalizeStrongCode(rawCode);
       if (!code) return false;
       state.activeStrongCode = code;
       state.sidePanelOpen = true;
-      const sdbs = getValidSources('sdb').filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0));
-      if (sdbs.length) {
-        state.sideTab = 'sdb';
-        let cur1 = sdbs.find(s => s.id === state.sideSourceId) || sdbs[0];
-        if (!findStrongEntryInSource(cur1, code)) {
-          const hitOther = sdbs.find(s => s.id !== cur1.id && !!findStrongEntryInSource(s, code));
-          if (hitOther) cur1 = hitOther;
-        }
-        state.sideSourceId = cur1.id;
-        if (state.sideSplit && sdbs.length >= 2) {
-          state.sideTab2 = 'sdb';
-          if (!sdbs.some(s => s.id === state.sideSourceId2) || state.sideSourceId2 === cur1.id) {
-            const other = sdbs.find(s => s.id !== cur1.id) || sdbs[1];
-            state.sideSourceId2 = other.id;
+      // Always expand into horizontal 2-pane split so the clicked dictionary opens next to the current side pane
+      state.sideSplit = true;
+      state.sideSplitDir = 'horizontal';
+      const dicts = getValidSources('sdb').filter(isDictSource);
+      const pane1IsDict = state.sideTab === 'sdb' && dicts.some(s => s.id === state.sideSourceId);
+      // Keep pane 1 as-is (commentary/text); always open dictionary in pane 2
+      state.sideTab2 = 'sdb';
+      if (dicts.length) {
+        if (pane1IsDict && dicts.length >= 2) {
+          // Both panes already hold dictionaries (e.g. Ko + En) -> keep them synced on the clicked code
+          const cur1 = dicts.find(s => s.id === state.sideSourceId) || dicts[0];
+          state.sideSourceId = cur1.id;
+          const other = dicts.find(s => s.id !== cur1.id) || dicts[1];
+          state.sideSourceId2 = other.id;
+        } else {
+          // Pick best dictionary for pane 2 while leaving pane 1 untouched
+          let target2 = dicts.find(s => s.id === state.sideSourceId2) || dicts[0];
+          if (!findStrongEntryInSource(target2, code)) {
+            const hitOther = dicts.find(s => s.id !== target2.id && !!findStrongEntryInSource(s, code));
+            if (hitOther) target2 = hitOther;
           }
+          state.sideSourceId2 = target2.id;
         }
-      } else {
-        state.sideTab = 'sdb';
       }
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       renderSidePanel();
@@ -7183,17 +7271,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       badgeEl.textContent = activeCode || `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
 
       const _rawList = getValidSources(tab);
-      const list = (!isCdb && activeCode) ? _rawList.filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0)) : _rawList;
+      const list = isCdb
+        ? _rawList
+        : _rawList.slice().sort((a, b) => (isDictSource(b) ? 1 : 0) - (isDictSource(a) ? 1 : 0));
+      const dictList = isCdb ? [] : list.filter(isDictSource);
+      const failedDcts = isCdb ? [] : getFailedDctSources();
       selEl.innerHTML = '';
       if (!list.length) {
         const o = document.createElement('option');
         o.textContent = isCdb ? '주석 파일 없음' : '원어 파일 없음';
         selEl.appendChild(o);
-        const msg = isCdb
+        let msg = isCdb
           ? '열린 주석 파일(.cdb)이 없어요.'
           : (activeCode
             ? `원어 사전 파일(.dct)이 아직 열려 있지 않아 ${escapeHtml(activeCode)} 항목을 불러올 수 없어요.`
-            : '원어 사전 파일(.dct)이 아직 열려 있지 않아요.');
+            : '열린 원어 파일(.dct / .sdb)이 없어요.');
+        if (!isCdb && failedDcts.length) {
+          msg = failedDcts.map(f => escapeHtml(f.error || `${f.name} 파일은 발견했지만 형식을 읽지 못했어요.`)).join('<br>');
+        }
         contentEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;line-height:1.55;">${msg}</div>`;
         return;
       }
@@ -7206,7 +7301,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       list.forEach(s => {
         const o = document.createElement('option');
         o.value = s.id;
-        o.textContent = s.displayName;
+        o.textContent = (!isCdb && isDictSource(s) && !String(s.displayName || '').startsWith('[사전]'))
+          ? `[사전] ${s.displayName}`
+          : s.displayName;
         if (s.id === curId) o.selected = true;
         selEl.appendChild(o);
       });
@@ -7215,16 +7312,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
 
       let html = '';
-      if (activeCode) {
-        const found = findStrongEntryInSource(active, activeCode);
-        if (found) {
-          html += `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(found.text)}</div></div>`;
+      const _showCodeHere = activeCode && (paneNum === 2 || !state.sideSplit || isDictSource(active));
+      if (_showCodeHere) {
+        if (!dictList.length) {
+          const missMsg = failedDcts.length
+            ? failedDcts.map(f => escapeHtml(f.error || `${f.name} 파일은 발견했지만 형식을 읽지 못했어요.`)).join(' / ')
+            : '원어 사전 파일(.dct)이 아직 열려 있지 않아요.';
+          html += `<div class="side-strong-miss"><span>${missMsg}</span><span style="display:inline-flex;gap:4px;flex-shrink:0;"><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></span></div>`;
         } else {
-          const otherHit = list.find(s => s.id !== active.id && !!findStrongEntryInSource(s, activeCode));
-          const switchBtn = otherHit
-            ? `<button type="button" class="side-strong-clear" data-switch-sdb-pane="${paneNum}" data-switch-sdb-id="${escapeHtml(otherHit.id)}">${escapeHtml(otherHit.displayName)}에서 보기</button>`
-            : '';
-          html += `<div class="side-strong-miss"><span>${escapeHtml(activeCode)} 항목을 '${escapeHtml(active.displayName)}'에서 찾지 못했어요.</span><span style="display:inline-flex;gap:4px;flex-shrink:0;">${switchBtn}<button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></span></div>`;
+          const targetDict = isDictSource(active)
+            ? active
+            : (dictList.find(s => !!findStrongEntryInSource(s, activeCode)) || dictList[0]);
+          const found = findStrongEntryInSource(targetDict, activeCode);
+          if (found) {
+            html += `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(found.text)}</div></div>`;
+          } else {
+            const otherHit = dictList.find(s => s.id !== targetDict.id && !!findStrongEntryInSource(s, activeCode));
+            const switchBtn = otherHit
+              ? `<button type="button" class="side-strong-clear" data-switch-sdb-pane="${paneNum}" data-switch-sdb-id="${escapeHtml(otherHit.id)}">${escapeHtml(otherHit.displayName)}에서 보기</button>`
+              : '';
+            html += `<div class="side-strong-miss"><span>${escapeHtml(activeCode)} 항목을 '${escapeHtml(targetDict.displayName)}'에서 찾지 못했어요.</span><span style="display:inline-flex;gap:4px;flex-shrink:0;">${switchBtn}<button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></span></div>`;
+          }
         }
       }
 
@@ -7357,6 +7465,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       if (divSplit) divSplit.classList.toggle('hidden', !isSplit);
       if (paneBottom) paneBottom.classList.toggle('hidden', !isSplit);
+      updateEqualColumnLayout();
 
       renderSidePane({
         paneNum: 1,
