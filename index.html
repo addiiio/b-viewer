@@ -5445,7 +5445,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           compareCount: state.compareCount, layout: state.layout, syncScroll: state.syncScroll,
           compareNames: state.compareIds.map(id => idToName.get(id)).filter(Boolean),
           primaryDocName: idToName.get(state.primaryDocId) || '',
-          sidePanelOpen: state.sidePanelOpen, sideTab: state.sideTab, sideSplit: !!state.sideSplit, sideSplitDir: state.sideSplitDir === 'horizontal' ? 'horizontal' : 'vertical', sideTab2: state.sideTab2, sideSourceId2: state.sideSourceId2 || null,
+          sidePanelOpen: state.sidePanelOpen, sideTab: state.sideTab, sideSplit: !!state.sideSplit, sideSplitDir: state.sideSplitDir === 'horizontal' ? 'horizontal' : 'vertical', sideTab2: state.sideTab2, sideSourceId2: state.sideSourceId2 || null, sidePanes: (state.sources && state.sources.length) ? serializeSidePanesForStorage(state.sidePanes, state.sources) : ((state.savedSession && state.savedSession.sidePanes) || []), activeStrongCode: state.activeStrongCode || '',
           recentSearches: state.recentSearches.slice(0, 5),
           updatedAt: new Date().toISOString()
         };
@@ -6732,6 +6732,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function syncAfterLoad(restore = false) {
+      if (typeof restoreSidePanesAfterLoad === 'function') restoreSidePanesAfterLoad();
       const didRestore = restore ? applySavedSession() : false;
       const docs = getValidSources('bdb');
       if (docs.length && !docs.some(b => b.id === state.primaryDocId)) state.primaryDocId = docs[0].id;
@@ -7600,7 +7601,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!Array.isArray(state.sidePanes)) {
         const sp = (typeof ensureSidePanelPrefsObj === 'function') ? ensureSidePanelPrefsObj() : {};
         if (Array.isArray(sp.panes) && sp.panes.length) {
-          state.sidePanes = normalizeSidePanes(sp.panes);
+          state.sidePanes = (state.sources && state.sources.length)
+            ? restoreSidePanesFromStorage(sp.panes, state.sources)
+            : normalizeSidePanes(sp.panes);
+        } else if (state.savedSession && Array.isArray(state.savedSession.sidePanes) && state.savedSession.sidePanes.length) {
+          state.sidePanes = (state.sources && state.sources.length)
+            ? restoreSidePanesFromStorage(state.savedSession.sidePanes, state.sources)
+            : normalizeSidePanes(state.savedSession.sidePanes);
         } else {
           const initial = [];
           const cdbs = getValidSources('cdb');
@@ -7619,14 +7626,88 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return state.sidePanes;
     }
 
+    function serializeSidePanesForStorage(panes, sources) {
+      const srcById = new Map((sources || []).map(s => [s.id, s]));
+      return (Array.isArray(panes) ? panes : [])
+        .filter(p => p && ['cdb', 'sdb', 'dct'].includes(p.kind))
+        .slice(0, MAX_SIDE_PANES)
+        .map(p => {
+          const src = p.sourceId ? srcById.get(p.sourceId) : null;
+          const key = src
+            ? (typeof getSideSourceKey === 'function' ? getSideSourceKey(src) : (src.name || src.displayName || ''))
+            : (p.sourceKey || '');
+          return {
+            kind: p.kind,
+            sourceKey: key || '',
+            displayName: src ? String(src.displayName || '') : String(p.displayName || '')
+          };
+        });
+    }
+
+    function restoreSidePanesFromStorage(savedPanes, sources) {
+      if (!Array.isArray(savedPanes) || !savedPanes.length) return [];
+      const allOk = (sources || []).filter(s => s && s.status === 'ok');
+      const byKind = kind => {
+        if (kind === 'cdb') return allOk.filter(s => s.kind === 'cdb');
+        if (kind === 'dct') return sortDictSourcesKoFirst(allOk.filter(s => s.kind === 'sdb' && isDictSource(s)));
+        return allOk.filter(s => s.kind === 'sdb').slice().sort((a, b) => (isDictSource(a) ? 1 : 0) - (isDictSource(b) ? 1 : 0));
+      };
+      const out = [];
+      for (const raw of savedPanes) {
+        if (!raw || !['cdb', 'sdb', 'dct'].includes(raw.kind)) continue;
+        const list = byKind(raw.kind);
+        let matched = null;
+        if (raw.sourceKey) {
+          matched = list.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === raw.sourceKey || s.name === raw.sourceKey);
+        }
+        if (!matched && raw.displayName) {
+          matched = list.find(s => String(s.displayName || '') === raw.displayName);
+        }
+        if (!matched && list.length) matched = list[0];
+        out.push({
+          id: _makeSidePaneId(),
+          kind: raw.kind,
+          sourceId: matched ? matched.id : null,
+          sourceKey: matched ? (typeof getSideSourceKey === 'function' ? getSideSourceKey(matched) : matched.name) : (raw.sourceKey || ''),
+          displayName: matched ? String(matched.displayName || '') : (raw.displayName || '')
+        });
+        if (out.length >= MAX_SIDE_PANES) break;
+      }
+      return out;
+    }
+
     function persistSidePanesPrefs() {
+      // Never overwrite saved sidePanes before files are loaded
+      if (!state.sources || !state.sources.length || state.isDemo) return;
       if (typeof ensureSidePanelPrefsObj !== 'function') return;
       const sp = ensureSidePanelPrefsObj();
-      sp.panes = (state.sidePanes || []).map(p => ({ kind: p.kind, sourceId: p.sourceId || null }));
-      sp.splitDir = state.sideSplitDir;
-      sp.scrollSync = state.sideScrollSync !== false;
+      sp.panes = serializeSidePanesForStorage(state.sidePanes, state.sources);
+      sp.splitDir = state.sideSplitDir === 'vertical' ? 'vertical' : 'horizontal';
+      sp.scrollSync = !!state.syncScroll;
       sp.split = (state.sidePanes || []).length >= 2;
+      sp.activeStrongCode = state.activeStrongCode || '';
       if (typeof saveSettings === 'function') saveSettings();
+    }
+
+    function restoreSidePanesAfterLoad() {
+      const sp = (typeof ensureSidePanelPrefsObj === 'function') ? ensureSidePanelPrefsObj() : {};
+      const ss = state.savedSession || {};
+      const savedPanes = (Array.isArray(sp.panes) && sp.panes.length)
+        ? sp.panes
+        : ((Array.isArray(ss.sidePanes) && ss.sidePanes.length) ? ss.sidePanes : null);
+      if (savedPanes && savedPanes.length) {
+        state.sidePanes = restoreSidePanesFromStorage(savedPanes, state.sources);
+        state.sideSplit = state.sidePanes.length >= 2;
+      }
+      if (sp.splitDir === 'horizontal' || sp.splitDir === 'vertical') {
+        state.sideSplitDir = sp.splitDir;
+      } else if (ss.sideSplitDir === 'horizontal' || ss.sideSplitDir === 'vertical') {
+        state.sideSplitDir = ss.sideSplitDir;
+      }
+      const restoredCode = sp.activeStrongCode || ss.activeStrongCode || '';
+      if (restoredCode && Array.isArray(state.sidePanes) && state.sidePanes.some(p => p.kind === 'dct')) {
+        state.activeStrongCode = normalizeStrongCode(restoredCode);
+      }
     }
 
     function _getLastSourceForKind(kind) {
@@ -7937,6 +8018,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.sideSplit = panes.length >= 2;
         renderSidePanel();
       }
+      if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
       persistSidePanesPrefs();
       if (typeof saveSession === 'function') saveSession();
       return true;
@@ -8246,6 +8328,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!state.sidePanelOpen) {
         panelEl.classList.add('hidden');
         updateEqualColumnLayout();
+        if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
         return;
       }
       panelEl.classList.remove('hidden');
