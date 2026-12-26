@@ -2728,8 +2728,14 @@
     }
     .side-verse-card.side-verse-active,
     .side-verse-card.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
+      background: var(--accent-soft) !important;
+      border-color: var(--accent) !important;
+      box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--accent);
+    }
+    .side-verse-card.side-verse-active .side-verse-head,
+    .side-verse-card.active .side-verse-head {
+      color: var(--accent-text) !important;
+      font-weight: 800;
     }
     .side-pane {
       display: flex;
@@ -9371,6 +9377,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const _refElKb = $('currentRefLabel'); if (_refElKb) _refElKb.textContent = `${_bObjKb.abbr} ${state.chapter}:${targetByvVerse}`;
           const _jumpKb = $('inputRefJump'); if (_jumpKb) _jumpKb.value = `${_bObjKb.abbr} ${state.chapter}:${targetByvVerse}`;
           _lastSideSyncVerse = targetByvVerse;
+          _sideSyncLockUntil = Date.now() + 450;
           if (state.sidePanelOpen && state.syncScroll) syncSidePanelToVerse(targetByvVerse, true);
         }
         return true;
@@ -9413,6 +9420,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const _refElKb2 = $('currentRefLabel'); if (_refElKb2) _refElKb2.textContent = `${_bObjKb2.abbr} ${state.chapter}:${targetVerseNum}`;
           const _jumpKb2 = $('inputRefJump'); if (_jumpKb2) _jumpKb2.value = `${_bObjKb2.abbr} ${state.chapter}:${targetVerseNum}`;
           _lastSideSyncVerse = targetVerseNum;
+          _sideSyncLockUntil = Date.now() + 450;
           if (state.sidePanelOpen && state.syncScroll) {
             syncSidePanelToVerse(targetVerseNum, true);
           }
@@ -9428,6 +9436,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function attachScrollSync(paneBody, allBodies) {
       const claimDriver = () => {
         activeSyncDriver = paneBody;
+        _sideSyncLockUntil = 0;
         trimTempSnapPadding(paneBody);
       };
       ['wheel', 'touchstart', 'pointerdown', 'focusin'].forEach(evtName => {
@@ -9479,6 +9488,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('currentRefLabel').textContent = `${bObj.abbr} ${state.chapter}:${v}`;
       const _jumpInp2 = $('inputRefJump'); if (_jumpInp2) _jumpInp2.value = `${bObj.abbr} ${state.chapter}:${v}`;
       _lastSideSyncVerse = v;
+      _sideSyncLockUntil = Date.now() + 500;
       const _curSideKey = `${state.book}|${state.chapter}|${(state.sidePanes || []).map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}`;
       const _wrap = $('sidePanesWrap');
       const _canFastSync = state.sidePanelOpen && _wrap && _lastSidePanelChapterKey === _curSideKey && _wrap.querySelectorAll('.side-pane-card').length === (state.sidePanes || []).length;
@@ -9488,7 +9498,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderSidePanel();
       }
       saveSession();
-      if (doSyncScroll && state.syncScroll) scrollAllToVerse(v, false);
+      if (doSyncScroll && state.syncScroll) {
+        scrollAllToVerse(v, false);
+        // Re-assert side selection after scrollIntoView completes just in case
+        const _reassert = () => {
+          if (state.selectedVerse === v && state.sidePanelOpen) syncSidePanelToVerse(v, true);
+        };
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(_reassert);
+      }
     }
 
     function clampContextMenuPos(x, y, menuW, menuH, vw, vh) {
@@ -10911,6 +10928,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     let _sideSyncRafId = 0;
     let _lastSidePanelChapterKey = '';
     let _lastSideSyncVerse = 0;
+    let _sideSyncLockUntil = 0;
 
     function detectTopVisibleVerse(container) {
       if (!container) return 0;
@@ -10996,6 +11014,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function scheduleSideSyncFromContainer(container) {
       if (!state.sidePanelOpen || !state.syncScroll || !container) return;
+      if (Date.now() < _sideSyncLockUntil) return;
       if (_sideSyncRafId) return;
       const run = () => {
         _sideSyncRafId = 0;
