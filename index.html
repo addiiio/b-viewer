@@ -11578,11 +11578,80 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         closeModal('modalNote'); renderView(); showToast('메모를 지웠어요.');
       });
 
+      const getPrimaryShortcutContainer = () => {
+        const byvEl = $('byverseContainer');
+        if (byvEl && !byvEl.classList.contains('hidden')) return byvEl;
+        const panesEl = $('panesContainer');
+        if (panesEl) {
+          const firstPane = panesEl.querySelector('.pane-scroll');
+          if (firstPane) return firstPane;
+        }
+        return null;
+      };
+
+      const getShortcutMemoVerse = () => {
+        const selected = parseInt(state.selectedVerse, 10);
+        if (Number.isFinite(selected) && selected >= 1) return selected;
+        const topVerse = detectTopVisibleVerse(getPrimaryShortcutContainer());
+        if (Number.isFinite(topVerse) && topVerse >= 1) return topVerse;
+        return 1;
+      };
+
+      const triggerSearchShortcut = () => {
+        if (state.view !== 'reader') return false;
+        const modal = $('modalSearch');
+        const input = $('inputSearchQuery');
+        if (modal && !modal.classList.contains('hidden')) {
+          if (input) {
+            input.focus();
+            try { input.select(); } catch (_) {}
+          }
+          return true;
+        }
+        openModal('modalSearch');
+        setTimeout(() => {
+          const el = $('inputSearchQuery');
+          if (el) {
+            el.focus();
+            try { el.select(); } catch (_) {}
+          }
+        }, 40);
+        return true;
+      };
+
+      const triggerMemoShortcut = () => {
+        if (state.view !== 'reader') return false;
+        const verse = getShortcutMemoVerse();
+        if (!verse || verse < 1) return false;
+        const key = `${state.book}:${state.chapter}:${verse}`;
+        const existingMemos = getVerseMemos(state.bookmarks[key]);
+        if (existingMemos.length > 0) {
+          const firstMemoId = existingMemos[0].id;
+          ensureNotesFolderReadyOrPrompt(() => {
+            state.openNoteKeys.add(key);
+            state.openNotePaneIdx.set(key, 0);
+            getEditingMemoSet(key).add(firstMemoId);
+            syncEditingNoteKeyFlag(key);
+            renderView();
+            focusInlineNoteEditor(key, firstMemoId);
+          });
+        } else {
+          openNoteModal(state.book, state.chapter, verse);
+        }
+        return true;
+      };
+
       window.addEventListener('keydown', e => {
+        if (e.isComposing || e.keyCode === 229) return;
         const target = e.target;
         const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes((target && target.tagName) || '') || !!(target && target.isContentEditable);
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-          e.preventDefault(); if (state.view === 'reader') openModal('modalSearch'); return;
+        const keyLower = (e.key || '').toLowerCase();
+        const modNoAltShift = !e.altKey && !e.shiftKey;
+        if ((e.ctrlKey || e.metaKey) && modNoAltShift && (keyLower === 'k' || keyLower === 'f')) {
+          e.preventDefault(); triggerSearchShortcut(); return;
+        }
+        if (e.ctrlKey && !e.metaKey && modNoAltShift && keyLower === 'm') {
+          e.preventDefault(); triggerMemoShortcut(); return;
         }
         if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
