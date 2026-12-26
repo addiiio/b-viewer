@@ -1793,7 +1793,7 @@
           <div id="bookmarksList" style="display:flex;flex-direction:column;gap:8px;"></div>
           <div id="trashPane" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
             <div class="trash-head-bar">
-              <span>삭제한 메모가 보관됩니다 (30일 경과 시 정리 권장).</span>
+              <span>삭제한 메모는 휴지통에 보관되며 30일 뒤 자동으로 영구 삭제돼요.</span>
               <button id="btnEmptyTrash" type="button" class="btn btn-ghost btn-xs" style="color:var(--err-text);">휴지통 비우기</button>
             </div>
             <div id="trashList" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1917,6 +1917,53 @@
           <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
             <button id="btnJumpConfirmStay" type="button" class="btn btn-soft btn-sm">현재 화면 유지</button>
             <button id="btnJumpConfirmGo" type="button" class="btn btn-primary btn-sm">이동해서 보기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Delete Confirm -->
+    <div id="modalDeleteConfirm" class="modal-backdrop hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <span id="deleteConfirmTitle">메모를 삭제할까요?</span>
+          <button id="btnDeleteConfirmCloseTop" type="button" class="btn btn-soft btn-sm">닫기</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="deleteConfirmText" style="font-size:var(--ui-body);color:var(--text-primary);line-height:1.6;"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button id="btnDeleteConfirmCancel" type="button" class="btn btn-soft btn-sm">취소</button>
+            <button id="btnDeleteConfirmOk" type="button" class="btn btn-primary btn-sm" style="background:var(--err-text,#dc2626);border-color:var(--err-text,#dc2626);color:#fff;">삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Permission Reset Guide -->
+    <div id="modalPermHelp" class="modal-backdrop hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <span>폴더 접근 권한이 차단되었어요</span>
+          <button id="btnPermHelpCloseTop" type="button" class="btn btn-soft btn-sm">닫기</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:var(--ui-body);color:var(--text-primary);line-height:1.6;">
+            브라우저 정책상 한 번 <strong>차단</strong>이 눌리면 앱이 권한 창을 다시 띄울 수 없어요. 아래 방법으로 권한을 <strong>허용</strong>으로 바꿔 주세요.
+          </div>
+          <ol style="margin:0;padding-left:20px;font-size:var(--ui-font);color:var(--text-secondary);line-height:1.65;">
+            <li>주소창 왼쪽 <strong>사이트 정보 아이콘</strong>을 누른 뒤 <strong>파일 수정</strong>(또는 파일 보기·수정)을 <strong>허용</strong>으로 바꾸세요.</li>
+            <li>앱 창으로 열려 있다면 오른쪽 위 <strong>⋮ → 앱 정보 → 사이트 설정</strong>에서 바꿀 수 있어요.</li>
+          </ol>
+          <div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-subtle);">
+            <code id="permHelpUrl" class="font-mono" style="flex:1;min-width:0;font-size:var(--ui-sm);color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">chrome://settings/content/filesystem</code>
+            <button id="btnPermHelpCopyUrl" type="button" class="btn btn-soft btn-xs" style="flex-shrink:0;">주소 복사</button>
+          </div>
+          <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.5;">
+            설정에서 허용으로 바꾼 뒤 아래 버튼을 눌러 다시 연결해 주세요.
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button id="btnPermHelpClose" type="button" class="btn btn-soft btn-sm">닫기</button>
+            <button id="btnPermHelpRetry" type="button" class="btn btn-primary btn-sm">다시 시도</button>
           </div>
         </div>
       </div>
@@ -2296,6 +2343,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       bmTab: 'active',
       noteConflictResolver: null,
       noteJumpResolver: null,
+      deleteConfirmResolver: null,
+      permRetryAction: null,
       notesDirHandle: null,
       notesDirName: '',
       notesPermission: 'unknown', // 'granted' | 'prompt' | 'denied' | 'none' | 'unsupported'
@@ -3331,8 +3380,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.notesDeletedIds = delRes.merged;
         state.notesTrash = mergedTrash;
         state.bookmarks = merged;
-        const anyLocalChanged = changedFromLocal || trashChangedFromLocal || delRes.changedFromLocal;
-        const anyRemoteChanged = changedFromRemote || trashChangedFromRemote || delRes.changedFromRemote;
+        const autoPurged = await purgeExpiredTrashItems({ save: false, cleanupImages: true });
+        const anyLocalChanged = changedFromLocal || trashChangedFromLocal || delRes.changedFromLocal || autoPurged > 0;
+        const autoPurgedRemote = autoPurged > 0;
+        const anyRemoteChanged = changedFromRemote || trashChangedFromRemote || delRes.changedFromRemote || autoPurgedRemote;
         if (anyLocalChanged) saveBookmarksLocalOnly();
         if (anyRemoteChanged) {
           const savedAt = await writeNotesFileToDir(handle, state.bookmarks);
@@ -3357,6 +3408,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return true;
     }
 
+    function getBrowserFsSettingsUrl() {
+      const ua = navigator.userAgent || '';
+      if (/Edg\//i.test(ua)) return 'edge://settings/content/filesystem';
+      return 'chrome://settings/content/filesystem';
+    }
+
+    function openPermHelpModal(retryAction = 'notes') {
+      state.permRetryAction = retryAction;
+      const urlEl = $('permHelpUrl');
+      if (urlEl) urlEl.textContent = getBrowserFsSettingsUrl();
+      openModal('modalPermHelp');
+    }
+
     async function pickNotesFolder() {
       if (!isNotesFsSupported()) {
         showToast('이 브라우저(Safari 등)는 폴더 자동 연결을 지원하지 않아요. [메모 내보내기/가져오기]나 Chrome을 이용해 주세요.');
@@ -3364,16 +3428,31 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       try {
         const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const perm = await queryNotesPermission(handle, false);
+        if (perm === 'denied') {
+          state.notesPermission = 'denied';
+          state.notesSaveState = 'need_perm';
+          renderNotesStatusUI();
+          openPermHelpModal('notes');
+          return false;
+        }
         state.notesDirHandle = handle;
         state.notesDirName = handle.name || '';
         state.notesPermission = 'granted';
         state.notesPromptDismissedThisSession = false;
         await saveHandleKV(NOTES_DIR_HANDLE_KEY, handle);
         await syncNotesWithDirHandle(handle, { announce: true });
-        if (!$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
+        if ($('modalNotesFolder') && !$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
         return true;
       } catch (err) {
         if (err && err.name === 'AbortError') return false;
+        if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+          state.notesPermission = 'denied';
+          state.notesSaveState = 'need_perm';
+          renderNotesStatusUI();
+          openPermHelpModal('notes');
+          return false;
+        }
         showToast('메모 폴더를 지정하지 못했어요.', 'error');
         return false;
       }
@@ -3386,12 +3465,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (perm === 'granted') {
         state.notesPromptDismissedThisSession = false;
         await syncNotesWithDirHandle(state.notesDirHandle, { announce: true });
-        if (!$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
+        if ($('modalNotesFolder') && !$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
         return true;
       }
+      // If existing handle is denied/prompt, open folder picker again to re-request permission
+      const picked = await pickNotesFolder();
+      if (picked) return true;
       state.notesSaveState = 'need_perm';
       renderNotesStatusUI();
-      showToast('메모 폴더 쓰기 권한이 허용되지 않았어요.', 'error');
       return false;
     }
 
@@ -3458,7 +3539,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.notesDeletedIds = delRes.merged;
         state.notesTrash = mergedTrash;
         state.bookmarks = merged;
-        if (changedFromLocal || trashChanged || delRes.changedFromLocal) saveBookmarksLocalOnly();
+        const initPurged = await purgeExpiredTrashItems({ save: false, cleanupImages: true });
+        if (changedFromLocal || trashChanged || delRes.changedFromLocal || initPurged > 0) saveBookmarksLocalOnly();
       } else if (Object.keys(state.bookmarks).length > 0) {
         // Seed IDB backup from existing localStorage notes
         saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks)).catch(() => {});
@@ -6803,7 +6885,29 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return true;
     }
 
-    function deleteSingleInlineMemo(book, chapter, verse, memoId) {
+    function askDeleteConfirm(title, desc, okLabel = '삭제') {
+      return new Promise(resolve => {
+        const modal = $('modalDeleteConfirm');
+        if (!modal) return resolve(false);
+        $('deleteConfirmTitle').textContent = title || '메모를 삭제할까요?';
+        $('deleteConfirmText').textContent = desc || '삭제한 메모는 휴지통으로 이동하며 30일 뒤 자동으로 영구 삭제돼요.';
+        $('btnDeleteConfirmOk').textContent = okLabel || '삭제';
+        state.deleteConfirmResolver = ok => {
+          state.deleteConfirmResolver = null;
+          closeModal('modalDeleteConfirm');
+          resolve(!!ok);
+        };
+        openModal('modalDeleteConfirm');
+      });
+    }
+
+    async function deleteSingleInlineMemo(book, chapter, verse, memoId) {
+      const ok = await askDeleteConfirm(
+        '메모를 삭제할까요?',
+        '삭제한 메모는 휴지통으로 이동하며 30일 뒤 자동으로 영구 삭제돼요.',
+        '삭제'
+      );
+      if (!ok) return false;
       const key = `${book}:${chapter}:${verse}`;
       const moved = moveSingleMemoToTrash(book, chapter, verse, memoId);
       const editSet = state.editingMemoIds.get(key);
@@ -6963,6 +7067,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     async function permanentlyDeleteTrashItem(trashId) {
       const idx = state.notesTrash.findIndex(t => t.trashId === trashId);
       if (idx < 0) return false;
+      const ok = await askDeleteConfirm(
+        '메모를 영구 삭제할까요?',
+        '영구 삭제한 메모는 휴지통에서도 지워지며 다시 복구할 수 없어요.',
+        '영구 삭제'
+      );
+      if (!ok) return false;
       const item = state.notesTrash[idx];
       if (item && item.memoId) state.notesDeletedIds[item.memoId] = new Date().toISOString();
       state.notesTrash.splice(idx, 1);
@@ -6973,8 +7083,57 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return true;
     }
 
+    const TRASH_AUTO_PURGE_DAYS = 30;
+    const TRASH_AUTO_PURGE_MS = TRASH_AUTO_PURGE_DAYS * 86400000;
+
+    function formatTrashRemainLabel(deletedAt, nowMs = Date.now()) {
+      const ts = parseNoteTime(deletedAt);
+      if (!ts) return `${TRASH_AUTO_PURGE_DAYS}일 뒤 자동 삭제`;
+      const remainMs = TRASH_AUTO_PURGE_MS - (nowMs - ts);
+      if (remainMs <= 86400000) return '곧 자동 삭제';
+      const remainDays = Math.ceil(remainMs / 86400000);
+      return `${remainDays}일 뒤 자동 삭제`;
+    }
+
+    async function purgeExpiredTrashItems({ save = true, cleanupImages = true } = {}) {
+      if (!Array.isArray(state.notesTrash) || state.notesTrash.length === 0) return 0;
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+      const kept = [];
+      let purgedCount = 0;
+      let backfilled = false;
+      for (const item of state.notesTrash) {
+        if (!item) continue;
+        const ts = parseNoteTime(item.deletedAt);
+        if (!ts) {
+          item.deletedAt = nowIso;
+          backfilled = true;
+          kept.push(item);
+          continue;
+        }
+        if (nowMs - ts >= TRASH_AUTO_PURGE_MS) {
+          if (item.memoId) state.notesDeletedIds[item.memoId] = nowIso;
+          purgedCount++;
+        } else {
+          kept.push(item);
+        }
+      }
+      if (purgedCount > 0 || backfilled) {
+        state.notesTrash = kept;
+        if (save) saveBookmarks({ immediate: true });
+        if (cleanupImages && purgedCount > 0) await cleanupUnusedNoteImages();
+      }
+      return purgedCount;
+    }
+
     async function emptyNotesTrash() {
       if (!state.notesTrash.length) return false;
+      const ok = await askDeleteConfirm(
+        '휴지통을 비울까요?',
+        `휴지통의 메모 ${state.notesTrash.length}건이 모두 영구 삭제되며 다시 복구할 수 없어요.`,
+        '비우기'
+      );
+      if (!ok) return false;
       const now = new Date().toISOString();
       for (const item of state.notesTrash) {
         if (item && item.memoId) state.notesDeletedIds[item.memoId] = now;
@@ -7611,14 +7770,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const del = document.createElement('button');
             del.className = 'btn btn-soft btn-xs';
             del.textContent = '삭제';
-            del.addEventListener('click', () => {
+            del.addEventListener('click', async () => {
+              const ok = await askDeleteConfirm(
+                memos.length > 0 ? '메모를 삭제할까요?' : '북마크를 삭제할까요?',
+                memos.length > 0
+                  ? '삭제한 메모는 휴지통으로 이동하며 30일 뒤 자동으로 영구 삭제돼요.'
+                  : '이 구절의 북마크를 목록에서 제거할까요?',
+                '삭제'
+              );
+              if (!ok) return;
               const k = `${item.book}:${item.chapter}:${item.verse}`;
               if (memos.length > 0) moveNoteToTrash(item.book, item.chapter, item.verse);
               delete state.bookmarks[k];
-              saveBookmarks();
+              saveBookmarks({ immediate: true });
               renderBookmarksModal();
               renderView();
-              showToast('메모를 휴지통으로 옮겼어요.');
+              showToast(memos.length > 0 ? '메모를 휴지통으로 옮겼어요.' : '북마크를 지웠어요.');
             });
             card.append(left, del);
             bmList.appendChild(card);
@@ -7646,7 +7813,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             title.innerHTML = `${escapeHtml(bObj?.name || '')} ${item.chapter}:${item.verse}${ageDays >= 30 ? '<span class="trash-old-badge">30일 경과</span>' : ''}`;
             const time = document.createElement('span');
             time.style.cssText = 'font-size:var(--ui-sm);color:var(--text-muted);';
-            time.textContent = formatTrashDate(item.deletedAt);
+            time.textContent = `${formatTrashDate(item.deletedAt)} · ${formatTrashRemainLabel(item.deletedAt)}`;
             head.append(title, time);
 
             const prev = document.createElement('div');
@@ -7722,7 +7889,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         try {
           const handle = await window.showDirectoryPicker({ mode: 'read' });
           await saveRecentDirHandle(handle); await readDirectoryHandle(handle); return;
-        } catch (err) { if (err && err.name === 'AbortError') return; }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+            openPermHelpModal('content');
+            return;
+          }
+        }
       }
       const inp = $('inputFolder');
       if (inp) {
@@ -7912,7 +8085,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _tabBmActive = $('tabBmActive');
       if (_tabBmActive) _tabBmActive.addEventListener('click', () => { state.bmTab = 'active'; renderBookmarksModal(); });
       const _tabBmTrash = $('tabBmTrash');
-      if (_tabBmTrash) _tabBmTrash.addEventListener('click', () => { state.bmTab = 'trash'; renderBookmarksModal(); });
+      if (_tabBmTrash) _tabBmTrash.addEventListener('click', async () => { state.bmTab = 'trash'; await purgeExpiredTrashItems(); renderBookmarksModal(); });
       const _btnEmptyTrash = $('btnEmptyTrash');
       if (_btnEmptyTrash) _btnEmptyTrash.addEventListener('click', () => emptyNotesTrash());
 
@@ -7925,6 +8098,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _bjTop = $('btnJumpConfirmStayTop'); if (_bjTop) _bjTop.addEventListener('click', () => _resolveJump(false));
       const _bjStay = $('btnJumpConfirmStay'); if (_bjStay) _bjStay.addEventListener('click', () => _resolveJump(false));
       const _bjGo = $('btnJumpConfirmGo'); if (_bjGo) _bjGo.addEventListener('click', () => _resolveJump(true));
+      const _resolveDel = ok => { if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(ok); };
+      const _bdTop = $('btnDeleteConfirmCloseTop'); if (_bdTop) _bdTop.addEventListener('click', () => _resolveDel(false));
+      const _bdCan = $('btnDeleteConfirmCancel'); if (_bdCan) _bdCan.addEventListener('click', () => _resolveDel(false));
+      const _bdOk = $('btnDeleteConfirmOk'); if (_bdOk) _bdOk.addEventListener('click', () => _resolveDel(true));
+      const _bdModal = $('modalDeleteConfirm'); if (_bdModal) _bdModal.addEventListener('click', e => { if (e.target === _bdModal) _resolveDel(false); });
+      const _closePermHelp = () => closeModal('modalPermHelp');
+      const _bpTop = $('btnPermHelpCloseTop'); if (_bpTop) _bpTop.addEventListener('click', _closePermHelp);
+      const _bpCls = $('btnPermHelpClose'); if (_bpCls) _bpCls.addEventListener('click', _closePermHelp);
+      const _bpCopy = $('btnPermHelpCopyUrl'); if (_bpCopy) _bpCopy.addEventListener('click', () => copyText(getBrowserFsSettingsUrl(), '설정 주소를 복사했어요. 주소창에 붙여 넣어 주세요.'));
+      const _bpRetry = $('btnPermHelpRetry'); if (_bpRetry) _bpRetry.addEventListener('click', () => {
+        const act = state.permRetryAction || 'notes';
+        closeModal('modalPermHelp');
+        if (act === 'content') pickFolderSmart();
+        else reconnectNotesPermission();
+      });
+      const _bpModal = $('modalPermHelp'); if (_bpModal) _bpModal.addEventListener('click', e => { if (e.target === _bpModal) _closePermHelp(); });
       const _btnShareRedl = $('btnShareGuideRedownload');
       if (_btnShareRedl) _btnShareRedl.addEventListener('click', () => {
         const last = window._lastSharedNoteFile;
@@ -8203,8 +8392,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!cur.note && !cur.bookmarked) delete state.bookmarks[key]; else state.bookmarks[key] = cur;
         saveBookmarks(); closeModal('modalNote'); renderView(); showToast('메모를 저장했어요.', 'ok');
       });
-      $('btnDeleteNote').addEventListener('click', () => {
+      $('btnDeleteNote').addEventListener('click', async () => {
         if (!state.noteTarget) return;
+        const ok = await askDeleteConfirm(
+          '메모를 삭제할까요?',
+          '삭제한 메모는 휴지통으로 이동하며 30일 뒤 자동으로 영구 삭제돼요.',
+          '삭제'
+        );
+        if (!ok) return;
         const key = `${state.noteTarget.book}:${state.noteTarget.chapter}:${state.noteTarget.verse}`;
         if (state.bookmarks[key]) { state.bookmarks[key].note = ''; if (!state.bookmarks[key].bookmarked) delete state.bookmarks[key]; saveBookmarks({ immediate: true }); }
         closeModal('modalNote'); renderView(); showToast('메모를 지웠어요.');
@@ -8216,7 +8411,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault(); if (state.view === 'reader') openModal('modalSearch'); return;
         }
-        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalFiles'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
