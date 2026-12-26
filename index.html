@@ -4213,7 +4213,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       sideTab: 'cdb',
       sideSourceId: null,
       sideSplit: false,
-      sideSplitDir: 'vertical',
+      sideSplitDir: 'horizontal',
       sideScrollSync: true,
       sideTab2: 'sdb',
       sideSourceId2: null,
@@ -4328,7 +4328,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             state.sideTab = cur.tab1;
             state.sideTab2 = cur.tab2;
             state.sideSplit = cur.split;
-            state.sideSplitDir = cur.splitDir || 'vertical';
+            state.sideSplitDir = cur.splitDir || 'horizontal';
             state.sideScrollSync = cur.scrollSync !== false;
           }
         }
@@ -9069,17 +9069,49 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
 
+    function saveCompareSlotPref(slotIdx, docId) {
+      if (slotIdx < 0 || slotIdx > 3 || !docId) return;
+      const doc = (state.sources || []).find(d => d && d.id === docId);
+      if (!doc) return;
+      if (!state.settings.lastCompareSlots || typeof state.settings.lastCompareSlots !== 'object') {
+        state.settings.lastCompareSlots = {};
+      }
+      const key = doc.name || doc.displayName || doc.id;
+      if (key) {
+        state.settings.lastCompareSlots[String(slotIdx)] = key;
+        if (typeof saveSettings === 'function') saveSettings();
+      }
+    }
+
+    function getSavedCompareDocForSlot(slotIdx, docs, excludeIds) {
+      const map = state.settings && state.settings.lastCompareSlots;
+      if (!map || typeof map !== 'object') return null;
+      const savedKey = map[String(slotIdx)];
+      if (!savedKey) return null;
+      return docs.find(d =>
+        !(excludeIds && excludeIds.includes(d.id)) &&
+        (d.name === savedKey || d.displayName === savedKey || d.id === savedKey)
+      ) || null;
+    }
+
     function ensureCompareSlots() {
       const docs = getValidSources('bdb');
       if (!docs.length) { state.compareIds = []; return; }
       const target = Math.max(1, Math.min(4, state.compareCount));
       state.compareIds = state.compareIds.filter(id => docs.some(d => d.id === id));
       if (!state.compareIds.length) state.compareIds.push(state.primaryDocId || docs[0].id);
+      if (state.compareIds.length > target) {
+        for (let i = 0; i < state.compareIds.length; i++) {
+          saveCompareSlotPref(i, state.compareIds[i]);
+        }
+        state.compareIds = state.compareIds.slice(0, target);
+      }
       while (state.compareIds.length < target && docs.length > state.compareIds.length) {
-        const next = docs.find(d => !state.compareIds.includes(d.id));
+        const nextIdx = state.compareIds.length;
+        const saved = getSavedCompareDocForSlot(nextIdx, docs, state.compareIds);
+        const next = saved || docs.find(d => !state.compareIds.includes(d.id));
         if (next) state.compareIds.push(next.id); else break;
       }
-      if (state.compareIds.length > target) state.compareIds = state.compareIds.slice(0, target);
       if (state.compareIds.length) state.primaryDocId = state.compareIds[0];
     }
 
@@ -9717,6 +9749,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (d.id === doc.id) o.selected = true; sel.appendChild(o);
           });
           sel.addEventListener('change', () => {
+            saveCompareSlotPref(idx, sel.value);
             if (state.compareCount === 1) state.primaryDocId = sel.value;
             else { state.compareIds[idx] = sel.value; if (idx === 0) state.primaryDocId = sel.value; }
             renderToolbar(); renderView(); saveSession();
@@ -10069,7 +10102,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           mainCols = 1;
         }
       }
-      const openCount = Array.isArray(state.sidePanes) ? state.sidePanes.length : (state.sideSplit ? 2 : 1);
+      const openCount = Array.isArray(state.sidePanes) ? normalizeSidePanes(state.sidePanes).length : (state.sideSplit ? 2 : 1);
       const isSideOpen = !!state.sidePanelOpen && openCount > 0 && sideEl && !sideEl.classList.contains('hidden');
       const ratios = computeSidePaneFlex(mainCols, isSideOpen, openCount, state.sideSplitDir || 'horizontal');
       const isStackedBottom = document.body.classList.contains('side-pos-bottom');
@@ -10107,9 +10140,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function normalizeSidePanes(rawPanes) {
       const valid = [];
+      const seenKinds = new Set();
       if (Array.isArray(rawPanes)) {
         for (const p of rawPanes) {
           if (!p || !['cdb', 'sdb', 'dct'].includes(p.kind)) continue;
+          if (seenKinds.has(p.kind)) continue;
+          seenKinds.add(p.kind);
           valid.push({
             id: p.id || _makeSidePaneId(),
             kind: p.kind,
@@ -10310,15 +10346,34 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function addSidePane(kind, preferredSourceId = null) {
       if (!['cdb', 'sdb', 'dct'].includes(kind)) return false;
       const panes = ensureSidePanesInitialized();
-      if (state.sidePanelOpen && panes.length >= MAX_SIDE_PANES) {
+      const deduped = normalizeSidePanes(panes);
+      if (deduped.length !== panes.length) {
+        state.sidePanes = deduped;
+      }
+      const curPanes = state.sidePanes;
+      const existIdx = curPanes.findIndex(p => p.kind === kind);
+      if (existIdx >= 0) {
+        if (preferredSourceId) {
+          const picked = _pickDefaultSourceForKind(kind, preferredSourceId, new Set());
+          if (picked) curPanes[existIdx].sourceId = picked.id;
+        }
+        state.sidePanelOpen = true;
+        state.sideSplit = curPanes.length >= 2;
+        if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+        persistSidePanesPrefs();
+        renderSidePanel();
+        if (typeof saveSession === 'function') saveSession();
+        return false;
+      }
+      if (state.sidePanelOpen && curPanes.length >= MAX_SIDE_PANES) {
         showToast('보조 창은 최대 3단까지 열 수 있어요. 필요 없는 창의 × 버튼을 눌러 닫아 주세요.');
         return false;
       }
-      const used = new Set(panes.map(p => p.sourceId).filter(Boolean));
+      const used = new Set(curPanes.map(p => p.sourceId).filter(Boolean));
       const picked = _pickDefaultSourceForKind(kind, preferredSourceId, used);
-      panes.push({ id: _makeSidePaneId(), kind, sourceId: picked ? picked.id : null });
+      curPanes.push({ id: _makeSidePaneId(), kind, sourceId: picked ? picked.id : null });
       state.sidePanelOpen = true;
-      state.sideSplit = panes.length >= 2;
+      state.sideSplit = curPanes.length >= 2;
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       persistSidePanesPrefs();
       renderSidePanel();
@@ -10528,27 +10583,30 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function toggleSidePaneKind(kind) {
-      const panes = ensureSidePanesInitialized();
+      const rawPanes = ensureSidePanesInitialized();
+      const panes = normalizeSidePanes(rawPanes);
+      state.sidePanes = panes;
       if (state.sidePanelOpen) {
-        let lastIdx = -1;
-        for (let i = panes.length - 1; i >= 0; i--) {
-          if (panes[i].kind === kind) { lastIdx = i; break; }
-        }
-        if (lastIdx >= 0) {
-          closeSidePaneAt(lastIdx);
+        const hitIdx = panes.findIndex(p => p.kind === kind);
+        if (hitIdx >= 0) {
+          closeSidePaneAt(hitIdx);
           syncMoreSideToggleButtons();
-          return { action: 'closed', kind, idx: lastIdx };
+          return { action: 'closed', kind, idx: hitIdx };
         }
       }
       const ok = addSidePane(kind);
       syncMoreSideToggleButtons();
-      return { action: ok ? 'opened' : 'blocked', kind };
+      return { action: ok ? 'opened' : 'reused', kind };
     }
 
     function closeSidePaneAt(idx) {
       const panes = ensureSidePanesInitialized();
       if (idx < 0 || idx >= panes.length) return false;
       const removed = panes.splice(idx, 1)[0];
+      if (removed && removed.kind && removed.sourceId) {
+        const _srcObj = (state.sources || []).find(s => s && s.id === removed.sourceId);
+        if (_srcObj) _setLastSourceForKind(removed.kind, _srcObj);
+      }
       if (removed && removed.kind === 'dct' && !panes.some(p => p.kind === 'dct')) {
         state.activeStrongCode = '';
       }
