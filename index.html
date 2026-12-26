@@ -737,16 +737,80 @@
     }
     .ctx-item:hover { background: var(--bg-hover); }
     .ctx-sep { height: 1px; background: var(--border-color); margin: 3px 4px; }
-    .note-inline {
-      margin: 4px 0 0 0.4em;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: var(--warn-bg);
+    .note-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      vertical-align: middle;
+      margin: 0 4px 1px 0;
+      padding: 1px 5px;
+      border-radius: 999px;
       border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
       color: var(--warn-text);
-      font-size: var(--ui-body);
-      line-height: 1.55;
-      white-space: pre-line;
+      font-size: 0.72em;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .note-badge-btn:hover { filter: brightness(0.95); }
+    .note-badge-btn:active { transform: scale(0.95); }
+    .notes-status-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: var(--ui-sm);
+    }
+    .notes-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .notes-status-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 0;
+    }
+    .notes-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text-muted);
+    }
+    .notes-status-dot.ok { background: var(--resume); }
+    .notes-status-dot.warn { background: #d97706; }
+    .notes-status-dot.err { background: #dc2626; }
+    .notes-status-dot.saving { background: var(--accent); }
+    .notes-status-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .notes-status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      font-size: var(--ui-sm);
+      color: var(--text-secondary);
     }
 
     /* Verse-by-verse grouped mode */
@@ -978,7 +1042,7 @@
       .tb-sep { display: none; }
       .picker-layout { grid-template-columns: 1fr; }
       .verse-line { padding-left: 0; text-indent: 0; }
-      .note-inline { margin-left: 0; }
+      .note-badge-btn { margin: 0 3px 1px 0; padding: 1px 4px; }
     }
   </style>
 </head>
@@ -1104,6 +1168,7 @@
               <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
+              <button id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
               <button id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
               <div class="menu-divider"></div>
@@ -1252,7 +1317,10 @@
           <span>북마크 · 메모</span>
           <button data-close-modal="modalBookmarks" class="btn btn-soft btn-sm">닫기</button>
         </div>
-        <div id="bookmarksList" class="modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div id="notesFolderBarBookmarks" class="notes-status-box"></div>
+          <div id="bookmarksList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
       </div>
     </div>
 
@@ -1264,6 +1332,7 @@
           <button data-close-modal="modalNote" class="btn btn-soft btn-sm">닫기</button>
         </div>
         <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="notesFolderBarNote" class="notes-status-line"></div>
           <textarea id="textareaNote" rows="5" placeholder="여기에 메모를 적어 두세요." style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--text-primary);font-size:var(--ui-body);line-height:1.55;"></textarea>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <button id="btnDeleteNote" class="btn btn-ghost btn-sm" style="color:var(--err-text);">지우기</button>
@@ -1272,6 +1341,22 @@
               <button id="btnSaveNote" class="btn btn-primary btn-sm">저장</button>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: Notes Folder Setup -->
+    <div id="modalNotesFolder" class="modal-backdrop hidden">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <span>메모 폴더 설정</span>
+          <button id="btnCloseNotesFolderModal" class="btn btn-soft btn-sm">닫기</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div id="notesFolderModalDesc" style="font-size:var(--ui-body);color:var(--text-secondary);line-height:1.6;"></div>
+          <div id="notesFolderModalStatus" class="notes-status-box"></div>
+          <div id="notesFolderModalActions" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <input id="inputNotesImport" type="file" accept=".json,application/json" class="hidden" />
         </div>
       </div>
     </div>
@@ -1612,6 +1697,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     };
     const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
+    const NOTES_FILE_NAME = 'b-viewer-notes.json';
+    const NOTES_DIR_HANDLE_KEY = 'notesDir';
+    const NOTES_IDB_BACKUP_KEY = 'notesBackup';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
     const STORAGE_KEY_NAMES = 'b_viewer_custom_names_v1';
     const SQLJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
@@ -1636,6 +1724,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       noteTarget: null,
       settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto' },
       bookmarks: {},
+      notesDirHandle: null,
+      notesDirName: '',
+      notesPermission: 'unknown', // 'granted' | 'prompt' | 'denied' | 'none' | 'unsupported'
+      notesSaveState: 'local',    // 'local' | 'saving' | 'saved' | 'need_perm' | 'err'
+      notesLastSavedAt: '',
+      notesLastError: '',
+      notesPendingAction: null,
+      notesPromptDismissedThisSession: false,
       customNames: {},
       savedSession: null,
       recentSearches: [],
@@ -1731,7 +1827,554 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function saveSettings() { try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {} }
-    function saveBookmarks() { try { localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(state.bookmarks)); } catch (_) {} }
+    let _notesSaveTimer = null;
+    let _notesWriteChain = Promise.resolve();
+
+    function isNotesFsSupported() {
+      return typeof window.showDirectoryPicker === 'function';
+    }
+
+    function normalizeNoteEntry(key, item) {
+      if (!item || typeof item !== 'object') return null;
+      let book = Number(item.book);
+      let chapter = Number(item.chapter);
+      let verse = Number(item.verse);
+      if ((!book || !chapter || !verse) && typeof key === 'string') {
+        const m = key.match(/^(\d+):(\d+):(\d+)$/);
+        if (m) { book = +m[1]; chapter = +m[2]; verse = +m[3]; }
+      }
+      if (!book || !chapter || !verse) return null;
+      const bookmarked = !!item.bookmarked;
+      const note = typeof item.note === 'string' ? item.note : '';
+      if (!bookmarked && !note) return null;
+      const updatedAt = typeof item.updatedAt === 'string' && item.updatedAt ? item.updatedAt : '';
+      return { book, chapter, verse, bookmarked, note, updatedAt };
+    }
+
+    function normalizeBookmarksMap(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      const src = (raw.format === 'b-viewer-notes' && raw.items && typeof raw.items === 'object')
+        ? raw.items
+        : raw;
+      for (const [k, v] of Object.entries(src)) {
+        const norm = normalizeNoteEntry(k, v);
+        if (norm) out[`${norm.book}:${norm.chapter}:${norm.verse}`] = norm;
+      }
+      return out;
+    }
+
+    function parseNoteTime(iso) {
+      const t = Date.parse(iso || '');
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    function mergeBookmarksMaps(localRaw, remoteRaw) {
+      const localMap = normalizeBookmarksMap(localRaw);
+      const remoteMap = normalizeBookmarksMap(remoteRaw);
+      const merged = {};
+      const keys = new Set([...Object.keys(localMap), ...Object.keys(remoteMap)]);
+      let changedFromLocal = false;
+      let changedFromRemote = false;
+
+      for (const k of keys) {
+        const l = localMap[k];
+        const r = remoteMap[k];
+        if (l && !r) {
+          merged[k] = l;
+          changedFromRemote = true;
+        } else if (!l && r) {
+          merged[k] = r;
+          changedFromLocal = true;
+        } else if (l && r) {
+          const lt = parseNoteTime(l.updatedAt);
+          const rt = parseNoteTime(r.updatedAt);
+          if (rt > lt || (rt === lt && String(r.updatedAt || '') > String(l.updatedAt || ''))) {
+            merged[k] = r;
+            if (l.note !== r.note || l.bookmarked !== r.bookmarked || l.updatedAt !== r.updatedAt) changedFromLocal = true;
+          } else {
+            merged[k] = l;
+            if (l.note !== r.note || l.bookmarked !== r.bookmarked || l.updatedAt !== r.updatedAt) changedFromRemote = true;
+          }
+        }
+      }
+      return { merged, changedFromLocal, changedFromRemote };
+    }
+
+    function buildNotesPayload(map = state.bookmarks) {
+      return {
+        app: 'B 뷰어',
+        format: 'b-viewer-notes',
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        items: normalizeBookmarksMap(map)
+      };
+    }
+
+    async function saveHandleKV(key, val) {
+      let db = null;
+      try {
+        db = await openHandleDB();
+        if (!db.objectStoreNames.contains('handles')) return false;
+        return await new Promise(res => {
+          try {
+            const tx = db.transaction('handles', 'readwrite');
+            if (val === undefined || val === null) tx.objectStore('handles').delete(key);
+            else tx.objectStore('handles').put(val, key);
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => res(false);
+            tx.onabort = () => res(false);
+          } catch (_) { res(false); }
+        });
+      } catch (_) { return false; }
+      finally { closeDbSafe(db); }
+    }
+
+    async function loadHandleKV(key) {
+      let db = null;
+      try {
+        db = await openHandleDB();
+        if (!db.objectStoreNames.contains('handles')) return null;
+        return await new Promise(res => {
+          try {
+            const tx = db.transaction('handles', 'readonly');
+            const req = tx.objectStore('handles').get(key);
+            req.onsuccess = () => res(req.result ?? null);
+            req.onerror = () => res(null);
+          } catch (_) { res(null); }
+        });
+      } catch (_) { return null; }
+      finally { closeDbSafe(db); }
+    }
+
+    function saveBookmarksLocalOnly() {
+      try { localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(state.bookmarks)); } catch (_) {}
+      saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks)).catch(() => {});
+    }
+
+    async function queryNotesPermission(handle, request = false) {
+      if (!handle) return 'none';
+      try {
+        if (typeof handle.queryPermission === 'function') {
+          const q = await handle.queryPermission({ mode: 'readwrite' });
+          if (q === 'granted') return 'granted';
+          if (!request) return q || 'prompt';
+        }
+        if (request && typeof handle.requestPermission === 'function') {
+          const r = await handle.requestPermission({ mode: 'readwrite' });
+          return r || 'denied';
+        }
+        return 'granted';
+      } catch (_) {
+        return 'denied';
+      }
+    }
+
+    async function readNotesFileFromDir(handle) {
+      try {
+        const fh = await handle.getFileHandle(NOTES_FILE_NAME, { create: false });
+        const file = await fh.getFile();
+        const text = await file.text();
+        if (!text.trim()) return { exists: true, data: {}, error: null };
+        const parsed = JSON.parse(text);
+        return { exists: true, data: normalizeBookmarksMap(parsed), error: null };
+      } catch (err) {
+        if (err && (err.name === 'NotFoundError' || err.name === 'TypeMismatchError')) {
+          return { exists: false, data: {}, error: null };
+        }
+        return { exists: false, data: {}, error: err };
+      }
+    }
+
+    async function writeNotesFileToDir(handle, map = state.bookmarks) {
+      const payload = buildNotesPayload(map);
+      const jsonText = JSON.stringify(payload, null, 2);
+      const run = async () => {
+        const fh = await handle.getFileHandle(NOTES_FILE_NAME, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(jsonText);
+        await writable.close();
+        return payload.updatedAt;
+      };
+      const p = _notesWriteChain.then(run, run);
+      _notesWriteChain = p.catch(() => {});
+      return p;
+    }
+
+    function formatShortTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function getNotesStatusInfo() {
+      const supported = isNotesFsSupported();
+      if (!supported) {
+        return {
+          dot: 'warn',
+          shortText: '로컬 저장됨 (폴더 기능 미지원 브라우저)',
+          detailText: '이 브라우저는 직접 폴더 접근을 지원하지 않아 기기 내부 저장소(IndexedDB)에 안전하게 저장됩니다. 메모 내보내기로 백업해 두세요.'
+        };
+      }
+      if (!state.notesDirHandle) {
+        return {
+          dot: 'off',
+          shortText: '폴더 미지정 (임시 로컬 저장)',
+          detailText: '아직 메모 폴더가 지정되지 않았습니다. 브라우저 데이터 삭제에 대비해 별도 폴더(b-viewer-notes.json)를 지정해 보세요.'
+        };
+      }
+      const name = state.notesDirName || state.notesDirHandle.name || '메모 폴더';
+      if (state.notesPermission !== 'granted') {
+        return {
+          dot: 'warn',
+          shortText: `권한 필요 (${name})`,
+          detailText: `저장된 메모 폴더(${name})에 다시 접근하려면 쓰기 권한 허용이 필요합니다.`
+        };
+      }
+      if (state.notesSaveState === 'saving') {
+        return {
+          dot: 'saving',
+          shortText: `폴더 연결됨 (${name}) · 저장 중...`,
+          detailText: `${name}/${NOTES_FILE_NAME}에 자동 저장하고 있습니다.`
+        };
+      }
+      if (state.notesSaveState === 'err') {
+        return {
+          dot: 'err',
+          shortText: `저장 오류 (${name})`,
+          detailText: state.notesLastError || `${NOTES_FILE_NAME} 저장 중 문제가 생겼습니다. 로컬에는 보관되어 있습니다.`
+        };
+      }
+      const t = formatShortTime(state.notesLastSavedAt);
+      return {
+        dot: 'ok',
+        shortText: `폴더 연결됨 (${name}) · 저장됨${t ? ' ' + t : ''}`,
+        detailText: `${name}/${NOTES_FILE_NAME}에 변경 즉시 자동 저장됩니다.`
+      };
+    }
+
+    function renderNotesStatusUI() {
+      const info = getNotesStatusInfo();
+      const supported = isNotesFsSupported();
+
+      const bmBar = $('notesFolderBarBookmarks');
+      if (bmBar) {
+        const btns = [];
+        if (supported) {
+          if (state.notesDirHandle && state.notesPermission !== 'granted') {
+            btns.push('<button type="button" class="btn btn-primary btn-xs" data-notes-act="reconnect">권한 허용</button>');
+          }
+          btns.push(`<button type="button" class="btn btn-soft btn-xs" data-notes-act="pick">${state.notesDirHandle ? '폴더 변경' : '폴더 지정'}</button>`);
+          if (state.notesDirHandle) {
+            btns.push('<button type="button" class="btn btn-ghost btn-xs" data-notes-act="disconnect">연결 해제</button>');
+          }
+        }
+        btns.push('<button type="button" class="btn btn-soft btn-xs" data-notes-act="export">메모 내보내기</button>');
+        btns.push('<button type="button" class="btn btn-soft btn-xs" data-notes-act="import">메모 가져오기</button>');
+
+        bmBar.innerHTML =
+          `<div class="notes-status-row"><span class="notes-status-label"><span class="notes-status-dot ${info.dot}"></span><span>${escapeHtml(info.shortText)}</span></span></div>` +
+          `<div class="notes-status-actions">${btns.join('')}</div>`;
+      }
+
+      const noteBar = $('notesFolderBarNote');
+      if (noteBar) {
+        let actionBtn = '';
+        if (supported && state.notesDirHandle && state.notesPermission !== 'granted') {
+          actionBtn = '<button type="button" class="btn btn-primary btn-xs" data-notes-act="reconnect">권한 허용</button>';
+        } else if (supported && !state.notesDirHandle) {
+          actionBtn = '<button type="button" class="btn btn-soft btn-xs" data-notes-act="open-folder-modal">폴더 지정</button>';
+        } else {
+          actionBtn = '<button type="button" class="btn btn-ghost btn-xs" data-notes-act="open-folder-modal">관리</button>';
+        }
+        noteBar.innerHTML =
+          `<span class="notes-status-label"><span class="notes-status-dot ${info.dot}"></span><span>${escapeHtml(info.shortText)}</span></span>${actionBtn}`;
+      }
+
+      const modalDesc = $('notesFolderModalDesc');
+      const modalStatus = $('notesFolderModalStatus');
+      const modalActions = $('notesFolderModalActions');
+      if (modalDesc && modalStatus && modalActions) {
+        if (supported) {
+          modalDesc.textContent = `브라우저 데이터를 지워도 메모가 안전하게 남도록 별도 메모 폴더의 ${NOTES_FILE_NAME} 파일에 자동 저장할 수 있습니다. 기존 파일이 있는 폴더를 고르면 자동으로 불러와 최신 내용 기준으로 병합합니다.`;
+        } else {
+          modalDesc.textContent = `현재 브라우저(예: Safari·일부 태블릿)는 직접 폴더 저장을 지원하지 않습니다. 메모는 기기 내부 저장소(IndexedDB)에 자동 보관되며, 아래 버튼으로 언제든 메모 파일로 백업·복원할 수 있습니다.`;
+        }
+
+        modalStatus.innerHTML =
+          `<div class="notes-status-row"><span class="notes-status-label"><span class="notes-status-dot ${info.dot}"></span><span>${escapeHtml(info.shortText)}</span></span></div>` +
+          `<div style="color:var(--text-secondary);line-height:1.5;">${escapeHtml(info.detailText)}</div>`;
+
+        const actHtml = [];
+        if (supported) {
+          if (state.notesDirHandle && state.notesPermission !== 'granted') {
+            actHtml.push('<button type="button" class="btn btn-primary" style="width:100%;" data-notes-act="reconnect">🔓 저장된 메모 폴더 권한 다시 허용</button>');
+          }
+          actHtml.push(`<button type="button" class="btn ${(!state.notesDirHandle || state.notesPermission === 'granted') ? 'btn-primary' : 'btn-soft'}" style="width:100%;" data-notes-act="pick">📁 ${state.notesDirHandle ? '다른 메모 폴더로 변경' : '기존 메모 폴더 선택 / 새 위치 지정'}</button>`);
+          if (state.notesDirHandle) {
+            actHtml.push('<button type="button" class="btn btn-soft" style="width:100%;" data-notes-act="disconnect">연결 해제 (로컬 저장만 유지)</button>');
+          }
+        }
+        actHtml.push('<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-soft flex-1" data-notes-act="export">📤 메모 내보내기</button>' +
+          '<button type="button" class="btn btn-soft flex-1" data-notes-act="import">📥 메모 가져오기 (병합)</button>' +
+          '</div>');
+        if (state.notesPendingAction) {
+          actHtml.push('<button type="button" class="btn btn-ghost" style="width:100%;" data-notes-act="skip-for-now">나중에 하기 (지금은 로컬에만 저장)</button>');
+        }
+        modalActions.innerHTML = actHtml.join('');
+      }
+    }
+
+    async function flushNotesFileSave() {
+      if (_notesSaveTimer) { clearTimeout(_notesSaveTimer); _notesSaveTimer = null; }
+      saveBookmarksLocalOnly();
+      if (!state.notesDirHandle || !isNotesFsSupported()) {
+        state.notesSaveState = 'local';
+        renderNotesStatusUI();
+        return false;
+      }
+      const perm = await queryNotesPermission(state.notesDirHandle, false);
+      state.notesPermission = perm;
+      if (perm !== 'granted') {
+        state.notesSaveState = 'need_perm';
+        renderNotesStatusUI();
+        return false;
+      }
+      try {
+        state.notesSaveState = 'saving';
+        renderNotesStatusUI();
+        const savedAt = await writeNotesFileToDir(state.notesDirHandle, state.bookmarks);
+        state.notesSaveState = 'saved';
+        state.notesLastSavedAt = savedAt;
+        state.notesLastError = '';
+        renderNotesStatusUI();
+        return true;
+      } catch (err) {
+        state.notesSaveState = 'err';
+        state.notesLastError = err?.message || '파일 쓰기 실패';
+        renderNotesStatusUI();
+        showToast('메모 폴더 저장에 실패했어요. 로컬에는 안전하게 저장됨.', 'error');
+        return false;
+      }
+    }
+
+    function scheduleNotesFileSave(delayMs = 500) {
+      if (!state.notesDirHandle || !isNotesFsSupported()) {
+        state.notesSaveState = 'local';
+        renderNotesStatusUI();
+        return;
+      }
+      if (state.notesPermission !== 'granted') {
+        state.notesSaveState = 'need_perm';
+        renderNotesStatusUI();
+        return;
+      }
+      state.notesSaveState = 'saving';
+      renderNotesStatusUI();
+      if (_notesSaveTimer) clearTimeout(_notesSaveTimer);
+      _notesSaveTimer = setTimeout(() => { flushNotesFileSave(); }, delayMs);
+    }
+
+    function saveBookmarks(opts = {}) {
+      saveBookmarksLocalOnly();
+      if (opts.immediate) flushNotesFileSave();
+      else scheduleNotesFileSave(500);
+    }
+
+    function openNotesFolderModal(pendingAction = null) {
+      state.notesPendingAction = typeof pendingAction === 'function' ? pendingAction : null;
+      renderNotesStatusUI();
+      openModal('modalNotesFolder');
+    }
+
+    function finishNotesFolderModal(runPending = false) {
+      const cb = state.notesPendingAction;
+      state.notesPendingAction = null;
+      closeModal('modalNotesFolder');
+      if (runPending && typeof cb === 'function') cb();
+    }
+
+    function ensureNotesFolderReadyOrPrompt(onContinue) {
+      if (typeof onContinue !== 'function') return;
+      if (state.notesDirHandle && state.notesPermission === 'granted') {
+        onContinue();
+        return;
+      }
+      if (state.notesDirHandle && state.notesPermission !== 'granted') {
+        if (!state.notesPromptDismissedThisSession) {
+          openNotesFolderModal(onContinue);
+          return;
+        }
+        onContinue();
+        return;
+      }
+      if (!state.notesPromptDismissedThisSession) {
+        openNotesFolderModal(onContinue);
+        return;
+      }
+      onContinue();
+    }
+
+    async function syncNotesWithDirHandle(handle, { announce = false } = {}) {
+      const readRes = await readNotesFileFromDir(handle);
+      if (readRes.error) {
+        showToast(`${NOTES_FILE_NAME} 파일을 읽지 못해 로컬 메모를 유지했어요.`, 'error');
+        state.notesSaveState = 'err';
+        state.notesLastError = readRes.error?.message || '읽기 오류';
+        renderNotesStatusUI();
+        return false;
+      }
+      if (readRes.exists) {
+        const { merged, changedFromLocal, changedFromRemote } = mergeBookmarksMaps(state.bookmarks, readRes.data);
+        state.bookmarks = merged;
+        if (changedFromLocal) saveBookmarksLocalOnly();
+        if (changedFromRemote) {
+          const savedAt = await writeNotesFileToDir(handle, state.bookmarks);
+          state.notesLastSavedAt = savedAt;
+        } else {
+          state.notesLastSavedAt = new Date().toISOString();
+        }
+        state.notesSaveState = 'saved';
+        state.notesLastError = '';
+        renderNotesStatusUI();
+        renderView();
+        if ($('modalBookmarks') && !$('modalBookmarks').classList.contains('hidden')) renderBookmarksModal();
+        if (announce) showToast(`기존 ${NOTES_FILE_NAME}을 불러와 병합했어요. (${Object.keys(state.bookmarks).length}건)`, 'ok');
+      } else {
+        const savedAt = await writeNotesFileToDir(handle, state.bookmarks);
+        state.notesLastSavedAt = savedAt;
+        state.notesSaveState = 'saved';
+        state.notesLastError = '';
+        renderNotesStatusUI();
+        if (announce) showToast(`${NOTES_FILE_NAME} 파일을 새로 만들었어요.`, 'ok');
+      }
+      return true;
+    }
+
+    async function pickNotesFolder() {
+      if (!isNotesFsSupported()) {
+        showToast('이 브라우저는 폴더 지정을 지원하지 않아요. 메모 내보내기를 이용해 주세요.');
+        return false;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        state.notesDirHandle = handle;
+        state.notesDirName = handle.name || '';
+        state.notesPermission = 'granted';
+        state.notesPromptDismissedThisSession = false;
+        await saveHandleKV(NOTES_DIR_HANDLE_KEY, handle);
+        await syncNotesWithDirHandle(handle, { announce: true });
+        if (!$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
+        return true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return false;
+        showToast('메모 폴더를 지정하지 못했어요.', 'error');
+        return false;
+      }
+    }
+
+    async function reconnectNotesPermission() {
+      if (!state.notesDirHandle) return pickNotesFolder();
+      const perm = await queryNotesPermission(state.notesDirHandle, true);
+      state.notesPermission = perm;
+      if (perm === 'granted') {
+        state.notesPromptDismissedThisSession = false;
+        await syncNotesWithDirHandle(state.notesDirHandle, { announce: true });
+        if (!$('modalNotesFolder').classList.contains('hidden')) finishNotesFolderModal(true);
+        return true;
+      }
+      state.notesSaveState = 'need_perm';
+      renderNotesStatusUI();
+      showToast('메모 폴더 쓰기 권한이 허용되지 않았어요.', 'error');
+      return false;
+    }
+
+    async function disconnectNotesFolder() {
+      if (_notesSaveTimer) { clearTimeout(_notesSaveTimer); _notesSaveTimer = null; }
+      state.notesDirHandle = null;
+      state.notesDirName = '';
+      state.notesPermission = isNotesFsSupported() ? 'none' : 'unsupported';
+      state.notesSaveState = 'local';
+      state.notesLastSavedAt = '';
+      state.notesLastError = '';
+      await saveHandleKV(NOTES_DIR_HANDLE_KEY, null);
+      renderNotesStatusUI();
+      showToast('메모 폴더 연결을 해제했어요. 기존 메모는 로컬에 그대로 남아 있어요.');
+    }
+
+    function exportNotesJson() {
+      const payload = buildNotesPayload(state.bookmarks);
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = NOTES_FILE_NAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`${NOTES_FILE_NAME} 파일로 내보냈어요.`, 'ok');
+    }
+
+    async function importNotesJsonFile(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const { merged } = mergeBookmarksMaps(state.bookmarks, parsed);
+        state.bookmarks = merged;
+        saveBookmarks({ immediate: true });
+        renderView();
+        renderNotesStatusUI();
+        if (!$('modalBookmarks').classList.contains('hidden')) renderBookmarksModal();
+        showToast(`메모 파일을 불러와 병합했어요. (총 ${Object.keys(state.bookmarks).length}건)`, 'ok');
+      } catch (_) {
+        showToast('올바른 메모 파일이 아니에요.', 'error');
+      }
+    }
+
+    async function initNotesStorage() {
+      // 1. Merge legacy localStorage + IndexedDB backup so no note is ever lost
+      const idbBackup = await loadHandleKV(NOTES_IDB_BACKUP_KEY);
+      if (idbBackup) {
+        const { merged, changedFromLocal } = mergeBookmarksMaps(state.bookmarks, idbBackup);
+        state.bookmarks = merged;
+        if (changedFromLocal) saveBookmarksLocalOnly();
+      } else if (Object.keys(state.bookmarks).length > 0) {
+        // Seed IDB backup from existing localStorage notes
+        saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks)).catch(() => {});
+      }
+
+      // 2. Restore saved notes folder handle
+      if (!isNotesFsSupported()) {
+        state.notesPermission = 'unsupported';
+        state.notesSaveState = 'local';
+        renderNotesStatusUI();
+        return;
+      }
+      const handle = await loadHandleKV(NOTES_DIR_HANDLE_KEY);
+      if (!handle) {
+        state.notesPermission = 'none';
+        state.notesSaveState = 'local';
+        renderNotesStatusUI();
+        return;
+      }
+      state.notesDirHandle = handle;
+      state.notesDirName = handle.name || '';
+      const perm = await queryNotesPermission(handle, false);
+      state.notesPermission = perm;
+      if (perm === 'granted') {
+        await syncNotesWithDirHandle(handle, { announce: false });
+      } else {
+        state.notesSaveState = 'need_perm';
+        renderNotesStatusUI();
+      }
+    }
     function saveCustomNames() { try { localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(state.customNames)); } catch (_) {} }
 
     function applySettings() {
@@ -3540,8 +4183,29 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             row.addEventListener('contextmenu', e => openVerseContextMenu(e, doc, v, bObj));
             const tag = document.createElement('div'); tag.className = 'byverse-tag truncate'; tag.textContent = doc.displayName;
             const txt = document.createElement('div'); txt.className = 'byverse-text';
+            const bmKey = `${state.book}:${state.chapter}:${v}`;
+            const bm = state.bookmarks[bmKey];
             const raw = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
-            txt.innerHTML = `<span class="verse-ref">(${bObj.abbr} ${state.chapter}:${v})</span>` + (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:var(--ui-sm);">(내용 없음)</span>');
+            const refSpan = document.createElement('span');
+            refSpan.className = 'verse-ref';
+            refSpan.textContent = `${bm?.bookmarked && idx === 0 ? '🔖 ' : ''}(${bObj.abbr} ${state.chapter}:${v})`;
+            txt.appendChild(refSpan);
+            if (bm?.note && idx === 0) {
+              const nb = document.createElement('button');
+              nb.type = 'button';
+              nb.className = 'note-badge-btn';
+              nb.setAttribute('data-note-verse', String(v));
+              nb.setAttribute('aria-label', `${bObj.abbr} ${state.chapter}:${v} 메모 보기`);
+              nb.title = '메모 보기 · 편집';
+              nb.textContent = '📝';
+              nb.addEventListener('click', ev => { ev.stopPropagation(); openNoteModal(state.book, state.chapter, v); });
+              txt.appendChild(nb);
+            }
+            const bodySpan = document.createElement('span');
+            bodySpan.className = 'verse-text';
+            if (raw) bodySpan.innerHTML = highlightStrong(escapeHtml(raw));
+            else { bodySpan.style.cssText = 'color:var(--text-muted);font-size:var(--ui-sm);'; bodySpan.textContent = '(내용 없음)'; }
+            txt.appendChild(bodySpan);
             row.append(tag, txt); card.appendChild(row);
           });
           byvEl.appendChild(card);
@@ -3600,14 +4264,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
             const line = document.createElement('div'); line.className = 'verse-line';
             const bmIcon = bm?.bookmarked ? '🔖 ' : '';
-            line.innerHTML = `<span class="verse-ref">${bmIcon}(${bObj.abbr} ${state.chapter}:${v})</span>` +
-              (raw ? `<span class="verse-text">${highlightStrong(escapeHtml(raw))}</span>` : '<span class="verse-text" style="color:var(--text-muted);font-size:var(--ui-sm);">(내용 없음)</span>');
-            item.appendChild(line);
-
+            const refSpan = document.createElement('span');
+            refSpan.className = 'verse-ref';
+            refSpan.textContent = `${bmIcon}(${bObj.abbr} ${state.chapter}:${v})`;
+            line.appendChild(refSpan);
             if (bm?.note && idx === 0) {
-              const ni = document.createElement('div'); ni.className = 'note-inline'; ni.textContent = '📝 ' + bm.note;
-              item.appendChild(ni);
+              const nb = document.createElement('button');
+              nb.type = 'button';
+              nb.className = 'note-badge-btn';
+              nb.setAttribute('data-note-verse', String(v));
+              nb.setAttribute('aria-label', `${bObj.abbr} ${state.chapter}:${v} 메모 보기`);
+              nb.title = '메모 보기 · 편집';
+              nb.textContent = '📝';
+              nb.addEventListener('click', ev => { ev.stopPropagation(); openNoteModal(state.book, state.chapter, v); });
+              line.appendChild(nb);
             }
+            const bodySpan = document.createElement('span');
+            bodySpan.className = 'verse-text';
+            if (raw) bodySpan.innerHTML = highlightStrong(escapeHtml(raw));
+            else { bodySpan.style.cssText = 'color:var(--text-muted);font-size:var(--ui-sm);'; bodySpan.textContent = '(내용 없음)'; }
+            line.appendChild(bodySpan);
+            item.appendChild(line);
             body.appendChild(item);
           });
         }
@@ -3824,7 +4501,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $(id).classList.remove('hidden');
       if (id === 'modalPicker') renderPicker();
       if (id === 'modalRename') renderRenameModal();
-      if (id === 'modalBookmarks') renderBookmarksModal();
+      if (id === 'modalBookmarks') { renderNotesStatusUI(); renderBookmarksModal(); }
+      if (id === 'modalNotesFolder') renderNotesStatusUI();
       if (id === 'modalFiles') renderFilesModal();
       if (id === 'modalSearch') { populateRangeDropdowns(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
     }
@@ -3876,12 +4554,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
-    function openNoteModal(book, chapter, verse) {
+    function openNoteModalDirect(book, chapter, verse) {
       state.noteTarget = { book, chapter, verse };
       const bObj = BOOK_MAP_BY_ID.get(book);
       $('noteModalTitle').textContent = `${bObj?.name || ''} ${chapter}:${verse} 메모`;
       $('textareaNote').value = state.bookmarks[`${book}:${chapter}:${verse}`]?.note || '';
+      renderNotesStatusUI();
       openModal('modalNote'); setTimeout(() => $('textareaNote').focus(), 40);
+    }
+
+    function openNoteModal(book, chapter, verse) {
+      ensureNotesFolderReadyOrPrompt(() => openNoteModalDirect(book, chapter, verse));
     }
 
     function renderBookmarksModal() {
@@ -4111,7 +4794,41 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _btnMenuZip = $('btnMenuPickZip'); if (_btnMenuZip) _btnMenuZip.addEventListener('click', () => { $('moreMenu').classList.add('hidden'); $('inputZip').value = ''; $('inputZip').click(); });
       $('btnMenuRename').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalRename'); });
       $('btnMenuSidePanel').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
-      $('btnMenuBookmarks').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalBookmarks'); });
+      $('btnMenuBookmarks').addEventListener('click', () => {
+        $('moreMenu').classList.add('hidden');
+        ensureNotesFolderReadyOrPrompt(() => openModal('modalBookmarks'));
+      });
+      const _btnMenuNotesFolder = $('btnMenuNotesFolder');
+      if (_btnMenuNotesFolder) _btnMenuNotesFolder.addEventListener('click', () => {
+        $('moreMenu').classList.add('hidden');
+        openNotesFolderModal(null);
+      });
+      const _btnCloseNotesFolder = $('btnCloseNotesFolderModal');
+      if (_btnCloseNotesFolder) _btnCloseNotesFolder.addEventListener('click', () => {
+        if (state.notesPendingAction) state.notesPromptDismissedThisSession = true;
+        finishNotesFolderModal(false);
+      });
+      const _inpNotesImport = $('inputNotesImport');
+      if (_inpNotesImport) _inpNotesImport.addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (f) await importNotesJsonFile(f);
+      });
+      document.addEventListener('click', e => {
+        const actBtn = e.target && e.target.closest ? e.target.closest('[data-notes-act]') : null;
+        if (!actBtn) return;
+        const act = actBtn.getAttribute('data-notes-act');
+        if (act === 'pick') pickNotesFolder();
+        else if (act === 'reconnect') reconnectNotesPermission();
+        else if (act === 'disconnect') disconnectNotesFolder();
+        else if (act === 'export') exportNotesJson();
+        else if (act === 'import') { const inp = $('inputNotesImport'); if (inp) { inp.value = ''; inp.click(); } }
+        else if (act === 'open-folder-modal') openNotesFolderModal(null);
+        else if (act === 'skip-for-now') {
+          state.notesPromptDismissedThisSession = true;
+          finishNotesFolderModal(true);
+        }
+      });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
       $('btnMenuClearCache').addEventListener('click', async () => {
         safeSessionSet(SESSION_SKIP_AUTO_KEY, '1');
@@ -4274,7 +4991,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault(); if (state.view === 'reader') openModal('modalSearch'); return;
         }
-        if (e.key === 'Escape') { closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalFiles'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalFiles'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
@@ -4291,6 +5008,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     loadStorage();
     bindEvents();
     applyPopoutVisibility();
+    initNotesStorage();
     initRecentFolder();
     window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
   })();
