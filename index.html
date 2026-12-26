@@ -676,6 +676,55 @@
     .panes-container.layout-vertical.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .panes-container.layout-vertical.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .panes-container.layout-vertical.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    /* v82 Horizontal stacked multi-pane: consolidated top dropdown bar + clean border-only lower panes */
+    .pane-head.is-consolidated-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .pane-head-select-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .pane-head-select-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .pane-head-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .pane-head-select-item select {
+      flex: 0 1 auto;
+      min-width: 60px;
+      max-width: 144px;
+      width: auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pane-head-sep {
+      color: var(--border-strong, var(--border-color));
+      font-size: 11px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .panes-container.layout-horizontal .pane.pane-stacked-bare {
+      border-top: 1px solid var(--border-color);
+    }
     .panes-container.layout-horizontal {
       grid-template-columns: minmax(0, 1fr);
       overflow: hidden;
@@ -7208,22 +7257,58 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (e.button === 0) panesEl.setAttribute('data-selecting-col', String(idx));
         });
 
-        const head = document.createElement('div'); head.className = 'pane-head';
-        const sel = document.createElement('select');
-        docs.forEach(d => {
-          const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
-          if (d.id === doc.id) o.selected = true; sel.appendChild(o);
-        });
-        sel.addEventListener('change', () => {
-          if (state.compareCount === 1) state.primaryDocId = sel.value;
-          else { state.compareIds[idx] = sel.value; if (idx === 0) state.primaryDocId = sel.value; }
-          renderToolbar(); renderView(); saveSession();
-        });
-        const chapLabel = document.createElement('span');
-        chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);white-space:nowrap;flex-shrink:0;';
-        chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
-        head.append(sel, chapLabel);
-        pane.appendChild(head);
+        const isHorizMulti = state.layout === 'horizontal' && active.length > 1;
+        if (!isHorizMulti) {
+          const head = document.createElement('div'); head.className = 'pane-head';
+          const sel = document.createElement('select');
+          docs.forEach(d => {
+            const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
+            if (d.id === doc.id) o.selected = true; sel.appendChild(o);
+          });
+          sel.addEventListener('change', () => {
+            if (state.compareCount === 1) state.primaryDocId = sel.value;
+            else { state.compareIds[idx] = sel.value; if (idx === 0) state.primaryDocId = sel.value; }
+            renderToolbar(); renderView(); saveSession();
+          });
+          const chapLabel = document.createElement('span');
+          chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);white-space:nowrap;flex-shrink:0;';
+          chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
+          head.append(sel, chapLabel);
+          pane.appendChild(head);
+        } else if (idx === 0) {
+          const head = document.createElement('div'); head.className = 'pane-head is-consolidated-bar';
+          const group = document.createElement('div'); group.className = 'pane-head-select-group';
+          active.forEach((aDoc, slotIdx) => {
+            if (slotIdx > 0) {
+              const sep = document.createElement('span');
+              sep.className = 'pane-head-sep';
+              sep.textContent = '·';
+              group.appendChild(sep);
+            }
+            const item = document.createElement('div'); item.className = 'pane-head-select-item';
+            const num = document.createElement('span'); num.className = 'pane-head-num'; num.textContent = String(slotIdx + 1);
+            const sEl = document.createElement('select');
+            sEl.setAttribute('aria-label', `${slotIdx + 1}번째 번역본 선택`);
+            docs.forEach(d => {
+              const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
+              if (d.id === aDoc.id) o.selected = true; sEl.appendChild(o);
+            });
+            sEl.addEventListener('change', () => {
+              if (state.compareCount === 1) state.primaryDocId = sEl.value;
+              else { state.compareIds[slotIdx] = sEl.value; if (slotIdx === 0) state.primaryDocId = sEl.value; }
+              renderToolbar(); renderView(); saveSession();
+            });
+            item.append(num, sEl);
+            group.appendChild(item);
+          });
+          const chapLabel = document.createElement('span');
+          chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);white-space:nowrap;flex-shrink:0;';
+          chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
+          head.append(group, chapLabel);
+          pane.appendChild(head);
+        } else {
+          pane.classList.add('pane-stacked-bare');
+        }
 
         const body = document.createElement('div'); body.className = 'pane-body';
         if (!verses.length) {
