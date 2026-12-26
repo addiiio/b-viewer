@@ -348,6 +348,23 @@
       opacity: 0;
       pointer-events: none;
     }
+    @media (display-mode: window-controls-overlay) {
+      .reader-toolbar {
+        padding-left: max(84px, env(titlebar-area-x, 84px));
+        padding-right: max(8px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
+        min-height: max(var(--tb-h), env(titlebar-area-height, var(--tb-h)));
+      }
+      .container-home {
+        padding-top: max(52px, calc(env(titlebar-area-height, 36px) + 20px));
+      }
+    }
+    html.is-mac.is-standalone .reader-toolbar {
+      padding-left: max(var(--mac-tl-inset, 84px), env(titlebar-area-x, 84px));
+      padding-top: max(clamp(4px, 0.42vw, 5px), var(--mac-tl-top, 0px));
+    }
+    html.is-mac.is-standalone .container-home {
+      padding-top: max(52px, calc(env(safe-area-inset-top, 0px) + 44px));
+    }
     .reader-toolbar {
       position: relative;
       flex: 0 0 auto;
@@ -8115,6 +8132,48 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
       document.documentElement.classList.add('is-mac');
     }
+    function syncMacTitlebarInset() {
+      const root = document.documentElement;
+      const standalone = (typeof isStandaloneWindow === 'function')
+        ? isStandaloneWindow()
+        : (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches) || !!window.navigator.standalone);
+      root.classList.toggle('is-standalone', !!standalone);
+      let leftInset = 0;
+      let topInset = 0;
+      try {
+        if (navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible && typeof navigator.windowControlsOverlay.getTitlebarAreaRect === 'function') {
+          const rect = navigator.windowControlsOverlay.getTitlebarAreaRect();
+          if (rect && rect.x > 0) leftInset = Math.ceil(rect.x + 8);
+          if (rect && rect.y > 0) topInset = Math.ceil(rect.y);
+        }
+      } catch (_) {}
+      if (root.classList.contains('is-mac') && standalone) {
+        const finalLeft = Math.max(84, leftInset);
+        root.style.setProperty('--mac-tl-inset', finalLeft + 'px');
+        if (topInset > 0) root.style.setProperty('--mac-tl-top', topInset + 'px');
+        else root.style.removeProperty('--mac-tl-top');
+      } else if (leftInset > 0) {
+        root.style.setProperty('--mac-tl-inset', leftInset + 'px');
+      } else {
+        root.style.removeProperty('--mac-tl-inset');
+        root.style.removeProperty('--mac-tl-top');
+      }
+      if (typeof updateToolbarOverflow === 'function') {
+        requestAnimationFrame(() => updateToolbarOverflow(true));
+      }
+    }
+    syncMacTitlebarInset();
+    try {
+      if (navigator.windowControlsOverlay && typeof navigator.windowControlsOverlay.addEventListener === 'function') {
+        navigator.windowControlsOverlay.addEventListener('geometrychange', syncMacTitlebarInset);
+      }
+      if (window.matchMedia) {
+        ['(display-mode: standalone)', '(display-mode: window-controls-overlay)'].forEach(q => {
+          const mq = window.matchMedia(q);
+          if (mq && typeof mq.addEventListener === 'function') mq.addEventListener('change', syncMacTitlebarInset);
+        });
+      }
+    } catch (_) {}
     loadStorage();
     bindEvents();
     let _lastAutoSyncAt = 0;
