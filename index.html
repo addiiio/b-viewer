@@ -2103,6 +2103,7 @@
     .side-pane-select {
       flex: 1 1 auto;
       min-width: 0;
+      max-width: 180px;
       height: 26px;
       padding: 0 22px 0 6px;
       border: 1px solid var(--border-color);
@@ -2199,10 +2200,17 @@
       background: var(--bg-hover);
       color: var(--text-primary);
     }
+    .side-split-btn:not(.active) {
+      background: transparent;
+      border-color: var(--border-color);
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
     .side-split-btn.active {
       background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent-text);
+      opacity: 1;
     }
     .side-tabs-secondary {
       border-top: 0;
@@ -2546,9 +2554,9 @@
               <button type="button" id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button type="button" id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <div class="more-side-toggle-row" role="group" aria-label="보조 창 열기/닫기">
-                <button type="button" id="btnMenuToggleCdb" class="more-side-toggle-btn" data-toggle-side-kind="cdb" aria-pressed="false">주석 보기</button>
-                <button type="button" id="btnMenuToggleSdb" class="more-side-toggle-btn" data-toggle-side-kind="sdb" aria-pressed="false">원어 보기</button>
-                <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전 보기</button>
+                <button type="button" id="btnMenuToggleCdb" class="more-side-toggle-btn" data-toggle-side-kind="cdb" aria-pressed="false">주석</button>
+                <button type="button" id="btnMenuToggleSdb" class="more-side-toggle-btn" data-toggle-side-kind="sdb" aria-pressed="false">원어</button>
+                <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전</button>
               </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
@@ -2610,13 +2618,9 @@
 
         <aside id="sidePanel" class="side-panel hidden">
           <div class="side-toolbar-top">
-            <button type="button" id="btnAddSideCdb" class="side-add-btn" title="주석 창 추가">+ 주석</button>
-            <button type="button" id="btnAddSideSdb" class="side-add-btn" title="원어 창 추가">+ 원어</button>
-            <button type="button" id="btnAddSideDct" class="side-add-btn" title="사전 창 추가">+ 사전</button>
             <span class="side-toolbar-spacer"></span>
-            <button type="button" id="btnSideScrollSync" class="side-split-btn active" aria-pressed="true" title="본문 스크롤에 맞춰 주석·원어 창도 함께 이동합니다">연동</button>
             <button type="button" id="btnSideSplitDir" class="side-split-btn side-split-dir-btn" title="보조 창 배치 방향 전환 (가로 / 세로)">가로</button>
-            <div class="side-pos-group" role="group" aria-label="패널 위치">
+            <div class="side-pos-group" role="group" aria-label="보조 창 위치">
               <button type="button" id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
               <button type="button" id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
             </div>
@@ -7695,9 +7699,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       { id: 'sync', label: '연동 스크롤', defaultLoc: 'toolbar', elId: 'btnToggleSync' },
       { id: 'lineHeight', label: '줄간격', defaultLoc: 'toolbar', elId: 'selectLineHeight' },
       { id: 'install', label: '앱 설치', defaultLoc: 'toolbar', elId: 'btnInstallApp' },
-      { id: 'sideCdb', label: '주석 보기', defaultLoc: 'more', quickLabel: '주석' },
-      { id: 'sideSdb', label: '원어 보기', defaultLoc: 'more', quickLabel: '원어' },
-      { id: 'sideDct', label: '사전 보기', defaultLoc: 'more', quickLabel: '사전' },
+      { id: 'sideCdb', label: '주석', defaultLoc: 'more', quickLabel: '주석' },
+      { id: 'sideSdb', label: '원어', defaultLoc: 'more', quickLabel: '원어' },
+      { id: 'sideDct', label: '사전', defaultLoc: 'more', quickLabel: '사전' },
       { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', quickLabel: '메모' },
       { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
       { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
@@ -8188,7 +8192,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function syncSidePanelToVerse(verseNum, force = false) {
-      if (!state.sidePanelOpen || !state.sideScrollSync) return false;
+      if (!state.sidePanelOpen || !state.syncScroll) return false;
       const v = parseInt(verseNum || '0', 10);
       if (!Number.isFinite(v) || v <= 0) return false;
       if (!force && v === _lastSideSyncVerse) return false;
@@ -8207,7 +8211,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function scheduleSideSyncFromContainer(container) {
-      if (!state.sidePanelOpen || !state.sideScrollSync || !container) return;
+      if (!state.sidePanelOpen || !state.syncScroll || !container) return;
       if (_sideSyncRafId) return;
       const run = () => {
         _sideSyncRafId = 0;
@@ -8241,23 +8245,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       wrapEl.classList.toggle('dir-horizontal', isHoriz);
       wrapEl.classList.toggle('dir-vertical', !isHoriz);
 
-      const btnSync = $('btnSideScrollSync');
-      if (btnSync) {
-        const isSyncOn = state.sideScrollSync !== false;
-        btnSync.classList.toggle('active', isSyncOn);
-        btnSync.setAttribute('aria-pressed', isSyncOn ? 'true' : 'false');
-      }
       const btnDir = $('btnSideSplitDir');
       if (btnDir) {
         btnDir.classList.toggle('hidden', panes.length < 2);
         btnDir.textContent = isHoriz ? '가로' : '세로';
         btnDir.title = isHoriz ? '현재 가로(좌·우) — 클릭하면 세로(위·아래)로 전환' : '현재 세로(위·아래) — 클릭하면 가로(좌·우)로 전환';
       }
-      const canAdd = panes.length < MAX_SIDE_PANES;
-      ['btnAddSideCdb', 'btnAddSideSdb', 'btnAddSideDct'].forEach(id => {
-        const b = $(id);
-        if (b) b.disabled = !canAdd;
-      });
 
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       const activeCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
@@ -11178,9 +11171,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _btnSync = $('btnToggleSync');
       if (_btnSync) _btnSync.addEventListener('click', () => {
         state.syncScroll = !state.syncScroll;
+        state.sideScrollSync = state.syncScroll;
         syncSyncButton();
         saveSession();
         showToast(state.syncScroll ? '연동을 켰어요.' : '연동을 껐어요.');
+        if (state.syncScroll && state.sidePanelOpen) syncSidePanelToVerse(_lastSideSyncVerse || state.selectedVerse, true);
       });
       $('selectLayout').addEventListener('change', e => { state.layout = e.target.value; renderView(); saveSession(); });
       $('selectCols').addEventListener('change', e => {
@@ -11227,16 +11222,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderSidePanel();
         saveSession();
       });
-      const _btnSideScrollSync = $('btnSideScrollSync');
-      if (_btnSideScrollSync) {
-        _btnSideScrollSync.addEventListener('click', () => {
-          state.sideScrollSync = !state.sideScrollSync;
-          ensureSidePanelPrefsObj().scrollSync = state.sideScrollSync;
-          saveSettings();
-          renderSidePanel();
-          if (state.sideScrollSync) syncSidePanelToVerse(_lastSideSyncVerse || state.selectedVerse, true);
-        });
-      }
+
       const _btnSideSplitDir = $('btnSideSplitDir');
       if (_btnSideSplitDir) {
         _btnSideSplitDir.addEventListener('click', () => {
@@ -11273,12 +11259,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           showToast('툴바 · 더보기 배치를 기본값으로 되돌렸어요.');
         });
       }
-      const _btnAddCdb = $('btnAddSideCdb');
-      if (_btnAddCdb) _btnAddCdb.addEventListener('click', () => addSidePane('cdb'));
-      const _btnAddSdb = $('btnAddSideSdb');
-      if (_btnAddSdb) _btnAddSdb.addEventListener('click', () => addSidePane('sdb'));
-      const _btnAddDct = $('btnAddSideDct');
-      if (_btnAddDct) _btnAddDct.addEventListener('click', () => addSidePane('dct'));
       const _btnSideSplit = $('btnSideSplit');
       if (_btnSideSplit) {
         _btnSideSplit.addEventListener('click', () => {
