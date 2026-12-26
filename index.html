@@ -2036,6 +2036,50 @@
       max-height: calc(100vh - 72px);
       overflow-y: auto;
     }
+    .font-current-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+    .font-current-label {
+      min-width: 0;
+      flex: 1 1 auto;
+      font-size: 13px;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .font-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .font-picker-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .font-confirm-btn {
+      padding: 5px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 7px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .font-confirm-btn:hover {
+      filter: brightness(1.06);
+    }
     .font-preview-list {
       max-height: 220px;
       overflow-y: auto;
@@ -3022,24 +3066,33 @@
                   <span class="font-setting-title">본문 글꼴</span>
                   <button type="button" id="btnResetFont" class="font-reset-btn" title="기본 글꼴로 되돌리기">기본값</button>
                 </div>
-                <div class="font-search-wrap">
-                  <input type="text" id="inputFontSearch" class="font-search-input" placeholder="글꼴 검색..." aria-label="글꼴 검색" autocomplete="off" />
-                  <button type="button" id="btnClearFontSearch" class="font-search-clear hidden" aria-label="검색어 지우기" title="검색어 지우기">×</button>
+                <div id="fontCurrentRow" class="font-current-row">
+                  <span id="fontCurrentLabel" class="font-current-label">기본 (시스템 고딕)</span>
+                  <button type="button" id="btnToggleFontPicker" class="font-reset-btn">변경</button>
                 </div>
-                <div id="fontPreviewList" class="font-preview-list" role="listbox" aria-label="본문 글꼴 미리보기 목록"></div>
-                <select id="selectBodyFont" class="ctrl-select font-select hidden" aria-label="본문 글꼴 선택" tabindex="-1">
-                  <option value="default">기본 (시스템 고딕)</option>
-                  <option value="noto-sans">고딕 (Noto Sans KR)</option>
-                  <option value="noto-serif">명조 (Noto Serif KR)</option>
-                  <option value="batang">바탕 (Batang / AppleMyungjo)</option>
-                  <option value="custom">직접 입력</option>
-                  <optgroup id="localFontsOptgroup" label="PC 설치 글꼴" hidden></optgroup>
-                </select>
-                <div id="fontCustomRow" class="font-custom-row hidden">
-                  <input type="text" id="inputCustomFont" class="font-custom-input" placeholder="예: 나눔명조, Malgun Gothic" aria-label="글꼴 이름 직접 입력" />
-                  <button type="button" id="btnApplyCustomFont" class="font-reset-btn">적용</button>
+                <div id="fontPickerWrap" class="font-picker-wrap hidden">
+                  <div class="font-search-wrap">
+                    <input type="text" id="inputFontSearch" class="font-search-input" placeholder="글꼴 검색..." aria-label="글꼴 검색" autocomplete="off" />
+                    <button type="button" id="btnClearFontSearch" class="font-search-clear hidden" aria-label="검색어 지우기" title="검색어 지우기">×</button>
+                  </div>
+                  <div id="fontPreviewList" class="font-preview-list" role="listbox" aria-label="본문 글꼴 미리보기 목록"></div>
+                  <select id="selectBodyFont" class="ctrl-select font-select hidden" aria-label="본문 글꼴 선택" tabindex="-1">
+                    <option value="default">기본 (시스템 고딕)</option>
+                    <option value="noto-sans">고딕 (Noto Sans KR)</option>
+                    <option value="noto-serif">명조 (Noto Serif KR)</option>
+                    <option value="batang">바탕 (Batang / AppleMyungjo)</option>
+                    <option value="custom">직접 입력</option>
+                    <optgroup id="localFontsOptgroup" label="PC 설치 글꼴" hidden></optgroup>
+                  </select>
+                  <div id="fontCustomRow" class="font-custom-row hidden">
+                    <input type="text" id="inputCustomFont" class="font-custom-input" placeholder="예: 나눔명조, Malgun Gothic" aria-label="글꼴 이름 직접 입력" />
+                    <button type="button" id="btnApplyCustomFont" class="font-reset-btn">적용</button>
+                  </div>
+                  <button type="button" id="btnLoadLocalFonts" class="font-local-btn hidden">PC 설치 글꼴 불러오기</button>
+                  <div class="font-picker-actions">
+                    <button type="button" id="btnConfirmFont" class="font-confirm-btn">확인</button>
+                  </div>
                 </div>
-                <button type="button" id="btnLoadLocalFonts" class="font-local-btn hidden">PC 설치 글꼴 불러오기</button>
                 <div id="fontStatusNote" class="font-status-note hidden"></div>
               </div>
               <div class="menu-divider"></div>
@@ -4321,6 +4374,44 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return BODY_FONT_PRESETS['default'];
     }
 
+    function getFontDisplayLabel(preset, customFont) {
+      const p = String(preset || 'default').trim();
+      if (p === 'custom') {
+        const clean = sanitizeFontFamilyName(customFont);
+        return clean || '직접 입력';
+      }
+      if (p.startsWith('local:')) {
+        const raw = sanitizeFontFamilyName(p.slice(6));
+        return raw ? getLocalFontDisplayInfo(raw).label : '기본 (시스템 고딕)';
+      }
+      const hit = BASE_FONT_OPTIONS.find(o => o.value === p);
+      return hit ? hit.label : '기본 (시스템 고딕)';
+    }
+
+    function openFontPicker() {
+      const wrap = $('fontPickerWrap');
+      if (wrap) wrap.classList.remove('hidden');
+      const btn = $('btnToggleFontPicker');
+      if (btn) btn.textContent = '닫기';
+      const srch = $('inputFontSearch');
+      renderFilteredFontSelect(srch ? srch.value : '');
+      if (srch) setTimeout(() => { try { srch.focus(); } catch (_) {} }, 0);
+    }
+
+    function closeFontPicker(clearSearch = true) {
+      const wrap = $('fontPickerWrap');
+      if (wrap) wrap.classList.add('hidden');
+      const btn = $('btnToggleFontPicker');
+      if (btn) btn.textContent = '변경';
+      if (clearSearch) {
+        const srch = $('inputFontSearch');
+        if (srch) srch.value = '';
+        const clr = $('btnClearFontSearch');
+        if (clr) clr.classList.add('hidden');
+      }
+      setFontStatusNote('');
+    }
+
     function setFontStatusNote(msg) {
       const el = $('fontStatusNote');
       if (!el) return;
@@ -4339,6 +4430,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const customFont = String(state.settings.customFont || '');
       const fam = resolveBodyFontFamily(preset, customFont);
       document.documentElement.style.setProperty('--verse-font-family', fam);
+      const curLbl = $('fontCurrentLabel');
+      if (curLbl) {
+        curLbl.textContent = getFontDisplayLabel(preset, customFont);
+        curLbl.style.fontFamily = fam;
+      }
       const sel = $('selectBodyFont');
       if (sel) {
         const srch = $('inputFontSearch');
@@ -13353,7 +13449,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.settings.customFont = name;
         saveSettings();
         applyBodyFont();
-        setFontStatusNote(name ? `"${name}" 글꼴을 적용했어요.` : '기본 글꼴로 표시됩니다.');
+        closeFontPicker(true);
+        showToast(name ? `'${name}' 글꼴을 저장했어요.` : '기본 글꼴로 저장했어요.');
       };
       const _btnApplyCustom = $('btnApplyCustomFont');
       if (_btnApplyCustom) _btnApplyCustom.addEventListener('click', _applyCustomFont);
@@ -13365,6 +13462,29 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       const _btnLoadLocal = $('btnLoadLocalFonts');
       if (_btnLoadLocal) _btnLoadLocal.addEventListener('click', () => { loadLocalFontsForMenu(); });
+      const _btnToggleFontPicker = $('btnToggleFontPicker');
+      if (_btnToggleFontPicker) {
+        _btnToggleFontPicker.addEventListener('click', () => {
+          const wrap = $('fontPickerWrap');
+          if (wrap && !wrap.classList.contains('hidden')) closeFontPicker(true);
+          else openFontPicker();
+        });
+      }
+      const _btnConfirmFont = $('btnConfirmFont');
+      if (_btnConfirmFont) {
+        _btnConfirmFont.addEventListener('click', () => {
+          if (state.settings.fontPreset === 'custom') {
+            const inp = $('inputCustomFont');
+            const clean = sanitizeFontFamilyName(inp ? inp.value : '');
+            state.settings.customFont = clean;
+          }
+          saveSettings();
+          applyBodyFont();
+          closeFontPicker(true);
+          const lbl = getFontDisplayLabel(state.settings.fontPreset, state.settings.customFont);
+          showToast(`'${lbl}' 글꼴을 저장했어요.`);
+        });
+      }
       const _btnResetFont = $('btnResetFont');
       if (_btnResetFont) {
         _btnResetFont.addEventListener('click', () => {
