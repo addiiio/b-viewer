@@ -1406,8 +1406,8 @@
 <body>
   <div class="app-shell">
 <input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
-    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip" class="hidden" />
-    <input id="inputZip" type="file" accept=".zip,application/zip" class="hidden" />
+    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip,application/x-zip-compressed,application/octet-stream" class="hidden" />
+    <input id="inputZip" type="file" class="hidden" />
 
     <!-- HOME SCREEN -->
     <section id="onboardingView" class="container-home">
@@ -1733,7 +1733,7 @@
           <div id="notesFolderModalDesc" style="font-size:var(--ui-body);color:var(--text-secondary);line-height:1.6;"></div>
           <div id="notesFolderModalStatus" class="notes-status-box"></div>
           <div id="notesFolderModalActions" style="display:flex;flex-direction:column;gap:8px;"></div>
-          <input id="inputNotesImport" type="file" accept=".json,.zip,application/json,application/zip" multiple class="hidden" />
+          <input id="inputNotesImport" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed,application/octet-stream" multiple class="hidden" />
         </div>
       </div>
     </div>
@@ -2715,7 +2715,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return out;
     }
 
-    async function parseZipEntries(buffer) {
+    async function parseSharedNoteZipEntries(buffer) {
       const u8 = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
       const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
       const dec = new TextDecoder('utf-8');
@@ -4529,9 +4529,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function handleFileList(fileList) {
       const all = Array.from(fileList || []);
-      const zipFiles = all.filter(f => (f.name.split('.').pop() || '').toLowerCase() === 'zip');
-      const files = all.filter(f => VIEWER_TARGET_EXTS.has((f.name.split('.').pop() || '').toLowerCase()));
-      if (!files.length && !zipFiles.length) { showToast('이 폴더에 열 수 있는 파일이 없어요.', 'error'); return; }
+      const zipFiles = [];
+      const files = [];
+      for (const f of all) {
+        const ext = (String(f.name || '').split('.').pop() || '').toLowerCase();
+        if (ext === 'zip' || (!VIEWER_TARGET_EXTS.has(ext) && await isZipMagicHeader(f))) {
+          zipFiles.push(f);
+        } else if (VIEWER_TARGET_EXTS.has(ext)) {
+          files.push(f);
+        }
+      }
+      if (!files.length && !zipFiles.length) { showToast('이 폴더나 선택에서 열 수 있는 파일(.zip/.bdb/.cdb/.sdb 등)을 찾지 못했어요.', 'error'); return; }
 
       let okCount = 0, errCount = 0; const added = [];
       showLoading('불러오는 중...', zipFiles.length ? 'ZIP 목록 확인 중...' : `총 ${files.length}개 파일 준비 중...`);
@@ -6664,12 +6672,54 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return true;
     }
 
-    async function isSharedNoteZipFile(file) {
-      if (!file || !/\.zip$/i.test(file.name || '')) return false;
+    const MAX_SHARED_NOTE_ZIP_BYTES = 50 * 1024 * 1024;
+
+    async function isZipMagicHeader(file) {
+      if (!file || typeof file.slice !== 'function' || file.size < 4) return false;
       try {
-        const ab = await file.arrayBuffer();
-        const entries = await parseZipEntries(ab);
-        return !!(entries && entries.has('note.json'));
+        const hdr = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        return hdr[0] === 0x50 && hdr[1] === 0x4B && (hdr[2] === 0x03 || hdr[2] === 0x05) && (hdr[3] === 0x04 || hdr[3] === 0x06);
+      } catch (_) { return false; }
+    }
+
+    async function isSharedNoteZipFile(file) {
+      if (!file) return false;
+      const size = Number(file.size) || 0;
+      if (size < 22 || size > MAX_SHARED_NOTE_ZIP_BYTES) return false;
+      const looksZip = /\.zip$/i.test(file.name || '') || await isZipMagicHeader(file);
+      if (!looksZip) return false;
+      try {
+        const tailSize = Math.min(size, 65558);
+        const tailBuf = await file.slice(size - tailSize, size).arrayBuffer();
+        const tail = new DataView(tailBuf);
+        let eocdPos = -1;
+        for (let i = tailBuf.byteLength - 22; i >= 0; i--) {
+          if (tail.getUint32(i, true) === 0x06054b50) {
+            const cLen = tail.getUint16(i + 20, true);
+            if (i + 22 + cLen === tailBuf.byteLength) { eocdPos = i; break; }
+          }
+        }
+        if (eocdPos < 0) return false;
+        const totalEntries = tail.getUint16(eocdPos + 10, true);
+        const cdSize = tail.getUint32(eocdPos + 12, true);
+        const cdOffset = tail.getUint32(eocdPos + 16, true);
+        if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) return false;
+        if (cdOffset + cdSize > size) return false;
+        const cdBuf = await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+        const cd = new DataView(cdBuf);
+        const cdBytes = new Uint8Array(cdBuf);
+        const dec = new TextDecoder('utf-8');
+        let off = 0;
+        for (let i = 0; i < totalEntries; i++) {
+          if (off + 46 > cdBuf.byteLength || cd.getUint32(off, true) !== 0x02014b50) return false;
+          const nameLen = cd.getUint16(off + 28, true);
+          const extraLen = cd.getUint16(off + 30, true);
+          const commentLen = cd.getUint16(off + 32, true);
+          const name = dec.decode(cdBytes.subarray(off + 46, off + 46 + nameLen));
+          if (name === 'note.json') return true;
+          off += 46 + nameLen + extraLen + commentLen;
+        }
+        return false;
       } catch (_) {
         return false;
       }
@@ -6677,9 +6727,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function importSharedNoteZipFile(file) {
       if (!file) return false;
+      const isShared = await isSharedNoteZipFile(file);
+      if (!isShared) return false;
       try {
         const ab = await file.arrayBuffer();
-        const entries = await parseZipEntries(ab);
+        const entries = await parseSharedNoteZipEntries(ab);
         if (!entries || !entries.has('note.json')) return false;
         const dec = new TextDecoder('utf-8');
         const meta = JSON.parse(dec.decode(entries.get('note.json')));
@@ -7424,7 +7476,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnStartDemo').addEventListener('click', startDemoMode);
       $('inputFolder').addEventListener('change', e => handleFileList(e.target.files));
       $('inputFiles').addEventListener('change', e => handleFileList(e.target.files));
-      const _inpZip = $('inputZip'); if (_inpZip) _inpZip.addEventListener('change', e => handleFileList(e.target.files));
+      const _inpZip = $('inputZip'); if (_inpZip) _inpZip.addEventListener('change', async e => {
+        const fl = e.target.files;
+        if (!fl || !fl.length) { showToast('선택한 파일이 없어요. 다시 골라 주세요.', 'error'); return; }
+        try { await handleFileList(fl); }
+        catch (err) { showToast('ZIP 파일 열기 실패: ' + (err?.message || '알 수 없는 오류'), 'error'); }
+      });
 
       const dz = $('dropZone');
       ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dropzone-active'); }));
