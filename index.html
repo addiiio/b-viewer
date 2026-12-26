@@ -4430,49 +4430,139 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return Array.from(bytes).map(b => String.fromCharCode(b)).join('');
     }
 
+    function readU64LE(dv, offset) {
+      const lo = dv.getUint32(offset, true);
+      const hi = dv.getUint32(offset + 4, true);
+      return lo + hi * 0x100000000;
+    }
+
+    async function readZipSliceBuffer(file, start, end, label = '구간') {
+      try {
+        return await file.slice(start, end).arrayBuffer();
+      } catch (err) {
+        throw new Error(`파일 ${label}을 읽지 못했어요 (${start}~${end}). 클라우드 파일이면 기기에 내려받은 뒤 다시 열어 주세요. [${err?.name || err?.message || 'read-error'}]`);
+      }
+    }
+
     async function parseZipEntries(zipFile) {
-      const fileSize = zipFile.size;
-      if (fileSize < 22) throw new Error('올바른 ZIP 파일이 아니거나 손상된 파일이에요.');
+      const fileSize = Number(zipFile?.size) || 0;
+      if (fileSize === 0) {
+        throw new Error('선택한 파일 크기가 0바이트예요. 클라우드 파일이면 기기에 내려받은 뒤 열어 주세요.');
+      }
+      if (fileSize < 22) {
+        throw new Error(`ZIP 파일이 너무 작아 열 수 없어요 (크기: ${fileSize}바이트).`);
+      }
       const tailSize = Math.min(fileSize, 65558);
-      const tailBuf = await zipFile.slice(fileSize - tailSize, fileSize).arrayBuffer();
+      const tailStart = fileSize - tailSize;
+      const tailBuf = await readZipSliceBuffer(zipFile, tailStart, fileSize, '끝부분');
+      if (tailBuf.byteLength < 22) {
+        throw new Error(`파일 끝부분을 읽지 못했어요 (크기: ${fileSize}, 읽힘: ${tailBuf.byteLength}). 기기에 직접 복사한 뒤 열어 주세요.`);
+      }
       const tail = new DataView(tailBuf);
       let eocdPos = -1;
+      let fallbackEocdPos = -1;
       for (let i = tailBuf.byteLength - 22; i >= 0; i--) {
         if (tail.getUint32(i, true) === 0x06054b50) {
           const cLen = tail.getUint16(i + 20, true);
-          if (i + 22 + cLen === tailBuf.byteLength) { eocdPos = i; break; }
+          if (i + 22 + cLen === tailBuf.byteLength) {
+            eocdPos = i;
+            break;
+          }
+          if (fallbackEocdPos < 0 && i + 22 + cLen <= tailBuf.byteLength) {
+            const cSize = tail.getUint32(i + 12, true);
+            const cOff = tail.getUint32(i + 16, true);
+            if (cSize === 0xFFFFFFFF || cOff === 0xFFFFFFFF || cOff + cSize <= fileSize) {
+              fallbackEocdPos = i;
+            }
+          }
         }
       }
-      if (eocdPos < 0) throw new Error('올바른 ZIP 파일이 아니거나 손상된 파일이에요.');
-      const totalEntries = tail.getUint16(eocdPos + 10, true);
-      const cdSize = tail.getUint32(eocdPos + 12, true);
-      const cdOffset = tail.getUint32(eocdPos + 16, true);
-      if (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF) {
-        throw new Error('ZIP64(확장 대용량 형식) 압축 파일은 현재 지원하지 않아요. 일반 ZIP 또는 폴더 열기를 이용해 주세요.');
+      if (eocdPos < 0) eocdPos = fallbackEocdPos;
+      if (eocdPos < 0) {
+        let headHex = '';
+        try {
+          const hb = new Uint8Array(await readZipSliceBuffer(zipFile, 0, Math.min(fileSize, 4), '앞부분'));
+          headHex = Array.from(hb).map(b => b.toString(16).padStart(2, '0')).join(' ');
+        } catch (_) {}
+        throw new Error(`ZIP 목록 표시(EOCD)를 찾지 못했어요 (크기: ${fileSize.toLocaleString()}바이트, 앞 4바이트: ${headHex || '읽기 실패'}).`);
       }
-      if (cdOffset + cdSize > fileSize) throw new Error('ZIP 목록 정보가 손상되었어요.');
-      const cdBuf = await zipFile.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+
+      let totalEntries = tail.getUint16(eocdPos + 10, true);
+      let cdSize = tail.getUint32(eocdPos + 12, true);
+      let cdOffset = tail.getUint32(eocdPos + 16, true);
+      const isZip64 = (totalEntries === 0xFFFF || cdSize === 0xFFFFFFFF || cdOffset === 0xFFFFFFFF);
+      if (isZip64) {
+        const eocdFilePos = tailStart + eocdPos;
+        const locPos = eocdFilePos - 20;
+        if (locPos < 0) {
+          throw new Error('ZIP64 위치 정보(Locator)를 찾지 못했어요.');
+        }
+        const locBuf = await readZipSliceBuffer(zipFile, locPos, locPos + 20, 'ZIP64 위치정보');
+        const loc = new DataView(locBuf);
+        if (locBuf.byteLength < 20 || loc.getUint32(0, true) !== 0x07064b50) {
+          throw new Error('ZIP64 위치 정보 표시가 올바르지 않아요.');
+        }
+        const eocd64Offset = readU64LE(loc, 8);
+        if (eocd64Offset < 0 || eocd64Offset + 56 > fileSize) {
+          throw new Error(`ZIP64 목록 헤더 위치가 파일 범위를 벗어났어요 (offset: ${eocd64Offset}, size: ${fileSize}).`);
+        }
+        const e64Buf = await readZipSliceBuffer(zipFile, eocd64Offset, eocd64Offset + 56, 'ZIP64 헤더');
+        const e64 = new DataView(e64Buf);
+        if (e64Buf.byteLength < 56 || e64.getUint32(0, true) !== 0x06064b50) {
+          throw new Error('ZIP64 확장 헤더가 손상되었어요.');
+        }
+        totalEntries = readU64LE(e64, 32);
+        cdSize = readU64LE(e64, 40);
+        cdOffset = readU64LE(e64, 48);
+      }
+
+      if (cdOffset + cdSize > fileSize) {
+        throw new Error(`ZIP 목록 정보가 파일 크기를 벗어났어요 (offset: ${cdOffset}, size: ${cdSize}, file: ${fileSize}).`);
+      }
+      const cdBuf = await readZipSliceBuffer(zipFile, cdOffset, cdOffset + cdSize, '목록');
       const cd = new DataView(cdBuf);
       const cdBytes = new Uint8Array(cdBuf);
       const entries = [];
       let off = 0;
       for (let idx = 0; idx < totalEntries; idx++) {
         if (off + 46 > cdBuf.byteLength || cd.getUint32(off, true) !== 0x02014b50) {
-          throw new Error('ZIP 내부 항목 정보가 손상되었어요.');
+          throw new Error(`ZIP 내부 항목 정보가 손상되었어요 (${idx + 1}/${totalEntries}).`);
         }
         const flags = cd.getUint16(off + 8, true);
         const method = cd.getUint16(off + 10, true);
-        const compSize = cd.getUint32(off + 20, true);
-        const uncompSize = cd.getUint32(off + 24, true);
+        let compSize = cd.getUint32(off + 20, true);
+        let uncompSize = cd.getUint32(off + 24, true);
         const nameLen = cd.getUint16(off + 28, true);
         const extraLen = cd.getUint16(off + 30, true);
         const commentLen = cd.getUint16(off + 32, true);
-        const localHeaderOffset = cd.getUint32(off + 42, true);
-        const nameBytes = cdBytes.subarray(off + 46, off + 46 + nameLen);
-        off += 46 + nameLen + extraLen + commentLen;
+        let localHeaderOffset = cd.getUint32(off + 42, true);
+        const nameStart = off + 46;
+        const extraStart = nameStart + nameLen;
+        const nameBytes = cdBytes.subarray(nameStart, extraStart);
+
         if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localHeaderOffset === 0xFFFFFFFF) {
-          throw new Error('ZIP64(확장 대용량 형식) 압축 파일은 현재 지원하지 않아요. 일반 ZIP 또는 폴더 열기를 이용해 주세요.');
+          let exOff = extraStart;
+          const exEnd = Math.min(cdBuf.byteLength, extraStart + extraLen);
+          while (exOff + 4 <= exEnd) {
+            const headerId = cd.getUint16(exOff, true);
+            const dataSize = cd.getUint16(exOff + 2, true);
+            const dataPos = exOff + 4;
+            if (headerId === 0x0001) {
+              let p = dataPos;
+              const pEnd = Math.min(exEnd, dataPos + dataSize);
+              if (uncompSize === 0xFFFFFFFF && p + 8 <= pEnd) { uncompSize = readU64LE(cd, p); p += 8; }
+              if (compSize === 0xFFFFFFFF && p + 8 <= pEnd) { compSize = readU64LE(cd, p); p += 8; }
+              if (localHeaderOffset === 0xFFFFFFFF && p + 8 <= pEnd) { localHeaderOffset = readU64LE(cd, p); p += 8; }
+              break;
+            }
+            exOff = dataPos + dataSize;
+          }
+          if (compSize === 0xFFFFFFFF || uncompSize === 0xFFFFFFFF || localHeaderOffset === 0xFFFFFFFF) {
+            throw new Error('ZIP64 항목의 확장 크기 정보를 읽지 못했어요.');
+          }
         }
+
+        off += 46 + nameLen + extraLen + commentLen;
         const rawName = decodeZipFileName(nameBytes, (flags & 0x0800) !== 0).replace(/\\/g, '/');
         if (rawName.endsWith('/')) continue;
         if (rawName.includes('__MACOSX/')) continue;
