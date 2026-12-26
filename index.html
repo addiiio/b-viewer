@@ -3532,6 +3532,22 @@
       </div>
     </div>
 
+    <!-- MODAL: Temp Local Storage Warning (v100: notes & highlights shared) -->
+    <div id="modalNotesTempWarn" class="modal-backdrop hidden" style="z-index:1300;">
+      <div class="modal modal-sm">
+        <div class="modal-header">
+          <span>임시 저장 안내</span>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="font-size:var(--ui-body);color:var(--text-primary);line-height:1.65;">폴더를 지정하지 않으면 브라우저에만 임시 저장됩니다. 브라우저 기록을 지우거나 기기를 바꾸면 메모와 형광펜이 사라질 수 있어요. 그래도 임시로 계속 쓸까요?</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <button id="btnTempWarnSetup" type="button" class="btn btn-primary btn-sm">폴더 설정하기</button>
+            <button id="btnTempWarnConfirm" type="button" class="btn btn-soft btn-sm">그래도 임시로 쓰기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: Note Image Lightbox -->
     <div id="modalNoteImageView" class="modal-backdrop hidden">
       <div class="modal" style="max-width:min(92vw, 960px);">
@@ -6702,6 +6718,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (runPending && typeof cb === 'function') cb();
     }
 
+    let _tempWarnRunPending = false;
+    function openNotesTempWarn(runPendingOnConfirm = false) {
+      _tempWarnRunPending = !!runPendingOnConfirm;
+      openModal('modalNotesTempWarn');
+    }
+
     function ensureNotesFolderReadyOrPrompt(onContinue) {
       if (typeof onContinue !== 'function') return;
       if (state.notesDirHandle && state.notesPermission === 'granted') {
@@ -9381,11 +9403,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
               } else if (crossSegs.length > 0) {
-                addTextHighlightBatch(doc, crossSegs, slot);
+                ensureNotesFolderReadyOrPrompt(() => {
+                  addTextHighlightBatch(doc, crossSegs, slot);
+                });
               } else if (selInfo) {
-                addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
+                ensureNotesFolderReadyOrPrompt(() => {
+                  addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
+                });
               } else {
-                setVerseHighlight(state.book, state.chapter, v, slot);
+                ensureNotesFolderReadyOrPrompt(() => {
+                  setVerseHighlight(state.book, state.chapter, v, slot);
+                });
               }
             });
             hlRow.appendChild(chip);
@@ -11162,9 +11190,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         chip.addEventListener('click', () => {
           state.searchChapterHlSelectedSlotId = slot.id;
-          highlightSearchQueryInCurrentChapter(slot);
-          renderSearchChapterHighlightBar();
-          renderSearchChapterHighlightPreview();
+          ensureNotesFolderReadyOrPrompt(() => {
+            highlightSearchQueryInCurrentChapter(slot);
+            renderSearchChapterHighlightBar();
+            renderSearchChapterHighlightPreview();
+          });
         });
         chipsWrap.appendChild(chip);
       });
@@ -13954,8 +13984,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       const _btnCloseNotesFolder = $('btnCloseNotesFolderModal');
       if (_btnCloseNotesFolder) _btnCloseNotesFolder.addEventListener('click', () => {
-        if (state.notesPendingAction) state.notesPromptDismissedThisSession = true;
+        if (state.notesPendingAction && !state.notesPromptDismissedThisSession) {
+          openNotesTempWarn(false);
+          return;
+        }
         finishNotesFolderModal(false);
+      });
+      const _btnTempWarnSetup = $('btnTempWarnSetup');
+      if (_btnTempWarnSetup) _btnTempWarnSetup.addEventListener('click', () => {
+        closeModal('modalNotesTempWarn');
+      });
+      const _btnTempWarnConfirm = $('btnTempWarnConfirm');
+      if (_btnTempWarnConfirm) _btnTempWarnConfirm.addEventListener('click', () => {
+        state.notesPromptDismissedThisSession = true;
+        closeModal('modalNotesTempWarn');
+        finishNotesFolderModal(_tempWarnRunPending);
       });
       const _tabBmActive = $('tabBmActive');
       if (_tabBmActive) _tabBmActive.addEventListener('click', () => { state.bmTab = 'active'; renderBookmarksModal(); });
@@ -14107,8 +14150,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         else if (act === 'import') { const inp = $('inputNotesImport'); if (inp) { inp.value = ''; inp.click(); } }
         else if (act === 'open-folder-modal') openNotesFolderModal(null);
         else if (act === 'skip-for-now') {
-          state.notesPromptDismissedThisSession = true;
-          finishNotesFolderModal(true);
+          openNotesTempWarn(true);
         }
       });
       $('btnMenuFiles').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalFiles'); });
@@ -14166,27 +14208,46 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
         if (state.sidePanelOpen) renderSidePanel();
       });
+      const _applyCustomThemeLive = () => {
+        state.settings.theme = 'custom';
+        document.documentElement.setAttribute('data-theme', 'custom');
+        saveCustomThemeColors();
+        saveSettings();
+        applyThemeColors();
+        if (typeof renderThemeButtons === 'function') renderThemeButtons();
+        if (state.sidePanelOpen) renderSidePanel();
+      };
       [['bg','ctBg','ctHexBg'],['surface','ctSurface','ctHexSurface'],['text','ctText','ctHexText'],['muted','ctMuted','ctHexMuted'],['border','ctBorder','ctHexBorder'],['accent','ctAccent','ctHexAccent']].forEach(([k, inpId, hexId]) => {
         const inp = $(inpId);
-        if (inp) inp.addEventListener('input', e => {
-          state.customThemeColors = { ...getCustomThemeColors(), [k]: e.target.value.toLowerCase() };
-          state.settings.theme = 'custom';
-          const hx = $(hexId); if (hx) hx.textContent = e.target.value.toLowerCase();
-          saveCustomThemeColors(); saveSettings(); applySettings();
-          if (state.sidePanelOpen) renderSidePanel();
-        });
+        if (inp) {
+          const onPick = e => {
+            const val = String(e.target.value || '').toLowerCase();
+            if (!/^#[0-9a-f]{6}$/.test(val)) return;
+            state.customThemeColors = { ...getCustomThemeColors(), [k]: val };
+            const hx = $(hexId); if (hx) hx.textContent = val;
+            _applyCustomThemeLive();
+          };
+          inp.addEventListener('input', onPick);
+          inp.addEventListener('change', onPick);
+        }
       });
       for (const n of ['1', '2', '3', '4']) {
         [['bg', 'ctPaneBg' + n], ['text', 'ctPaneText' + n]].forEach(([field, inpId]) => {
           const inp = $(inpId);
-          if (inp) inp.addEventListener('input', e => {
-            const cur = getCustomThemeColors();
-            const nextPanes = { ...(cur.panes || {}) };
-            nextPanes[n] = { ...(nextPanes[n] || {}), [field]: e.target.value.toLowerCase() };
-            state.customThemeColors = { ...cur, panes: nextPanes };
-            state.settings.theme = 'custom';
-            saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
-          });
+          if (inp) {
+            const onPanePick = e => {
+              const val = String(e.target.value || '').toLowerCase();
+              if (!/^#[0-9a-f]{6}$/.test(val)) return;
+              const cur = getCustomThemeColors();
+              const nextPanes = { ...(cur.panes || {}) };
+              nextPanes[n] = { ...(nextPanes[n] || {}), [field]: val };
+              state.customThemeColors = { ...cur, panes: nextPanes };
+              syncCustomThemeInputs();
+              _applyCustomThemeLive();
+            };
+            inp.addEventListener('input', onPanePick);
+            inp.addEventListener('change', onPanePick);
+          }
         });
         const rst = $('btnCtPaneReset' + n);
         if (rst) rst.addEventListener('click', () => {
@@ -14194,8 +14255,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const nextPanes = { ...(cur.panes || {}) };
           delete nextPanes[n];
           state.customThemeColors = { ...cur, panes: nextPanes };
-          state.settings.theme = 'custom';
-          saveCustomThemeColors(); saveSettings(); syncCustomThemeInputs(); applySettings();
+          syncCustomThemeInputs();
+          _applyCustomThemeLive();
         });
       }
       document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal'))));
