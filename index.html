@@ -1713,6 +1713,94 @@
       flex: 1; background: transparent; border: 0; border-bottom: 2px solid transparent;
       min-height: 37px; height: auto; line-height: 1.2; padding: 5px 4px; font-size: var(--ui-font); font-weight: 700; color: var(--text-muted); cursor: pointer;
     }
+
+    .side-pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .side-pane.hidden { display: none !important; }
+    .side-split-divider {
+      height: 5px;
+      flex: 0 0 5px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .side-split-divider.hidden { display: none !important; }
+    [data-theme="dark"] .side-split-divider {
+      background: #141414;
+      border-color: #333333;
+    }
+    [data-theme="sepia"] .side-split-divider {
+      background: #e5d8c2;
+      border-color: #d4c0a1;
+    }
+    .side-split-btn {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      margin: 0 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .side-split-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .side-split-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .side-tabs-secondary {
+      border-top: 0;
+    }
+    .side-strong-pin {
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+    }
+    .side-strong-pin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .side-strong-clear {
+      background: transparent;
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+      border-radius: 5px;
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      cursor: pointer;
+    }
+    .side-strong-clear:hover {
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    .side-strong-miss {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-color);
+      font-size: var(--ui-sm);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
     .side-tab.active { border-bottom-color: var(--accent); color: var(--accent-text); }
     .side-controls { padding: 6px 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
     .side-controls select { flex: 1; min-width: 0; min-height: 30px; height: 30px; line-height: 1.2; border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 0 24px 0 8px; background-position: right 6px center; }
@@ -2061,19 +2149,34 @@
 
         <aside id="sidePanel" class="side-panel hidden">
           <div class="side-tabs">
-            <button id="tabCommentary" class="side-tab active">주석</button>
-            <button id="tabStrong" class="side-tab">원어</button>
+            <button type="button" id="tabCommentary" class="side-tab active">주석</button>
+            <button type="button" id="tabStrong" class="side-tab">원어</button>
+            <button type="button" id="btnSideSplit" class="side-split-btn" aria-pressed="false" title="오른쪽 패널을 위·아래 2단으로 나눕니다">2단</button>
             <div class="side-pos-group" role="group" aria-label="패널 위치">
-              <button id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
-              <button id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
+              <button type="button" id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
+              <button type="button" id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
             </div>
-            <button id="btnCloseSidePanel" class="btn btn-ghost btn-xs" style="margin:0 4px 0 2px;">✕</button>
+            <button type="button" id="btnCloseSidePanel" class="btn btn-ghost btn-xs" style="margin:0 4px 0 2px;">✕</button>
           </div>
-          <div class="side-controls">
-            <select id="selectSideSource"></select>
-            <span id="sideRefBadge" class="badge">창 1:1</span>
+          <div id="sidePaneTop" class="side-pane">
+            <div class="side-controls">
+              <select id="selectSideSource"></select>
+              <span id="sideRefBadge" class="badge">창 1:1</span>
+            </div>
+            <div id="sidePanelContent" class="side-body"></div>
           </div>
-          <div id="sidePanelContent" class="side-body"></div>
+          <div id="sideSplitDivider" class="side-split-divider hidden"></div>
+          <div id="sidePaneBottom" class="side-pane hidden">
+            <div class="side-tabs side-tabs-secondary">
+              <button type="button" id="tabCommentary2" class="side-tab">주석</button>
+              <button type="button" id="tabStrong2" class="side-tab active">원어</button>
+            </div>
+            <div class="side-controls">
+              <select id="selectSideSource2"></select>
+              <span id="sideRefBadge2" class="badge">창 1:1</span>
+            </div>
+            <div id="sidePanelContent2" class="side-body"></div>
+          </div>
         </aside>
       </div>
     </section>
@@ -2736,6 +2839,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       sidePanelOpen: false,
       sideTab: 'cdb',
       sideSourceId: null,
+      sideSplit: false,
+      sideTab2: 'sdb',
+      sideSourceId2: null,
+      activeStrongCode: '',
       book: 1,
       chapter: 1,
       selectedVerse: 1,
@@ -4845,7 +4952,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           compareCount: state.compareCount, layout: state.layout, syncScroll: state.syncScroll,
           compareNames: state.compareIds.map(id => idToName.get(id)).filter(Boolean),
           primaryDocName: idToName.get(state.primaryDocId) || '',
-          sidePanelOpen: state.sidePanelOpen, sideTab: state.sideTab,
+          sidePanelOpen: state.sidePanelOpen, sideTab: state.sideTab, sideSplit: !!state.sideSplit, sideTab2: state.sideTab2, sideSourceId2: state.sideSourceId2 || null,
           recentSearches: state.recentSearches.slice(0, 5),
           updatedAt: new Date().toISOString()
         };
@@ -5810,6 +5917,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (typeof ss.syncScroll === 'boolean') state.syncScroll = ss.syncScroll;
       if (typeof ss.sidePanelOpen === 'boolean') state.sidePanelOpen = ss.sidePanelOpen;
       if (ss.sideTab === 'cdb' || ss.sideTab === 'sdb') state.sideTab = ss.sideTab;
+      if (typeof ss.sideSplit === 'boolean') state.sideSplit = ss.sideSplit;
+      if (ss.sideTab2 === 'cdb' || ss.sideTab2 === 'sdb') state.sideTab2 = ss.sideTab2;
+      if (typeof ss.sideSourceId2 === 'string' && ss.sideSourceId2) state.sideSourceId2 = ss.sideSourceId2;
       if (Array.isArray(ss.compareNames) && ss.compareNames.length) {
         const mapped = ss.compareNames.map(nm => docs.find(d => d.name === nm)?.id).filter(Boolean);
         if (mapped.length) state.compareIds = mapped;
@@ -6378,38 +6488,180 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       bodies.forEach(b => attachScrollSync(b, bodies));
     }
 
-    function renderSidePanel() {
-      if (!state.sidePanelOpen) return;
-      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
-      $('sideRefBadge').textContent = `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
-      const isCdb = state.sideTab === 'cdb';
-      $('tabCommentary').classList.toggle('active', isCdb);
-      $('tabStrong').classList.toggle('active', !isCdb);
+    function normalizeStrongCode(raw) {
+      const m = String(raw || '').trim().toUpperCase().match(/([HG])0*(\d{1,5})/);
+      if (!m) return '';
+      const num = parseInt(m[2], 10);
+      if (!Number.isFinite(num) || num <= 0) return '';
+      return m[1] + String(num);
+    }
 
-      const list = getValidSources(state.sideTab);
-      const sel = $('selectSideSource'); sel.innerHTML = '';
-      const content = $('sidePanelContent');
+    function findStrongEntryInSource(source, code) {
+      const norm = normalizeStrongCode(code);
+      if (!source || !source.data || !norm) return null;
+      const headRe = new RegExp('^\\s*(?:\\[)?' + norm[0] + '0*' + norm.slice(1) + '(?![0-9])', 'i');
+      const wordRe = new RegExp('\\b' + norm[0] + '0*' + norm.slice(1) + '\\b', 'i');
+      let fallback = null;
+      for (const [bk, chMap] of source.data.entries()) {
+        if (!(chMap instanceof Map)) continue;
+        for (const [ch, vMap] of chMap.entries()) {
+          if (!(vMap instanceof Map)) continue;
+          for (const [vk, txt] of vMap.entries()) {
+            const s = String(txt || '');
+            if (!s) continue;
+            if (headRe.test(s)) return { book: bk, chapter: ch, verse: vk, text: s };
+            if (!fallback && wordRe.test(s)) fallback = { book: bk, chapter: ch, verse: vk, text: s };
+          }
+        }
+      }
+      return fallback;
+    }
+
+    function ensureSecondPaneDefault() {
+      const sdbs = getValidSources('sdb');
+      const cdbs = getValidSources('cdb');
+      if (state.sideTab === 'sdb' && sdbs.length >= 2) {
+        state.sideTab2 = 'sdb';
+        const other = sdbs.find(s => s.id !== state.sideSourceId) || sdbs[1];
+        state.sideSourceId2 = other.id;
+      } else if (state.sideTab === 'cdb' && cdbs.length >= 2) {
+        state.sideTab2 = 'cdb';
+        const other = cdbs.find(s => s.id !== state.sideSourceId) || cdbs[1];
+        state.sideSourceId2 = other.id;
+      } else if (state.sideTab === 'cdb' && sdbs.length) {
+        state.sideTab2 = 'sdb';
+        state.sideSourceId2 = sdbs[0].id;
+      } else if (state.sideTab === 'sdb' && cdbs.length) {
+        state.sideTab2 = 'cdb';
+        state.sideSourceId2 = cdbs[0].id;
+      }
+    }
+
+    function openStrongCode(rawCode) {
+      const code = normalizeStrongCode(rawCode);
+      if (!code) return false;
+      state.activeStrongCode = code;
+      state.sidePanelOpen = true;
+      const sdbs = getValidSources('sdb');
+      if (sdbs.length) {
+        state.sideTab = 'sdb';
+        if (!sdbs.some(s => s.id === state.sideSourceId)) state.sideSourceId = sdbs[0].id;
+        if (state.sideSplit && sdbs.length >= 2 && state.sideTab2 !== 'sdb') {
+          state.sideTab2 = 'sdb';
+          const other = sdbs.find(s => s.id !== state.sideSourceId) || sdbs[1];
+          state.sideSourceId2 = other.id;
+        }
+      } else {
+        state.sideTab = 'sdb';
+      }
+      if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+      renderSidePanel();
+      if (typeof saveSession === 'function') saveSession();
+      return true;
+    }
+
+    function renderSidePane(opts) {
+      const { tab, sourceId, setSourceId, tabCdbEl, tabSdbEl, selEl, badgeEl, contentEl } = opts;
+      if (!selEl || !contentEl || !badgeEl) return;
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const isCdb = tab === 'cdb';
+      if (tabCdbEl) tabCdbEl.classList.toggle('active', isCdb);
+      if (tabSdbEl) tabSdbEl.classList.toggle('active', !isCdb);
+
+      const activeCode = (!isCdb && state.activeStrongCode) ? normalizeStrongCode(state.activeStrongCode) : '';
+      badgeEl.textContent = activeCode || `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
+
+      const list = getValidSources(tab);
+      selEl.innerHTML = '';
       if (!list.length) {
-        const o = document.createElement('option'); o.textContent = isCdb ? '주석 파일 없음' : '원어 파일 없음'; sel.appendChild(o);
-        content.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 10px;">열린 ${isCdb ? '주석' : '원어'} 파일이 없어요.</div>`;
+        const o = document.createElement('option');
+        o.textContent = isCdb ? '주석 파일 없음' : '원어 파일 없음';
+        selEl.appendChild(o);
+        contentEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">열린 ${isCdb ? '주석' : '원어'} 파일이 없어요.</div>`;
         return;
       }
-      if (!list.some(s => s.id === state.sideSourceId)) state.sideSourceId = list[0].id;
-      list.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.displayName; if (s.id === state.sideSourceId) o.selected = true; sel.appendChild(o); });
-      const active = list.find(s => s.id === state.sideSourceId) || list[0];
-      const chMap = active.data.get(state.book)?.get(state.chapter);
-      if (!chMap?.size) { content.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`; return; }
-
+      let curId = sourceId;
+      if (!list.some(s => s.id === curId)) {
+        curId = list[0].id;
+        setSourceId(curId);
+      }
+      list.forEach(s => {
+        const o = document.createElement('option');
+        o.value = s.id;
+        o.textContent = s.displayName;
+        if (s.id === curId) o.selected = true;
+        selEl.appendChild(o);
+      });
+      const active = list.find(s => s.id === curId) || list[0];
       const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line strong-body';
       const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
-      const selTxt = chMap.get(state.selectedVerse);
+
       let html = '';
-      if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(selTxt)}</div></div>`;
+      if (activeCode) {
+        const found = findStrongEntryInSource(active, activeCode);
+        if (found) {
+          html += `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(found.text)}</div></div>`;
+        } else {
+          html += `<div class="side-strong-miss"><span>${escapeHtml(activeCode)} 항목을 이 사전에서 찾지 못했어요.</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div>`;
+        }
+      }
+
+      const chMap = active.data.get(state.book)?.get(state.chapter);
+      if (!chMap?.size) {
+        if (!html) html = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`;
+        contentEl.innerHTML = html;
+        contentEl.scrollTop = 0;
+        return;
+      }
+
+      const selTxt = chMap.get(state.selectedVerse);
+      if (selTxt) {
+        html += `<div style="padding:10px;border-radius:8px;background:${activeCode ? 'var(--bg-subtle)' : 'var(--accent-soft)'};border:1px solid ${activeCode ? 'var(--border-color)' : 'var(--accent)'};"><div style="font-size:var(--ui-sm);font-weight:700;color:${activeCode ? 'var(--text-secondary)' : 'var(--accent-text)'};margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(selTxt)}</div></div>`;
+      }
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         if (vk === state.selectedVerse && selTxt) return;
         html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(chMap.get(vk))}</div></div>`;
       });
-      content.innerHTML = html;
+      contentEl.innerHTML = html;
+      contentEl.scrollTop = 0;
+    }
+
+    function renderSidePanel() {
+      if (!state.sidePanelOpen) return;
+      const btnSplit = $('btnSideSplit');
+      const divSplit = $('sideSplitDivider');
+      const paneBottom = $('sidePaneBottom');
+      const isSplit = !!state.sideSplit;
+      if (btnSplit) {
+        btnSplit.classList.toggle('active', isSplit);
+        btnSplit.setAttribute('aria-pressed', isSplit ? 'true' : 'false');
+      }
+      if (divSplit) divSplit.classList.toggle('hidden', !isSplit);
+      if (paneBottom) paneBottom.classList.toggle('hidden', !isSplit);
+
+      renderSidePane({
+        tab: state.sideTab,
+        sourceId: state.sideSourceId,
+        setSourceId: id => { state.sideSourceId = id; },
+        tabCdbEl: $('tabCommentary'),
+        tabSdbEl: $('tabStrong'),
+        selEl: $('selectSideSource'),
+        badgeEl: $('sideRefBadge'),
+        contentEl: $('sidePanelContent')
+      });
+
+      if (isSplit) {
+        renderSidePane({
+          tab: state.sideTab2,
+          sourceId: state.sideSourceId2,
+          setSourceId: id => { state.sideSourceId2 = id; },
+          tabCdbEl: $('tabCommentary2'),
+          tabSdbEl: $('tabStrong2'),
+          selEl: $('selectSideSource2'),
+          badgeEl: $('sideRefBadge2'),
+          contentEl: $('sidePanelContent2')
+        });
+      }
     }
 
     // ------------------------------------------------------------------
@@ -8837,17 +9089,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         });
       }
       document.addEventListener('click', e => {
+        const clrStrong = (e.target && typeof e.target.closest === 'function') ? e.target.closest('[data-clear-strong]') : null;
+        if (clrStrong) {
+          e.stopPropagation();
+          state.activeStrongCode = '';
+          if (typeof renderSidePanel === 'function') renderSidePanel();
+          return;
+        }
         const sc = (e.target && typeof e.target.closest === 'function') ? e.target.closest('.strong-code') : null;
         if (sc) {
-          const code = (sc.textContent || '').trim().toUpperCase();
-          if (/^[HG]\d{1,5}$/.test(code) && typeof renderSidePanel === 'function') {
+          const code = normalizeStrongCode(sc.textContent || '');
+          if (code && typeof openStrongCode === 'function') {
             e.stopPropagation();
-            state.sidePanelOpen = true;
-            state.sideTab = 'sdb';
-            state.sideSourceId = null;
-            if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
-            renderSidePanel();
-            if (typeof saveSession === 'function') saveSession();
+            openStrongCode(code);
           }
           return;
         }
@@ -9148,6 +9402,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       $('tabCommentary').addEventListener('click', () => { state.sideTab = 'cdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
       $('tabStrong').addEventListener('click', () => { state.sideTab = 'sdb'; state.sideSourceId = null; renderSidePanel(); saveSession(); });
+      const _btnSideSplit = $('btnSideSplit');
+      if (_btnSideSplit) {
+        _btnSideSplit.addEventListener('click', () => {
+          state.sideSplit = !state.sideSplit;
+          if (state.sideSplit && !state.sideSourceId2) ensureSecondPaneDefault();
+          renderSidePanel();
+          saveSession();
+        });
+      }
+      const _tabC2 = $('tabCommentary2');
+      if (_tabC2) _tabC2.addEventListener('click', () => { state.sideTab2 = 'cdb'; state.sideSourceId2 = null; renderSidePanel(); saveSession(); });
+      const _tabS2 = $('tabStrong2');
+      if (_tabS2) _tabS2.addEventListener('click', () => { state.sideTab2 = 'sdb'; state.sideSourceId2 = null; renderSidePanel(); saveSession(); });
+      const _selS2 = $('selectSideSource2');
+      if (_selS2) _selS2.addEventListener('change', e => { state.sideSourceId2 = e.target.value; renderSidePanel(); saveSession(); });
       $('selectSideSource').addEventListener('change', e => { state.sideSourceId = e.target.value; renderSidePanel(); });
 
       // Search Scope & Presets
