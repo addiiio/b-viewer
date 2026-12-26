@@ -10960,6 +10960,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function scrollSidePaneToVerse(contentEl, verseNum, isPinnedStrong) {
       if (!contentEl || !verseNum) return false;
+      if (typeof contentEl.isConnected === 'boolean' && !contentEl.isConnected) return false;
       // Strong code lookup pin protection: never scroll away from a clicked Strong dictionary card
       if (isPinnedStrong) return false;
       const cards = contentEl.querySelectorAll('[data-side-verse]');
@@ -10984,10 +10985,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!chosen) return false;
       target = chosen;
       // Internal container scroll only (never touches window/page scroll, strictly one-way)
+      if (typeof contentEl.getBoundingClientRect !== 'function' || typeof target.getBoundingClientRect !== 'function') return true;
       const cRect = contentEl.getBoundingClientRect();
       const tRect = target.getBoundingClientRect();
-      const nextTop = Math.max(0, contentEl.scrollTop + (tRect.top - cRect.top) - 6);
-      if (Math.abs(contentEl.scrollTop - nextTop) > 2) {
+      if (!Number.isFinite(cRect.top) || !Number.isFinite(tRect.top)) return true;
+      if (typeof cRect.height === 'number' && cRect.height <= 0) return true;
+      const curTop = Number.isFinite(contentEl.scrollTop) ? contentEl.scrollTop : 0;
+      const nextTop = Math.max(0, curTop + (tRect.top - cRect.top) - 6);
+      if (Number.isFinite(nextTop) && Math.abs(curTop - nextTop) > 2) {
         contentEl.scrollTop = nextTop;
       }
       return true;
@@ -11060,6 +11065,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const activeCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
       const failedDcts = getFailedDctSources();
       const syncTargetV = _lastSideSyncVerse || state.selectedVerse;
+      updateEqualColumnLayout();
 
       wrapEl.innerHTML = '';
       panes.forEach((pane, idx) => {
@@ -11174,13 +11180,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (s.id === picked.id) o.selected = true;
           sel.appendChild(o);
         });
+        const _lockForDropdown = () => { _sideSyncLockUntil = Date.now() + 400; };
+        sel.addEventListener('mousedown', _lockForDropdown, { passive: true });
+        sel.addEventListener('focus', _lockForDropdown, { passive: true });
         sel.addEventListener('change', () => {
-          pane.sourceId = sel.value;
-          const nextSrc = list.find(s => s.id === sel.value);
+          _sideSyncLockUntil = Date.now() + 500;
+          const nextId = sel.value;
+          pane.sourceId = nextId;
+          const nextSrc = list.find(s => s.id === nextId);
           if (nextSrc) _setLastSourceForKind(pane.kind, nextSrc);
           persistSidePanesPrefs();
-          renderSidePanel();
           if (typeof saveSession === 'function') saveSession();
+          // Defer DOM rebuild so native <select> finishes closing/releasing focus cleanly
+          setTimeout(() => {
+            renderSidePanel();
+          }, 0);
         });
 
         // Dictionary pane body
@@ -11217,7 +11231,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           h += `<div class="side-verse-card${isCur ? ' side-verse-active active' : ''}" data-side-verse="${v}"><div class="side-verse-head">${bObj.abbr} ${state.chapter}:${v}</div><div class="${bodyCls}">${rendered}</div></div>`;
         }
         body.innerHTML = h;
-        if (syncTargetV > 0) scrollSidePaneToVerse(body, syncTargetV, false);
+        body.scrollTop = 0;
+        if (syncTargetV > 0) {
+          const _targetBody = body;
+          const _targetV = syncTargetV;
+          const _doAlign = () => {
+            if (_targetBody && _targetBody.isConnected) {
+              scrollSidePaneToVerse(_targetBody, _targetV, false);
+            }
+          };
+          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(_doAlign);
+          else _doAlign();
+        }
       });
 
       _lastSidePanelChapterKey = `${state.book}|${state.chapter}|${(state.sidePanes || []).map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}`;
