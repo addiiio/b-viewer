@@ -1909,6 +1909,243 @@
 
     /* v73 safe rendering containment for long lists (popovers/lightbox unaffected) */
     .verse-line, .byverse-card, .side-verse-card { contain: layout style; }
+
+    /* v75 Independent 1~3 Side Panes (주석 / 원어 / 사전) */
+
+
+    /* v76 Toolbar & More Menu Custom Layout */
+    .tb-moved-hidden { display: none !important; }
+    .tb-custom-quick-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tb-custom-quick-slot.hidden { display: none !important; }
+    .tb-custom-quick-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .more-custom-items { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; }
+    .more-custom-items.hidden { display: none !important; }
+    .tb-cfg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .tb-cfg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-subtle);
+    }
+    .tb-cfg-label {
+      font-size: var(--ui-font);
+      font-weight: 600;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tb-cfg-lock {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .tb-cfg-seg {
+      display: inline-flex;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+    }
+    .tb-cfg-seg button {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tb-cfg-seg button + button { border-left: 1px solid var(--border-color); }
+    .tb-cfg-seg button.is-selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+    }
+    @media (max-width: 720px) {
+      .tb-custom-quick-slot { gap: 2px; }
+      .tb-custom-quick-btn { padding: 4px 6px !important; font-size: 11.5px !important; }
+    }
+    .more-side-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px 6px;
+    }
+    .more-side-toggle-btn {
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .more-side-toggle-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .more-side-toggle-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .side-toolbar-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px;
+      min-height: 34px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .side-toolbar-spacer { flex: 1 1 auto; min-width: 2px; }
+    .side-add-btn {
+      height: 24px;
+      padding: 0 7px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .side-add-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .side-add-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .side-pane-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .side-panes-wrap.dir-horizontal > .side-pane-card + .side-pane-card {
+      border-left: 1px solid var(--border-color);
+    }
+    .side-panes-wrap.dir-vertical > .side-pane-card + .side-pane-card {
+      border-top: 1px solid var(--border-color);
+    }
+    .side-pane-head {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      height: 36px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      min-width: 0;
+    }
+    .side-pane-kind {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .side-pane-kind.kind-dct {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .side-pane-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 26px;
+      padding: 0 22px 0 6px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .side-pane-badge {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      padding: 2px 5px;
+      white-space: nowrap;
+    }
+    .side-pane-close {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .side-pane-close:hover {
+      background: var(--bg-hover, rgba(128,128,128,0.16));
+      color: var(--text-primary);
+    }
+    .side-pane-body {
+      flex: 1 1 0;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 10px 12px 24px;
+    }
     .side-verse-card {
       padding: 8px 10px;
       border-radius: 8px;
@@ -2295,18 +2532,27 @@
           </select>
           <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <div id="moreMenuWrap" class="menu-wrap">
+            <div id="tbCustomQuickSlot" class="tb-custom-quick-slot hidden"></div>
             <button type="button" id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
               <div id="moreOverflowItems" class="more-overflow-items hidden"></div>
               <div id="moreOverflowDivider" class="menu-divider hidden"></div>
+              <div id="moreCustomItems" class="more-custom-items hidden"></div>
+              <div id="moreCustomDivider" class="menu-divider hidden"></div>
               <button type="button" id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button type="button" id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
               <button type="button" id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
               <button type="button" id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
               <button type="button" id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button type="button" id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
+              <div class="more-side-toggle-row" role="group" aria-label="보조 창 열기/닫기">
+                <button type="button" id="btnMenuToggleCdb" class="more-side-toggle-btn" data-toggle-side-kind="cdb" aria-pressed="false">주석 보기</button>
+                <button type="button" id="btnMenuToggleSdb" class="more-side-toggle-btn" data-toggle-side-kind="sdb" aria-pressed="false">원어 보기</button>
+                <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전 보기</button>
+              </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
+              <button type="button" id="btnMenuToolbarConfig" class="menu-item">⚙️ 툴바 · 더보기 설정</button>
               <button type="button" id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
               <button type="button" id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
               <div class="menu-divider"></div>
@@ -2363,39 +2609,20 @@
         <div id="byverseContainer" class="byverse-wrap hidden"></div>
 
         <aside id="sidePanel" class="side-panel hidden">
-          <div class="side-tabs">
-            <button type="button" id="tabCommentary" class="side-tab active">주석</button>
-            <button type="button" id="tabStrong" class="side-tab">원어</button>
-            <button type="button" id="btnSideScrollSync" class="side-split-btn active" aria-pressed="true" title="본문 스크롤에 맞춰 주석·원어 패널도 함께 이동합니다">연동</button>
-            <button type="button" id="btnSideSplit" class="side-split-btn" aria-pressed="false" title="오른쪽 패널을 2단으로 나눕니다">2단</button>
-            <button type="button" id="btnSideSplitDir" class="side-split-btn side-split-dir-btn hidden" title="2단 배치 방향 전환 (세로 / 가로)">세로</button>
+          <div class="side-toolbar-top">
+            <button type="button" id="btnAddSideCdb" class="side-add-btn" title="주석 창 추가">+ 주석</button>
+            <button type="button" id="btnAddSideSdb" class="side-add-btn" title="원어 창 추가">+ 원어</button>
+            <button type="button" id="btnAddSideDct" class="side-add-btn" title="사전 창 추가">+ 사전</button>
+            <span class="side-toolbar-spacer"></span>
+            <button type="button" id="btnSideScrollSync" class="side-split-btn active" aria-pressed="true" title="본문 스크롤에 맞춰 주석·원어 창도 함께 이동합니다">연동</button>
+            <button type="button" id="btnSideSplitDir" class="side-split-btn side-split-dir-btn" title="보조 창 배치 방향 전환 (가로 / 세로)">가로</button>
             <div class="side-pos-group" role="group" aria-label="패널 위치">
               <button type="button" id="btnSidePosRight" class="side-pos-btn" data-side-pos="right" title="오른쪽(옆)에 배치">옆</button>
               <button type="button" id="btnSidePosBottom" class="side-pos-btn" data-side-pos="bottom" title="아래쪽(밑)에 배치">아래</button>
             </div>
-            <button type="button" id="btnCloseSidePanel" class="btn btn-ghost btn-xs" style="margin:0 4px 0 2px;">✕</button>
+            <button type="button" id="btnCloseSidePanel" class="btn btn-ghost btn-xs" title="모든 보조 창 닫기" style="margin:0 2px;">✕</button>
           </div>
-          <div id="sidePanesWrap" class="side-panes-wrap">
-          <div id="sidePaneTop" class="side-pane">
-            <div class="side-controls">
-              <select id="selectSideSource"></select>
-              <span id="sideRefBadge" class="badge">창 1:1</span>
-            </div>
-            <div id="sidePanelContent" class="side-body"></div>
-          </div>
-          <div id="sideSplitDivider" class="side-split-divider hidden"></div>
-          <div id="sidePaneBottom" class="side-pane hidden">
-            <div class="side-tabs side-tabs-secondary">
-              <button type="button" id="tabCommentary2" class="side-tab">주석</button>
-              <button type="button" id="tabStrong2" class="side-tab active">원어</button>
-            </div>
-            <div class="side-controls">
-              <select id="selectSideSource2"></select>
-              <span id="sideRefBadge2" class="badge">창 1:1</span>
-            </div>
-            <div id="sidePanelContent2" class="side-body"></div>
-          </div>
-          </div>
+          <div id="sidePanesWrap" class="side-panes-wrap dir-horizontal"></div>
         </aside>
       </div>
     </section>
@@ -4575,6 +4802,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
       const chkAlwaysNotes = $('chkAlwaysShowNotes');
       if (chkAlwaysNotes) chkAlwaysNotes.checked = !!state.settings.alwaysShowNotes;
+      if (typeof applyToolbarLayout === 'function') applyToolbarLayout();
       const isBold = !!state.settings.boldText;
       document.body.classList.toggle('bold-body', isBold);
       const btnBold = $('btnToggleBold');
@@ -7280,8 +7508,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           mainCols = 1;
         }
       }
-      const isSideOpen = !!state.sidePanelOpen && sideEl && !sideEl.classList.contains('hidden');
-      const ratios = computeEqualColumnRatios(mainCols, isSideOpen, !!state.sideSplit, state.sideSplitDir);
+      const openCount = Array.isArray(state.sidePanes) ? state.sidePanes.length : (state.sideSplit ? 2 : 1);
+      const isSideOpen = !!state.sidePanelOpen && openCount > 0 && sideEl && !sideEl.classList.contains('hidden');
+      const ratios = computeSidePaneFlex(mainCols, isSideOpen, openCount, state.sideSplitDir || 'horizontal');
       const isStackedBottom = document.body.classList.contains('side-pos-bottom');
       if (panesEl) {
         panesEl.style.flexGrow = String(ratios.mainFlex);
@@ -7306,6 +7535,392 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
 
+
+    // === v75 Independent 1~3 Side Pane Engine (주석 / 원어 / 사전) ===
+    const MAX_SIDE_PANES = 3;
+    const SIDE_KIND_LABEL = { cdb: '주석', sdb: '원어', dct: '사전' };
+
+    function _makeSidePaneId() {
+      return 'sp_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function normalizeSidePanes(rawPanes) {
+      const valid = [];
+      if (Array.isArray(rawPanes)) {
+        for (const p of rawPanes) {
+          if (!p || !['cdb', 'sdb', 'dct'].includes(p.kind)) continue;
+          valid.push({
+            id: p.id || _makeSidePaneId(),
+            kind: p.kind,
+            sourceId: p.sourceId || null
+          });
+          if (valid.length >= MAX_SIDE_PANES) break;
+        }
+      }
+      return valid;
+    }
+
+    function computeSidePaneFlex(mainCols, sideOpen, paneCount, sideSplitDir) {
+      const m = Math.max(1, Number(mainCols) || 1);
+      const k = Math.max(0, Math.min(MAX_SIDE_PANES, Number(paneCount) || 0));
+      if (!sideOpen || k === 0) return { mainFlex: m, sideFlex: 0, totalCols: m };
+      const s = (sideSplitDir === 'horizontal') ? k : 1;
+      return { mainFlex: m, sideFlex: s, totalCols: m + s };
+    }
+
+    function getSideSourcesForKind(kind) {
+      if (kind === 'cdb') return getValidSources('cdb');
+      if (kind === 'dct') return sortDictSourcesKoFirst(getValidSources('sdb').filter(isDictSource));
+      // 'sdb' (원어): coded texts & morph analysis first, dictionaries still selectable if needed
+      return getValidSources('sdb').slice().sort((a, b) => (isDictSource(a) ? 1 : 0) - (isDictSource(b) ? 1 : 0));
+    }
+
+    function ensureSidePanesInitialized() {
+      if (!Array.isArray(state.sidePanes)) {
+        const sp = (typeof ensureSidePanelPrefsObj === 'function') ? ensureSidePanelPrefsObj() : {};
+        if (Array.isArray(sp.panes) && sp.panes.length) {
+          state.sidePanes = normalizeSidePanes(sp.panes);
+        } else {
+          const initial = [];
+          const cdbs = getValidSources('cdb');
+          const sdbs = getValidSources('sdb');
+          const dicts = getSideSourcesForKind('dct');
+          if (cdbs.length) initial.push({ id: _makeSidePaneId(), kind: 'cdb', sourceId: state.sideSourceId || cdbs[0].id });
+          else if (sdbs.length) initial.push({ id: _makeSidePaneId(), kind: isDictSource(sdbs[0]) ? 'dct' : 'sdb', sourceId: sdbs[0].id });
+          else if (dicts.length) initial.push({ id: _makeSidePaneId(), kind: 'dct', sourceId: dicts[0].id });
+          else initial.push({ id: _makeSidePaneId(), kind: 'cdb', sourceId: null });
+          state.sidePanes = initial;
+        }
+      }
+      if (state.sideSplitDir !== 'vertical' && state.sideSplitDir !== 'horizontal') {
+        state.sideSplitDir = 'horizontal';
+      }
+      return state.sidePanes;
+    }
+
+    function persistSidePanesPrefs() {
+      if (typeof ensureSidePanelPrefsObj !== 'function') return;
+      const sp = ensureSidePanelPrefsObj();
+      sp.panes = (state.sidePanes || []).map(p => ({ kind: p.kind, sourceId: p.sourceId || null }));
+      sp.splitDir = state.sideSplitDir;
+      sp.scrollSync = state.sideScrollSync !== false;
+      sp.split = (state.sidePanes || []).length >= 2;
+      if (typeof saveSettings === 'function') saveSettings();
+    }
+
+    function _getLastSourceForKind(kind) {
+      const sp = (typeof ensureSidePanelPrefsObj === 'function') ? ensureSidePanelPrefsObj() : {};
+      const byK = (sp.lastByKind && typeof sp.lastByKind === 'object') ? sp.lastByKind : {};
+      return byK[kind] || '';
+    }
+
+    function _setLastSourceForKind(kind, src) {
+      if (!src || typeof ensureSidePanelPrefsObj !== 'function') return;
+      const sp = ensureSidePanelPrefsObj();
+      if (!sp.lastByKind || typeof sp.lastByKind !== 'object') sp.lastByKind = {};
+      sp.lastByKind[kind] = (typeof getSideSourceKey === 'function') ? getSideSourceKey(src) : (src.name || src.displayName || src.id);
+      if (typeof saveSettings === 'function') saveSettings();
+    }
+
+    function _pickDefaultSourceForKind(kind, preferredId, usedIds) {
+      const list = getSideSourcesForKind(kind);
+      if (!list.length) return null;
+      if (preferredId) {
+        const hit = list.find(s => s.id === preferredId);
+        if (hit) return hit;
+      }
+      const savedKey = _getLastSourceForKind(kind);
+      if (savedKey) {
+        const hitSaved = list.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === savedKey || s.displayName === savedKey || s.id === savedKey);
+        if (hitSaved && !(usedIds && usedIds.has(hitSaved.id))) return hitSaved;
+      }
+      if (usedIds) {
+        const unused = list.find(s => !usedIds.has(s.id));
+        if (unused) return unused;
+      }
+      return list[0];
+    }
+
+    function routeStrongCodeToPanes(code, st, dictList) {
+      const panes = normalizeSidePanes(st.sidePanes);
+      const openDicts = panes.filter(p => p.kind === 'dct');
+      const koFirst = dictList && dictList.length ? dictList[0] : null;
+      if (openDicts.length > 0) {
+        // Reuse existing dictionary pane(s) without adding a new pane or touching commentary/sdb panes
+        if (dictList && dictList.length >= 2 && openDicts.length >= 2) {
+          openDicts[0].sourceId = dictList[0].id;
+          openDicts[1].sourceId = dictList[1].id;
+        } else if (koFirst && !openDicts[0].sourceId) {
+          openDicts[0].sourceId = koFirst.id;
+        }
+        return { panes, added: false, replaced: false };
+      }
+      // No dictionary pane open yet
+      const newPane = { id: _makeSidePaneId(), kind: 'dct', sourceId: koFirst ? koFirst.id : null };
+      if (panes.length < MAX_SIDE_PANES) {
+        panes.push(newPane);
+        return { panes, added: true, replaced: false };
+      }
+      // Already at 3 panes -> replace the 3rd pane with dictionary while preserving panes 1 & 2
+      panes[MAX_SIDE_PANES - 1] = newPane;
+      return { panes, added: false, replaced: true };
+    }
+
+    function addSidePane(kind, preferredSourceId = null) {
+      if (!['cdb', 'sdb', 'dct'].includes(kind)) return false;
+      const panes = ensureSidePanesInitialized();
+      if (state.sidePanelOpen && panes.length >= MAX_SIDE_PANES) {
+        showToast('보조 창은 최대 3단까지 열 수 있어요. 필요 없는 창의 × 버튼을 눌러 닫아 주세요.');
+        return false;
+      }
+      const used = new Set(panes.map(p => p.sourceId).filter(Boolean));
+      const picked = _pickDefaultSourceForKind(kind, preferredSourceId, used);
+      panes.push({ id: _makeSidePaneId(), kind, sourceId: picked ? picked.id : null });
+      state.sidePanelOpen = true;
+      state.sideSplit = panes.length >= 2;
+      if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+      persistSidePanesPrefs();
+      renderSidePanel();
+      if (typeof saveSession === 'function') saveSession();
+      return true;
+    }
+
+
+    // === v76 Toolbar & More Menu Custom Layout ===
+    const TOOLBAR_CUSTOM_ITEMS = [
+      { id: 'more', label: '더보기 메뉴', defaultLoc: 'toolbar', locked: true },
+      { id: 'search', label: '찾기', defaultLoc: 'toolbar', elId: 'btnOpenSearchTop' },
+      { id: 'bold', label: '볼드 (B)', defaultLoc: 'toolbar', elId: 'btnToggleBold' },
+      { id: 'theme', label: '테마 선택', defaultLoc: 'toolbar', elId: 'selectTheme' },
+      { id: 'sync', label: '연동 스크롤', defaultLoc: 'toolbar', elId: 'btnToggleSync' },
+      { id: 'lineHeight', label: '줄간격', defaultLoc: 'toolbar', elId: 'selectLineHeight' },
+      { id: 'install', label: '앱 설치', defaultLoc: 'toolbar', elId: 'btnInstallApp' },
+      { id: 'sideCdb', label: '주석 보기', defaultLoc: 'more', quickLabel: '주석' },
+      { id: 'sideSdb', label: '원어 보기', defaultLoc: 'more', quickLabel: '원어' },
+      { id: 'sideDct', label: '사전 보기', defaultLoc: 'more', quickLabel: '사전' },
+      { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', quickLabel: '메모' },
+      { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
+      { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
+    ];
+
+    function resolveToolbarItemLoc(itemId, layoutObj) {
+      const item = TOOLBAR_CUSTOM_ITEMS.find(x => x.id === itemId);
+      if (!item) return 'more';
+      if (item.locked) return 'toolbar'; // Never allow hiding/moving '더보기'
+      const raw = (layoutObj && typeof layoutObj === 'object') ? layoutObj[itemId] : '';
+      if (raw === 'toolbar' || raw === 'more') return raw;
+      return item.defaultLoc;
+    }
+
+    function setToolbarItemLoc(layoutObj, itemId, targetLoc) {
+      const item = TOOLBAR_CUSTOM_ITEMS.find(x => x.id === itemId);
+      if (!item || item.locked) return { ...(layoutObj || {}) };
+      const loc = targetLoc === 'toolbar' ? 'toolbar' : 'more';
+      const next = { ...(layoutObj || {}) };
+      if (loc === item.defaultLoc) delete next[itemId];
+      else next[itemId] = loc;
+      return next;
+    }
+
+    function resetToolbarLayoutObj() {
+      return {};
+    }
+
+    function applyToolbarLayout() {
+      const layout = (state.settings && state.settings.toolbarLayout && typeof state.settings.toolbarLayout === 'object')
+        ? state.settings.toolbarLayout
+        : {};
+      const quickSlot = $('tbCustomQuickSlot');
+      const moreSlot = $('moreCustomItems');
+      const moreDiv = $('moreCustomDivider');
+      if (quickSlot) quickSlot.innerHTML = '';
+      if (moreSlot) moreSlot.innerHTML = '';
+
+      let quickCount = 0;
+      let moreCount = 0;
+
+      for (const item of TOOLBAR_CUSTOM_ITEMS) {
+        if (item.locked) continue;
+        const loc = resolveToolbarItemLoc(item.id, layout);
+
+        // Native toolbar controls (can move to 'more')
+        if (item.elId) {
+          const el = $(item.elId);
+          if (el) el.classList.toggle('tb-moved-hidden', loc === 'more');
+          if (loc === 'more' && moreSlot) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'menu-item';
+            btn.textContent = item.id === 'theme'
+              ? `🎨 테마 전환 (${state.settings.theme === 'dark' ? '다크' : (state.settings.theme === 'sepia' ? '따뜻함' : '라이트')})`
+              : (item.id === 'lineHeight' ? `↕️ 줄간격 변경 (${state.settings.lineHeight})` : item.label);
+            btn.addEventListener('click', () => {
+              if (item.id === 'theme') {
+                const order = ['light', 'sepia', 'dark'];
+                const next = order[(order.indexOf(state.settings.theme || 'light') + 1) % order.length];
+                state.settings.theme = next;
+                saveSettings();
+                applySettings();
+                applyToolbarLayout();
+              } else if (item.id === 'lineHeight') {
+                const opts = [1.5, 1.7, 1.85, 2.0, 2.2];
+                const cur = Number(state.settings.lineHeight) || 1.85;
+                const next = opts[(opts.findIndex(v => Math.abs(v - cur) < 0.05) + 1) % opts.length];
+                state.settings.lineHeight = next;
+                saveSettings();
+                applySettings();
+                applyToolbarLayout();
+              } else if (el) {
+                el.click();
+              }
+              const mm = $('moreMenu');
+              if (mm && item.id !== 'theme' && item.id !== 'lineHeight') mm.classList.add('hidden');
+            });
+            moreSlot.appendChild(btn);
+            moreCount++;
+          }
+          continue;
+        }
+
+        // More-menu items promoted to top toolbar
+        if (loc === 'toolbar' && quickSlot) {
+          const qb = document.createElement('button');
+          qb.type = 'button';
+          qb.className = 'btn btn-soft btn-sm tb-custom-quick-btn';
+          qb.textContent = item.quickLabel || item.label;
+          qb.title = item.label;
+          qb.setAttribute('data-quick-item', item.id);
+          const panes = (state.sidePanelOpen && Array.isArray(state.sidePanes)) ? state.sidePanes : [];
+          if (item.id === 'sideCdb' && panes.some(p => p.kind === 'cdb')) qb.classList.add('is-active');
+          if (item.id === 'sideSdb' && panes.some(p => p.kind === 'sdb')) qb.classList.add('is-active');
+          if (item.id === 'sideDct' && panes.some(p => p.kind === 'dct')) qb.classList.add('is-active');
+          if (item.id === 'alwaysNotes' && state.settings.alwaysShowNotes) qb.classList.add('is-active');
+          qb.addEventListener('click', () => {
+            if (item.id === 'sideCdb') toggleSidePaneKind('cdb');
+            else if (item.id === 'sideSdb') toggleSidePaneKind('sdb');
+            else if (item.id === 'sideDct') toggleSidePaneKind('dct');
+            else if (item.id === 'bookmarks') { const bm = $('btnMenuBookmarks'); if (bm) bm.click(); }
+            else if (item.id === 'alwaysNotes') {
+              const chk = $('chkAlwaysShowNotes');
+              if (chk) { chk.checked = !chk.checked; chk.dispatchEvent(new Event('change')); }
+            } else if (item.id === 'fontBox') {
+              const mm = $('moreMenu');
+              if (mm) mm.classList.remove('hidden');
+              const inp = $('inputFontSearch');
+              if (inp) setTimeout(() => inp.focus(), 20);
+            }
+            applyToolbarLayout();
+            qb.blur();
+          });
+          quickSlot.appendChild(qb);
+          quickCount++;
+        }
+      }
+
+      if (quickSlot) quickSlot.classList.toggle('hidden', quickCount === 0);
+      if (moreSlot) moreSlot.classList.toggle('hidden', moreCount === 0);
+      if (moreDiv) moreDiv.classList.toggle('hidden', moreCount === 0);
+    }
+
+    function renderToolbarConfigModal() {
+      const host = $('toolbarConfigList');
+      if (!host) return;
+      host.innerHTML = '';
+      const layout = (state.settings && state.settings.toolbarLayout) || {};
+      for (const item of TOOLBAR_CUSTOM_ITEMS) {
+        const row = document.createElement('div');
+        row.className = 'tb-cfg-row';
+        const lbl = document.createElement('span');
+        lbl.className = 'tb-cfg-label';
+        lbl.textContent = item.label;
+        row.appendChild(lbl);
+
+        if (item.locked) {
+          const lock = document.createElement('span');
+          lock.className = 'tb-cfg-lock';
+          lock.textContent = '고정 · 항상 상단';
+          row.appendChild(lock);
+        } else {
+          const curLoc = resolveToolbarItemLoc(item.id, layout);
+          const seg = document.createElement('div');
+          seg.className = 'tb-cfg-seg';
+          [['toolbar', '상단 툴바'], ['more', '더보기']].forEach(([loc, text]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = text;
+            if (curLoc === loc) b.classList.add('is-selected');
+            b.setAttribute('aria-pressed', curLoc === loc ? 'true' : 'false');
+            b.addEventListener('click', () => {
+              state.settings.toolbarLayout = setToolbarItemLoc(state.settings.toolbarLayout, item.id, loc);
+              saveSettings();
+              applyToolbarLayout();
+              renderToolbarConfigModal();
+            });
+            seg.appendChild(b);
+          });
+          row.appendChild(seg);
+        }
+        host.appendChild(row);
+      }
+    }
+
+    function syncMoreSideToggleButtons() {
+      const panes = (state.sidePanelOpen && Array.isArray(state.sidePanes)) ? state.sidePanes : [];
+      const map = [
+        ['btnMenuToggleCdb', 'cdb'],
+        ['btnMenuToggleSdb', 'sdb'],
+        ['btnMenuToggleDct', 'dct'],
+      ];
+      for (const [id, kind] of map) {
+        const el = $(id);
+        if (!el) continue;
+        const on = panes.some(p => p.kind === kind);
+        el.classList.toggle('is-active', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      if (typeof applyToolbarLayout === 'function') applyToolbarLayout();
+    }
+
+    function toggleSidePaneKind(kind) {
+      const panes = ensureSidePanesInitialized();
+      if (state.sidePanelOpen) {
+        let lastIdx = -1;
+        for (let i = panes.length - 1; i >= 0; i--) {
+          if (panes[i].kind === kind) { lastIdx = i; break; }
+        }
+        if (lastIdx >= 0) {
+          closeSidePaneAt(lastIdx);
+          syncMoreSideToggleButtons();
+          return { action: 'closed', kind, idx: lastIdx };
+        }
+      }
+      const ok = addSidePane(kind);
+      syncMoreSideToggleButtons();
+      return { action: ok ? 'opened' : 'blocked', kind };
+    }
+
+    function closeSidePaneAt(idx) {
+      const panes = ensureSidePanesInitialized();
+      if (idx < 0 || idx >= panes.length) return false;
+      const removed = panes.splice(idx, 1)[0];
+      if (removed && removed.kind === 'dct' && !panes.some(p => p.kind === 'dct')) {
+        state.activeStrongCode = '';
+      }
+      if (!panes.length) {
+        state.sidePanelOpen = false;
+        state.sideSplit = false;
+        const panelEl = $('sidePanel');
+        if (panelEl) panelEl.classList.add('hidden');
+        updateEqualColumnLayout();
+      } else {
+        state.sideSplit = panes.length >= 2;
+        renderSidePanel();
+      }
+      persistSidePanesPrefs();
+      if (typeof saveSession === 'function') saveSession();
+      return true;
+    }
+
     function isDictSource(s) {
       if (!s) return false;
       if (String(s.ext || '').toLowerCase() === 'dct') return true;
@@ -7328,6 +7943,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function getFailedDctSources() {
       return (state.sources || []).filter(s => String(s.ext || '').toLowerCase() === 'dct' && s.status !== 'ok');
+    }
+
+    function clearStrongIfPane1NotDict() {
+      const pane1IsSdb = state.sideTab === 'sdb';
+      const pane1List = pane1IsSdb ? getValidSources('sdb') : [];
+      const pane1Src = pane1IsSdb ? pane1List.find(s => s.id === state.sideSourceId) : null;
+      const pane1IsDict = pane1IsSdb && isDictSource(pane1Src);
+      if (!pane1IsDict) {
+        state.activeStrongCode = '';
+        return true;
+      }
+      return false;
     }
 
     function _renderStrongPinCardHtml(activeCode, targetDict, paneNum, dictList) {
@@ -7366,58 +7993,49 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function openStrongCode(rawCode) {
       const code = normalizeStrongCode(rawCode);
       if (!code) return false;
-      const alreadyOpenHoriz = !!state.sidePanelOpen && !!state.sideSplit && state.sideSplitDir === 'horizontal';
-      const dicts = sortDictSourcesKoFirst(getValidSources('sdb').filter(isDictSource));
-      const pane1IsDict = state.sideTab === 'sdb' && dicts.some(s => s.id === state.sideSourceId);
+      const dicts = getSideSourcesForKind('dct');
+      const prevPanes = ensureSidePanesInitialized();
+      const wasOpen = !!state.sidePanelOpen;
+      const prevDictCount = prevPanes.filter(p => p.kind === 'dct').length;
 
-      // Fast no-op pulse if clicking the exact same code while already shown in horizontal 2-pane
-      if (alreadyOpenHoriz && state.activeStrongCode === code) {
-        const pinEl = document.querySelector('#sideContent2 .side-strong-pin, #sideContent .side-strong-pin');
-        if (pinEl) {
-          pinEl.animate ? pinEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], { duration: 180 }) : null;
+      // Same-code pulse if dictionary pane is already open showing it
+      if (wasOpen && prevDictCount > 0 && state.activeStrongCode === code) {
+        const pinEl = document.querySelector('#sidePanesWrap .side-strong-pin');
+        if (pinEl && pinEl.animate) {
+          pinEl.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.015)' }, { transform: 'scale(1)' }], { duration: 180 });
           return true;
         }
       }
 
-      const prevSource2 = state.sideSourceId2;
       state.activeStrongCode = code;
+      const res = routeStrongCodeToPanes(code, state, dicts);
+      state.sidePanes = res.panes;
       state.sidePanelOpen = true;
-      state.sideSplit = true;
-      state.sideSplitDir = 'horizontal';
-      state.sideTab2 = 'sdb';
+      state.sideSplit = state.sidePanes.length >= 2;
+      if (res.added && !state.sideSplitDir) state.sideSplitDir = 'horizontal';
 
-      let target2 = null;
-      if (dicts.length) {
-        if (pane1IsDict && dicts.length >= 2) {
-          const cur1 = dicts[0];
-          const other = dicts[1];
-          state.sideSourceId = cur1.id;
-          state.sideSourceId2 = other.id;
-          target2 = other;
-        } else {
-          target2 = dicts.find(s => s.id === state.sideSourceId2) || dicts[0];
-          if (!findStrongEntryInSource(target2, code)) {
-            const hitOther = dicts.find(s => s.id !== target2.id && !!findStrongEntryInSource(s, code));
-            if (hitOther) target2 = hitOther;
+      // Fast partial DOM update when already open and reusing existing dictionary pane(s)
+      if (wasOpen && prevDictCount > 0 && !res.added && !res.replaced) {
+        let updatedAny = false;
+        state.sidePanes.forEach((p, idx) => {
+          if (p.kind !== 'dct') return;
+          const dictSrc = dicts.find(s => s.id === p.sourceId) || dicts[0];
+          if (!dictSrc) return;
+          const bodyEl = document.querySelector(`.side-pane-body[data-pane-body-idx="${idx}"]`);
+          const badgeEl = document.querySelector(`.side-pane-badge[data-pane-badge-idx="${idx}"]`);
+          if (bodyEl && _updateStrongPinInContainer(bodyEl, badgeEl, code, dictSrc, idx + 1, dicts)) {
+            updatedAny = true;
           }
-          state.sideSourceId2 = target2.id;
-        }
-      }
-
-      // Fast partial DOM update when already open in horizontal 2-pane & dictionary source unchanged
-      if (alreadyOpenHoriz && target2 && prevSource2 === target2.id) {
-        const ok2 = _updateStrongPinInContainer($('sideContent2'), $('sideBadge2'), code, target2, 2, dicts);
-        if (pane1IsDict && dicts.length >= 2) {
-          const cur1 = dicts.find(s => s.id === state.sideSourceId);
-          if (cur1) _updateStrongPinInContainer($('sideContent'), $('sideBadge'), code, cur1, 1, dicts);
-        }
-        if (ok2) {
+        });
+        if (updatedAny) {
+          persistSidePanesPrefs();
           if (typeof saveSession === 'function') saveSession();
           return true;
         }
       }
 
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+      persistSidePanesPrefs();
       renderSidePanel();
       if (typeof saveSession === 'function') saveSession();
       return true;
@@ -7476,7 +8094,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
 
       let html = '';
-      const _showCodeHere = activeCode && (paneNum === 2 || !state.sideSplit || isDictSource(active));
+      const _showCodeHere = !isCdb && activeCode && (paneNum === 2 || isDictSource(active));
       if (_showCodeHere) {
         if (!dictList.length) {
           const missMsg = failedDcts.length
@@ -7577,21 +8195,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       _lastSideSyncVerse = v;
 
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
-      const pinTop = state.sideTab === 'sdb' && !!state.activeStrongCode;
-      const pinBottom = state.sideTab2 === 'sdb' && !!state.activeStrongCode;
-      if (!pinTop) {
-        const b1 = $('sideRefBadge');
-        if (b1) b1.textContent = `${bObj.abbr} ${state.chapter}:${v}`;
-      }
-      let moved = scrollSidePaneToVerse($('sidePanelContent'), v, pinTop);
-      if (state.sideSplit) {
-        if (!pinBottom) {
-          const b2 = $('sideRefBadge2');
-          if (b2) b2.textContent = `${bObj.abbr} ${state.chapter}:${v}`;
-        }
-        if (scrollSidePaneToVerse($('sidePanelContent2'), v, pinBottom)) moved = true;
-      }
-      return moved;
+      const panes = Array.isArray(state.sidePanes) ? state.sidePanes : [];
+      panes.forEach((p, idx) => {
+        if (p.kind === 'dct') return; // Keep dictionary panes pinned
+        const badge = document.querySelector(`.side-pane-badge[data-pane-badge-idx="${idx}"]`);
+        if (badge) badge.textContent = `${bObj.abbr} ${state.chapter}:${v}`;
+        const body = document.querySelector(`.side-pane-body[data-pane-body-idx="${idx}"]`);
+        if (body) scrollSidePaneToVerse(body, v, false);
+      });
+      return true;
     }
 
     function scheduleSideSyncFromContainer(container) {
@@ -7607,18 +8219,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function renderSidePanel() {
-      if (!state.sidePanelOpen) return;
-      const btnSplit = $('btnSideSplit');
-      const divSplit = $('sideSplitDivider');
-      const paneBottom = $('sidePaneBottom');
-      const isSplit = !!state.sideSplit;
-      if (btnSplit) {
-        btnSplit.classList.toggle('active', isSplit);
-        btnSplit.setAttribute('aria-pressed', isSplit ? 'true' : 'false');
-      }
-      const isHoriz = isSplit && state.sideSplitDir === 'horizontal';
       const panelEl = $('sidePanel');
       const wrapEl = $('sidePanesWrap');
+      if (!panelEl || !wrapEl) return;
+      if (!state.sidePanelOpen) {
+        panelEl.classList.add('hidden');
+        updateEqualColumnLayout();
+        return;
+      }
+      panelEl.classList.remove('hidden');
+      const panes = ensureSidePanesInitialized();
+      if (!panes.length) {
+        state.sidePanelOpen = false;
+        panelEl.classList.add('hidden');
+        updateEqualColumnLayout();
+        return;
+      }
+
+      const isHoriz = state.sideSplitDir !== 'vertical';
+      panelEl.classList.toggle('is-split-horizontal', isHoriz && panes.length >= 2);
+      wrapEl.classList.toggle('dir-horizontal', isHoriz);
+      wrapEl.classList.toggle('dir-vertical', !isHoriz);
+
       const btnSync = $('btnSideScrollSync');
       if (btnSync) {
         const isSyncOn = state.sideScrollSync !== false;
@@ -7626,42 +8248,138 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnSync.setAttribute('aria-pressed', isSyncOn ? 'true' : 'false');
       }
       const btnDir = $('btnSideSplitDir');
-      if (panelEl) panelEl.classList.toggle('is-split-horizontal', isHoriz);
-      if (wrapEl) wrapEl.classList.toggle('dir-horizontal', isHoriz);
       if (btnDir) {
-        btnDir.classList.toggle('hidden', !isSplit);
+        btnDir.classList.toggle('hidden', panes.length < 2);
         btnDir.textContent = isHoriz ? '가로' : '세로';
-        btnDir.title = isHoriz ? '현재 가로(좌·우) 2단 — 클릭하면 세로(위·아래)로 변경' : '현재 세로(위·아래) 2단 — 클릭하면 가로(좌·우)로 변경';
+        btnDir.title = isHoriz ? '현재 가로(좌·우) — 클릭하면 세로(위·아래)로 전환' : '현재 세로(위·아래) — 클릭하면 가로(좌·우)로 전환';
       }
-      if (divSplit) divSplit.classList.toggle('hidden', !isSplit);
-      if (paneBottom) paneBottom.classList.toggle('hidden', !isSplit);
-      updateEqualColumnLayout();
-
-      renderSidePane({
-        paneNum: 1,
-        tab: state.sideTab,
-        sourceId: state.sideSourceId,
-        setSourceId: id => { state.sideSourceId = id; },
-        tabCdbEl: $('tabCommentary'),
-        tabSdbEl: $('tabStrong'),
-        selEl: $('selectSideSource'),
-        badgeEl: $('sideRefBadge'),
-        contentEl: $('sidePanelContent')
+      const canAdd = panes.length < MAX_SIDE_PANES;
+      ['btnAddSideCdb', 'btnAddSideSdb', 'btnAddSideDct'].forEach(id => {
+        const b = $(id);
+        if (b) b.disabled = !canAdd;
       });
 
-      if (isSplit) {
-        renderSidePane({
-          paneNum: 2,
-          tab: state.sideTab2,
-          sourceId: state.sideSourceId2,
-          setSourceId: id => { state.sideSourceId2 = id; },
-          tabCdbEl: $('tabCommentary2'),
-          tabSdbEl: $('tabStrong2'),
-          selEl: $('selectSideSource2'),
-          badgeEl: $('sideRefBadge2'),
-          contentEl: $('sidePanelContent2')
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const activeCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
+      const failedDcts = getFailedDctSources();
+      const syncTargetV = _lastSideSyncVerse || state.selectedVerse;
+
+      wrapEl.innerHTML = '';
+      panes.forEach((pane, idx) => {
+        const card = document.createElement('section');
+        card.className = 'side-pane-card';
+        card.setAttribute('data-side-pane-idx', String(idx));
+
+        const head = document.createElement('header');
+        head.className = 'side-pane-head';
+
+        const kindBadge = document.createElement('span');
+        kindBadge.className = `side-pane-kind kind-${pane.kind}`;
+        kindBadge.textContent = SIDE_KIND_LABEL[pane.kind] || '보조';
+
+        const sel = document.createElement('select');
+        sel.className = 'side-pane-select';
+        sel.setAttribute('data-pane-idx', String(idx));
+
+        const refBadge = document.createElement('span');
+        refBadge.className = 'badge side-pane-badge';
+        refBadge.setAttribute('data-pane-badge-idx', String(idx));
+        refBadge.textContent = (pane.kind === 'dct' && activeCode) ? activeCode : `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
+
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'side-pane-close';
+        btnClose.setAttribute('data-close-pane-idx', String(idx));
+        btnClose.setAttribute('aria-label', `${SIDE_KIND_LABEL[pane.kind] || '보조'} 창 닫기`);
+        btnClose.title = '이 창 닫기';
+        btnClose.textContent = '×';
+        btnClose.addEventListener('click', () => closeSidePaneAt(idx));
+
+        head.append(kindBadge, sel, refBadge, btnClose);
+
+        const body = document.createElement('div');
+        body.className = 'side-body side-pane-body';
+        body.setAttribute('data-pane-body-idx', String(idx));
+
+        card.append(head, body);
+        wrapEl.appendChild(card);
+
+        const list = getSideSourcesForKind(pane.kind);
+        if (!list.length) {
+          const opt = document.createElement('option');
+          opt.textContent = pane.kind === 'cdb' ? '주석 없음' : (pane.kind === 'dct' ? '사전 없음' : '원어 없음');
+          sel.appendChild(opt);
+          let msg = pane.kind === 'cdb'
+            ? '열린 주석 파일(.cdb)이 없어요.'
+            : (pane.kind === 'dct'
+              ? '원어 사전 파일(.dct)이 아직 열려 있지 않아요.'
+              : '열린 원어 파일(.sdb)이 없어요.');
+          if (pane.kind === 'dct' && failedDcts.length) {
+            msg = failedDcts.map(f => escapeHtml(f.error || `${f.name} 파일은 발견했지만 형식을 읽지 못했어요.`)).join('<br>');
+          }
+          body.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;line-height:1.55;">${msg}</div>`;
+          return;
+        }
+
+        const picked = _pickDefaultSourceForKind(pane.kind, pane.sourceId, null) || list[0];
+        pane.sourceId = picked.id;
+        list.forEach(s => {
+          const o = document.createElement('option');
+          o.value = s.id;
+          o.textContent = (pane.kind === 'dct' && !String(s.displayName || '').startsWith('[사전]'))
+            ? `[사전] ${s.displayName}`
+            : s.displayName;
+          if (s.id === picked.id) o.selected = true;
+          sel.appendChild(o);
         });
-      }
+        sel.addEventListener('change', () => {
+          pane.sourceId = sel.value;
+          const nextSrc = list.find(s => s.id === sel.value);
+          if (nextSrc) _setLastSourceForKind(pane.kind, nextSrc);
+          persistSidePanesPrefs();
+          renderSidePanel();
+          if (typeof saveSession === 'function') saveSession();
+        });
+
+        // Dictionary pane body
+        if (pane.kind === 'dct') {
+          if (activeCode) {
+            body.innerHTML = _renderStrongPinCardHtml(activeCode, picked, idx + 1, list);
+          } else {
+            body.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px 10px;line-height:1.55;">본문의 <strong>원어 코드</strong>를 클릭하면 이 창에 사전 뜻이 바로 표시돼요.</div>';
+          }
+          return;
+        }
+
+        // Commentary (.cdb) or Original Text (.sdb) pane body
+        const chMap = picked.data && picked.data.get(state.book)?.get(state.chapter);
+        if (!chMap?.size) {
+          body.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`;
+          return;
+        }
+        const isCdb = pane.kind === 'cdb';
+        const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line strong-body';
+        const vs = [...chMap.keys()].sort((a, b) => a - b);
+        let h = '';
+        for (const v of vs) {
+          const raw = chMap.get(v);
+          const rendered = isCdb
+            ? sanitizeCommentaryHtml(raw)
+            : (() => {
+                const _sk = `${(state.settings && state.settings.theme) || 'light'}|${(state.settings && state.settings.hideHanja) ? '1' : '0'}|${raw}`;
+                const _hit = _lruCacheGet(_strongHtmlCache, _sk);
+                if (_hit !== undefined) return _hit;
+                return _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(raw), 1500);
+              })();
+          const isCur = v === syncTargetV;
+          h += `<div class="side-verse-card${isCur ? ' active' : ''}" data-side-verse="${v}"><div class="side-verse-head">${bObj.abbr} ${state.chapter}:${v}</div><div class="${bodyCls}">${rendered}</div></div>`;
+        }
+        body.innerHTML = h;
+        if (syncTargetV > 0) scrollSidePaneToVerse(body, syncTargetV, false);
+      });
+
+      updateEqualColumnLayout();
+      if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
     }
 
     // ------------------------------------------------------------------
@@ -10523,18 +11241,53 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (_btnSideSplitDir) {
         _btnSideSplitDir.addEventListener('click', () => {
           state.sideSplitDir = state.sideSplitDir === 'horizontal' ? 'vertical' : 'horizontal';
-          ensureSidePanelPrefsObj().splitDir = state.sideSplitDir;
+          persistSidePanesPrefs();
           saveSettings();
           renderSidePanel();
           saveSession();
         });
       }
+
+
+      [['btnMenuToggleCdb', 'cdb'], ['btnMenuToggleSdb', 'sdb'], ['btnMenuToggleDct', 'dct']].forEach(([id, kind]) => {
+        const b = $(id);
+        if (b) b.addEventListener('click', () => { toggleSidePaneKind(kind); b.blur(); });
+      });
+
+      const _btnMenuTbCfg = $('btnMenuToolbarConfig');
+      if (_btnMenuTbCfg) {
+        _btnMenuTbCfg.addEventListener('click', () => {
+          const mm = $('moreMenu');
+          if (mm) mm.classList.add('hidden');
+          renderToolbarConfigModal();
+          openModal('modalToolbarConfig');
+        });
+      }
+      const _btnTbCfgReset = $('btnToolbarConfigReset');
+      if (_btnTbCfgReset) {
+        _btnTbCfgReset.addEventListener('click', () => {
+          state.settings.toolbarLayout = resetToolbarLayoutObj();
+          saveSettings();
+          applyToolbarLayout();
+          renderToolbarConfigModal();
+          showToast('툴바 · 더보기 배치를 기본값으로 되돌렸어요.');
+        });
+      }
+      const _btnAddCdb = $('btnAddSideCdb');
+      if (_btnAddCdb) _btnAddCdb.addEventListener('click', () => addSidePane('cdb'));
+      const _btnAddSdb = $('btnAddSideSdb');
+      if (_btnAddSdb) _btnAddSdb.addEventListener('click', () => addSidePane('sdb'));
+      const _btnAddDct = $('btnAddSideDct');
+      if (_btnAddDct) _btnAddDct.addEventListener('click', () => addSidePane('dct'));
       const _btnSideSplit = $('btnSideSplit');
       if (_btnSideSplit) {
         _btnSideSplit.addEventListener('click', () => {
           state.sideSplit = !state.sideSplit;
           ensureSidePanelPrefsObj().split = state.sideSplit;
-          if (state.sideSplit && !state.sideSourceId2 && !getSavedSideSourceKey(2, state.sideTab2)) {
+          if (!state.sideSplit) {
+            clearStrongIfPane1NotDict();
+            saveSettings();
+          } else if (!state.sideSourceId2 && !getSavedSideSourceKey(2, state.sideTab2)) {
             ensureSecondPaneDefault();
             const list2 = getValidSources(state.sideTab2);
             const picked2 = list2.find(s => s.id === state.sideSourceId2);
@@ -10818,5 +11571,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
   })();
   </script>
   <div id="noteHoverPreview" class="note-hover-preview hidden" role="tooltip" aria-live="polite"></div>
+
+  <div id="modalToolbarConfig" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalToolbarConfigTitle">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <div id="modalToolbarConfigTitle" class="modal-title">툴바 · 더보기 설정</div>
+        <button type="button" class="btn btn-ghost btn-xs" data-close="modalToolbarConfig" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.45;">
+          자주 쓰는 버튼은 <strong>상단 툴바</strong>로 올리고, 덜 쓰는 버튼은 <strong>더보기</strong> 안으로 내려 깔끔하게 정리할 수 있어요. 바꾼 내용은 즉시 저장됩니다.
+        </div>
+        <div id="toolbarConfigList" class="tb-cfg-list"></div>
+      </div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" id="btnToolbarConfigReset" class="btn btn-soft btn-sm">기본값으로 되돌리기</button>
+        <button type="button" class="btn btn-primary btn-sm" data-close="modalToolbarConfig">닫기</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
