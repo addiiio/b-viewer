@@ -4074,15 +4074,48 @@
       return hanjaCount >= 3;
     }
 
+    function isStrongOrOriginalVariant(s) {
+      if (!s) return false;
+      if (s.kind === 'sdb') return true;
+      const stem = String(s.name || '').replace(/\.[^.]+$/, '').trim();
+      const disp = String(s.displayName || '').trim();
+      const hdr = String(s.headerTitle || '').trim();
+      const combined = `${stem} ${disp} ${hdr}`;
+      return /(개역개정\s*s\b|개역개정s$|nkrv\s*s\b|nkrvs\b|개역개정\s*\(\s*s\s*\)|\bstrong\b|원어코드|원전분해)/i.test(combined);
+    }
+
     function getSourceSortRank(s) {
-      if (s.kind !== 'bdb') return 10;
+      if (!s || s.kind !== 'bdb') return 10;
       if (s.status !== 'ok') return 9;
       const base = autoPrettyName(s.name, s.headerTitle);
+      const disp = String(s.displayName || '').trim();
+      const stem = String(s.name || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
       const isCustom = !!(state.customNames && state.customNames[s.name]);
-      if (!s.hasHanja && (s.displayName === '개역개정' || (!isCustom && base === '개역개정'))) return 0;
-      if (s.hasHanja && (s.displayName === '개역개정판(한자)' || (!isCustom && base === '개역개정'))) return 3;
-      if (s.hasHanja) return 2;
-      return 1;
+      const isStrongVar = isStrongOrOriginalVariant(s);
+      const isExactGae = (disp === '개역개정' || (!isCustom && base === '개역개정'));
+      const isLooseGae = (
+        disp.includes('개역개정') ||
+        (!isCustom && String(base || '').includes('개역개정')) ||
+        /(^|[\s_\-])(nkrv|kor_?rev)([\s_\-]|$)/i.test(stem)
+      );
+      if (!s.hasHanja && !isStrongVar && isExactGae) return 0;
+      if (!s.hasHanja && !isStrongVar && isLooseGae) return 1;
+      if (!s.hasHanja && !isStrongVar) return 2;
+      if (s.hasHanja && !isLooseGae) return 3;
+      if (isStrongVar || (s.hasHanja && isLooseGae)) return 4;
+      return 5;
+    }
+
+    function pickDefaultPrimaryDoc(docs) {
+      const list = Array.isArray(docs) ? docs.filter(d => d && d.kind === 'bdb' && d.status === 'ok') : [];
+      if (!list.length) return null;
+      const ranked = list.slice().sort((a, b) => {
+        const ra = getSourceSortRank(a);
+        const rb = getSourceSortRank(b);
+        if (ra !== rb) return ra - rb;
+        return String(a.displayName || a.name).localeCompare(String(b.displayName || b.name), 'ko');
+      });
+      return ranked[0];
     }
 
     function sortSourcesByPreference() {
@@ -9099,7 +9132,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!docs.length) { state.compareIds = []; return; }
       const target = Math.max(1, Math.min(4, state.compareCount));
       state.compareIds = state.compareIds.filter(id => docs.some(d => d.id === id));
-      if (!state.compareIds.length) state.compareIds.push(state.primaryDocId || docs[0].id);
+      if (!state.compareIds.length) { const _defDoc = pickDefaultPrimaryDoc(docs) || docs[0]; state.compareIds.push(state.primaryDocId || _defDoc.id); }
       if (state.compareIds.length > target) {
         for (let i = 0; i < state.compareIds.length; i++) {
           saveCompareSlotPref(i, state.compareIds[i]);
@@ -9146,7 +9179,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (typeof restoreSidePanesAfterLoad === 'function') restoreSidePanesAfterLoad();
       const didRestore = restore ? applySavedSession() : false;
       const docs = getValidSources('bdb');
-      if (docs.length && !docs.some(b => b.id === state.primaryDocId)) state.primaryDocId = docs[0].id;
+      if (docs.length && !docs.some(b => b.id === state.primaryDocId)) {
+        const _savedSlot0 = getSavedCompareDocForSlot(0, docs, []);
+        const _defDoc = _savedSlot0 || pickDefaultPrimaryDoc(docs) || docs[0];
+        if (_defDoc) state.primaryDocId = _defDoc.id;
+      }
       if (!restore && docs.length < 2 && state.compareCount > 1) state.compareCount = 1;
       ensureCompareSlots();
       const sideList = getValidSources(state.sideTab);
@@ -9778,6 +9815,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (d.id === aDoc.id) o.selected = true; sEl.appendChild(o);
             });
             sEl.addEventListener('change', () => {
+              saveCompareSlotPref(slotIdx, sEl.value);
               if (state.compareCount === 1) state.primaryDocId = sEl.value;
               else { state.compareIds[slotIdx] = sEl.value; if (slotIdx === 0) state.primaryDocId = sEl.value; }
               renderToolbar(); renderView(); saveSession();
@@ -14411,6 +14449,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // Reader Toolbar
       const _primarySel = $('selectPrimaryDoc');
       if (_primarySel) _primarySel.addEventListener('change', e => {
+        saveCompareSlotPref(0, e.target.value);
         state.primaryDocId = e.target.value;
         if (state.compareIds.length) state.compareIds[0] = e.target.value;
         renderView(); saveSession();
