@@ -348,22 +348,50 @@
       opacity: 0;
       pointer-events: none;
     }
-    @media (display-mode: window-controls-overlay) {
-      .reader-toolbar {
-        padding-left: max(84px, env(titlebar-area-x, 84px));
-        padding-right: max(8px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)));
-        min-height: max(var(--tb-h), env(titlebar-area-height, var(--tb-h)));
-      }
-      .container-home {
-        padding-top: max(52px, calc(env(titlebar-area-height, 36px) + 20px));
-      }
+    /* macOS standalone / WCO: place entire toolbar BELOW the traffic-light titlebar */
+    html.is-mac.is-standalone body {
+      padding-top: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+    }
+    html.is-mac.is-standalone body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 45;
+      -webkit-app-region: drag;
     }
     html.is-mac.is-standalone .reader-toolbar {
-      padding-left: max(var(--mac-tl-inset, 84px), env(titlebar-area-x, 84px));
-      padding-top: max(clamp(4px, 0.42vw, 5px), var(--mac-tl-top, 0px));
+      padding-left: clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
+      padding-right: clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
+      -webkit-app-region: no-drag;
     }
     html.is-mac.is-standalone .container-home {
-      padding-top: max(52px, calc(env(safe-area-inset-top, 0px) + 44px));
+      padding-top: 28px;
+    }
+    @media (display-mode: window-controls-overlay) {
+      html.is-mac body {
+        padding-top: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+      }
+      html.is-mac body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-color);
+        z-index: 45;
+        -webkit-app-region: drag;
+      }
+      html.is-mac .reader-toolbar {
+        padding-left: clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
+        padding-right: clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
+      }
     }
     .reader-toolbar {
       position: relative;
@@ -739,13 +767,12 @@
     }
     body.bold-body .verse-text,
     body.bold-body .byverse-text {
-      font-weight: 800;
+      font-weight: 700;
     }
     html.is-mac body.bold-body .verse-text,
     html.is-mac body.bold-body .byverse-text {
-      font-weight: 800;
-      -webkit-text-stroke: 0.35px currentColor;
-      paint-order: stroke fill;
+      font-weight: 700;
+      -webkit-text-stroke: 0;
     }
     .verse-item.selected-verse .verse-ref { color: var(--accent-text); }
     /* Floating right-click context menu for verses */
@@ -3801,9 +3828,53 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         .trim();
     }
 
+    function cleanVerseMarkup(raw) {
+      if (!raw) return '';
+      let s = String(raw);
+      // 1) Decode HTML entities (handles double-escaped &lt;sup&gt; up to 2 passes)
+      if (/&(?:lt|gt|amp|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);/i.test(s)) {
+        for (let i = 0; i < 2; i++) {
+          if (!/&(?:lt|gt|amp|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);/i.test(s)) break;
+          s = decodeHtmlEntitiesOnce(s);
+        }
+      }
+      // 2) Strip RTF header groups & leftover control words if present (e.g. 개역난외주/legacy .bdb)
+      if (/\\(?:rtf|fonttbl|colortbl|stylesheet|pard?|line|tab|fs\d+|cf\d+|cb\d+|f\d+|lang\d+|b0?|i0?|ul(?:none)?|plain)\b/i.test(s)) {
+        s = s.replace(/\{\\(?:colortbl|fonttbl|stylesheet|info)\b[\s\S]*?\}/gi, '');
+        s = s.replace(/\\(?:par|line|tab)\b ?/gi, ' ');
+        s = s.replace(/\\(?:rtf\d*|ansi|ansicpg\d+|deff\d+|nouicompat|pard|plain|fs\d+|cf\d+|cb\d+|f\d+|lang\d+|b0?|i0?|ul(?:none)?|super|sub|nosupersub|highlight\d+|li\d+|fi-?\d+|ri\d+|sa\d+|sb\d+|sl\d+|slmult\d+|ql|qr|qc|qj)\b ?/gi, '');
+        s = s.replace(/[{}]/g, '');
+      }
+      // 3) Strip HTML comments and non-content blocks
+      s = s.replace(/<!--[\s\S]*?-->/g, '');
+      s = s.replace(/<(script|style|iframe|object|embed|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+      // 4) Clean <sup>...</sup>: drop tags & English/attr junk, keep only pure short footnote mark (e.g. 1), [a], *, †, ㄱ)
+      s = s.replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (_, inner) => {
+        const clean = String(inner || '').replace(/<[^>]+>/g, '').trim();
+        if (!clean) return '';
+        if (/^(?:\[\s*[a-zA-Z0-9ㄱ-ㅎ]{1,2}\s*\]|[0-9①-⑳㉠-㉿*†‡§()\[\].,\-+]{1,6})$/.test(clean)) return clean;
+        return '';
+      });
+      // 5) Replace line/block tags with single space
+      s = s.replace(/<br\s*\/?>/gi, ' ');
+      s = s.replace(/<\/(?:p|div|li|tr)>/gi, ' ');
+      // 6) Strip all remaining valid HTML/XML tags (including <font>, <span>, <sub>, <a>, <b>, <i>, <u>)
+      s = s.replace(/<\/?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*\/?>/g, '');
+      // 7) Strip broken/truncated tag fragments missing '<' or '>' without touching Korean verse text
+      s = s.replace(/\b(?:sup|sub|font|span|div|p|br|a)\s*(?:(?:class|style|href|color|face|size|title|id|name)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)\s*)*>/gi, '');
+      s = s.replace(/<\/?\s*(?:sup|sub|font|span|div|p|br|b|i|u|a|em|strong)\b(?:\s+(?:class|style|href|color|face|size|title|id|name)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))*\s*\/?/gi, ' ');
+      // 8) Normalize whitespace
+      return s
+        .replace(/[\u00a0\t]+/g, ' ')
+        .replace(/ {2,}/g, ' ')
+        .replace(/ +([,.;:!?])/g, '$1')
+        .trim();
+    }
+
     function formatVerseText(raw) {
       if (!raw) return '';
-      return state.settings.hideHanja ? stripHanja(raw) : raw;
+      const cleaned = cleanVerseMarkup(raw);
+      return state.settings.hideHanja ? stripHanja(cleaned) : cleaned;
     }
 
     function decodeHtmlEntitiesOnce(str) {
@@ -8138,25 +8209,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ? isStandaloneWindow()
         : (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: window-controls-overlay)').matches) || !!window.navigator.standalone);
       root.classList.toggle('is-standalone', !!standalone);
-      let leftInset = 0;
       let topInset = 0;
       try {
         if (navigator.windowControlsOverlay && navigator.windowControlsOverlay.visible && typeof navigator.windowControlsOverlay.getTitlebarAreaRect === 'function') {
           const rect = navigator.windowControlsOverlay.getTitlebarAreaRect();
-          if (rect && rect.x > 0) leftInset = Math.ceil(rect.x + 8);
-          if (rect && rect.y > 0) topInset = Math.ceil(rect.y);
+          if (rect && rect.height > 0) topInset = Math.ceil(rect.height);
+          if (rect && rect.y > 0) topInset = Math.max(topInset, Math.ceil(rect.y + rect.height));
         }
       } catch (_) {}
+      root.style.removeProperty('--mac-tl-inset');
+      root.style.removeProperty('--mac-tl-top');
       if (root.classList.contains('is-mac') && standalone) {
-        const finalLeft = Math.max(84, leftInset);
-        root.style.setProperty('--mac-tl-inset', finalLeft + 'px');
-        if (topInset > 0) root.style.setProperty('--mac-tl-top', topInset + 'px');
-        else root.style.removeProperty('--mac-tl-top');
-      } else if (leftInset > 0) {
-        root.style.setProperty('--mac-tl-inset', leftInset + 'px');
+        root.style.setProperty('--mac-tb-top', Math.max(38, topInset) + 'px');
       } else {
-        root.style.removeProperty('--mac-tl-inset');
-        root.style.removeProperty('--mac-tl-top');
+        root.style.removeProperty('--mac-tb-top');
       }
       if (typeof updateToolbarOverflow === 'function') {
         requestAnimationFrame(() => updateToolbarOverflow(true));
