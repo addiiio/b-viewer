@@ -917,6 +917,94 @@
     }
     .ctx-item:hover { background: var(--bg-hover); }
     .ctx-sep { height: 1px; background: var(--border-color); margin: 3px 4px; }
+    /* Floating memo badge hover preview (desktop pointer only) */
+    .note-hover-preview {
+      position: fixed;
+      z-index: 1200;
+      width: min(340px, calc(100vw - 24px));
+      max-height: min(360px, calc(100vh - 28px));
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      box-shadow: var(--shadow-modal);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .note-hover-preview.hidden {
+      display: none !important;
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    [data-theme="dark"] .note-hover-preview {
+      background: #1f1f1f;
+      border-color: #3a3a3a;
+    }
+    [data-theme="sepia"] .note-hover-preview {
+      background: #fbf6ec;
+      border-color: #d4c0a1;
+    }
+    .note-hp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+    .note-hp-hint {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .note-hp-item {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border-color);
+      cursor: pointer;
+    }
+    .note-hp-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+    .note-hp-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .note-hp-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .note-hp-imgs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .note-hp-thumb {
+      max-width: 92px;
+      max-height: 76px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      object-fit: cover;
+      cursor: pointer;
+    }
     .note-badge-btn {
       display: inline-flex;
       align-items: center;
@@ -1813,6 +1901,18 @@
       border-right: 1px solid var(--border-color);
     }
     .side-split-dir-btn.hidden { display: none !important; }
+
+    .side-verse-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .side-verse-card.side-verse-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
     .side-pane {
       display: flex;
       flex-direction: column;
@@ -2077,7 +2177,7 @@
 <body>
   <div class="app-shell">
 <input id="inputFolder" type="file" webkitdirectory directory multiple class="sr-file-input" />
-    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip,application/x-zip-compressed,application/octet-stream" class="sr-file-input" />
+    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.dct,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip,application/x-zip-compressed,application/octet-stream" class="sr-file-input" />
     <input id="inputZip" type="file" class="sr-file-input" />
 
     <!-- HOME SCREEN -->
@@ -2202,6 +2302,10 @@
                 <span>한자 숨기기</span>
                 <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
               </label>
+              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="켜면 메모가 있는 절은 클릭하지 않아도 본문 아래에 자동으로 펼쳐져 보여요">
+                <span>메모 항상 보기</span>
+                <input id="chkAlwaysShowNotes" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+              </label>
               <div class="menu-divider"></div>
               <div class="font-setting-box" id="fontSettingBox">
                 <div class="font-setting-head">
@@ -2250,6 +2354,7 @@
           <div class="side-tabs">
             <button type="button" id="tabCommentary" class="side-tab active">주석</button>
             <button type="button" id="tabStrong" class="side-tab">원어</button>
+            <button type="button" id="btnSideScrollSync" class="side-split-btn active" aria-pressed="true" title="본문 스크롤에 맞춰 주석·원어 패널도 함께 이동합니다">연동</button>
             <button type="button" id="btnSideSplit" class="side-split-btn" aria-pressed="false" title="오른쪽 패널을 2단으로 나눕니다">2단</button>
             <button type="button" id="btnSideSplitDir" class="side-split-btn side-split-dir-btn hidden" title="2단 배치 방향 전환 (세로 / 가로)">세로</button>
             <div class="side-pos-group" role="group" aria-label="패널 위치">
@@ -2756,6 +2861,12 @@
     }
 
     function autoPrettyName(fileName, headerTitle) {
+      // 0) Known dictionary filenames -> clean Korean names
+      const _baseNoExt = String(fileName || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
+      if (!(state.customNames && state.customNames[fileName])) {
+        if (_baseNoExt === 'hebgrkko') return '한글원어사전';
+        if (_baseNoExt === 'hebgrken') return '영문원어사전';
+      }
       // 1) 사용자가 직접 지정한 이름 최우선
       if (state.customNames && state.customNames[fileName]) {
         const cleaned = sanitizeDisplayText(state.customNames[fileName]);
@@ -2883,7 +2994,7 @@
     const PS1_SCRIPT = `# Find-BDB.ps1 - 데이터 폴더 자동 찾기 (읽기 전용)
 $ErrorActionPreference = 'SilentlyContinue'
 $exclude = @('Windows','Program Files','Program Files (x86)','$Recycle.Bin','System Volume Information','AppData','ProgramData','PerfLogs','Recovery')
-$exts = @('.bdb','.cdb','.sdb')
+$exts = @('.bdb','.cdb','.sdb','.dct')
 function Scan-Depth($roots, $maxDepth) {
   $found = New-Object System.Collections.Generic.HashSet[string]([StringComparer]::OrdinalIgnoreCase)
   foreach ($root in $roots) {
@@ -2943,6 +3054,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       sideSourceId: null,
       sideSplit: false,
       sideSplitDir: 'vertical',
+      sideScrollSync: true,
       sideTab2: 'sdb',
       sideSourceId2: null,
       activeStrongCode: '',
@@ -2952,7 +3064,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, alwaysShowNotes: false, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -2970,6 +3082,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       notesPendingAction: null,
       notesPromptDismissedThisSession: false,
       openNoteKeys: new Set(),
+      collapsedNoteKeys: new Set(),
       editingNoteKeys: new Set(),
       editingMemoIds: new Map(),
       openNotePaneIdx: new Map(),
@@ -3040,6 +3153,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (sp.tab2 === 'cdb' || sp.tab2 === 'sdb') cur.tab2 = sp.tab2;
             if (typeof sp.split === 'boolean') cur.split = sp.split;
             if (sp.splitDir === 'vertical' || sp.splitDir === 'horizontal') cur.splitDir = sp.splitDir;
+            if (typeof sp.scrollSync === 'boolean') cur.scrollSync = sp.scrollSync;
             if (typeof sp.lastCdb1 === 'string') cur.lastCdb1 = sp.lastCdb1;
             if (typeof sp.lastSdb1 === 'string') cur.lastSdb1 = sp.lastSdb1;
             if (typeof sp.lastCdb2 === 'string') cur.lastCdb2 = sp.lastCdb2;
@@ -3048,6 +3162,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             state.sideTab2 = cur.tab2;
             state.sideSplit = cur.split;
             state.sideSplitDir = cur.splitDir || 'vertical';
+            state.sideScrollSync = cur.scrollSync !== false;
           }
         }
       } catch (_) {}
@@ -4446,6 +4561,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       const chkHanja = $('chkHideHanja');
       if (chkHanja) chkHanja.checked = !!state.settings.hideHanja;
+      const chkAlwaysNotes = $('chkAlwaysShowNotes');
+      if (chkAlwaysNotes) chkAlwaysNotes.checked = !!state.settings.alwaysShowNotes;
       const isBold = !!state.settings.boldText;
       document.body.classList.toggle('bold-body', isBold);
       const btnBold = $('btnToggleBold');
@@ -5444,6 +5561,49 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return null;
     }
 
+    function parseStrongDictText(text) {
+      const data = new Map();
+      const strongMap = new Map();
+      let count = 0;
+      const lines = String(text || '').split(/\r?\n/);
+      const hdrRe = /^\s*(?:\[|\(|<)?\s*(?:W)?([HG])0*(\d{1,5})(?:\]|\)|>)?\s*[:\t=|\-\s]\s*(.*)$/i;
+      let curKey = '', curLetter = '', curNum = 0, curBuf = [];
+
+      const flush = () => {
+        if (!curKey) return;
+        const body = curBuf.join('\n').trim();
+        if (!body) { curKey = ''; curBuf = []; return; }
+        const fullEntry = curKey + ' ' + body;
+        strongMap.set(curKey, fullEntry);
+        const bk = curLetter === 'H' ? 1 : 2;
+        if (!data.has(bk)) data.set(bk, new Map());
+        const chMap = data.get(bk);
+        if (!chMap.has(1)) chMap.set(1, new Map());
+        const vMap = chMap.get(1);
+        if (!vMap.has(curNum)) { vMap.set(curNum, fullEntry); count++; }
+        curKey = ''; curBuf = [];
+      };
+
+      for (const rawLine of lines) {
+        const line = rawLine.replace(/\r$/, '');
+        const m = line.match(hdrRe);
+        if (m) {
+          const num = parseInt(m[2], 10);
+          if (Number.isFinite(num) && num > 0) {
+            flush();
+            curLetter = m[1].toUpperCase();
+            curNum = num;
+            curKey = curLetter + String(num);
+            if (m[3] && m[3].trim()) curBuf.push(m[3].trim());
+            continue;
+          }
+        }
+        if (curKey && line.trim()) curBuf.push(line.trim());
+      }
+      flush();
+      return { data, strongMap, verseCount: count, headerTitle: '', error: count > 0 ? null : '사전 항목을 찾지 못했어요.' };
+    }
+
     function parsePlainText(text) {
       const data = new Map(); let count = 0; let headerTitle = '';
       const lines = text.split(/\r?\n/);
@@ -5549,7 +5709,38 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             } catch (_) {}
           }
         }
-        if (!best) return { ok: false, error: '이 파일의 표 구조를 알아보지 못했어요.', schemaSummary, headerTitle };
+        if (!best) {
+          for (const t of tables) {
+            const info = db.exec(`PRAGMA table_info("${t.replace(/"/g, '""')}")`);
+            const cols = info.length ? info[0].values.map(r => String(r[1])) : [];
+            const codeCol = pickBestColumn(cols, ['strong', 'scode', 'code', 'number', 'num', 'topic', 'key', 'word', 'id', 'idx']);
+            const valCol = pickBestColumn(cols, ['definition', 'def', 'meaning', 'stext', 'ctext', 'btext', 'text', 'content', 'body', 'desc', 'data', 'msg', 't']);
+            if (codeCol && valCol && codeCol !== valCol) {
+              const sMap = new Map();
+              const dMap = new Map();
+              let sCount = 0;
+              const rows = db.exec(`SELECT "${codeCol.replace(/"/g, '""')}", "${valCol.replace(/"/g, '""')}" FROM "${t.replace(/"/g, '""')}"`);
+              if (rows.length) {
+                for (const row of rows[0].values) {
+                  const ck = normalizeStrongCode(String(row[0] || ''));
+                  const tv = String(row[1] || '').trim();
+                  if (!ck || !tv) continue;
+                  const entry = /^[HG]\d+/i.test(tv) ? tv : (ck + ' ' + tv);
+                  sMap.set(ck, entry);
+                  const bk = ck[0] === 'H' ? 1 : 2;
+                  const num = parseInt(ck.slice(1), 10);
+                  if (!dMap.has(bk)) dMap.set(bk, new Map());
+                  if (!dMap.get(bk).has(1)) dMap.get(bk).set(1, new Map());
+                  if (!dMap.get(bk).get(1).has(num)) { dMap.get(bk).get(1).set(num, entry); sCount++; }
+                }
+              }
+              if (sCount > 0) {
+                return { data: dMap, strongMap: sMap, verseCount: sCount, schemaSummary, headerTitle, error: null };
+              }
+            }
+          }
+          return { data: new Map(), verseCount: 0, schemaSummary, headerTitle, error: '본문 테이블을 찾지 못했어요.' };
+        }
         const safeT = best.table.replace(/"/g, '""');
         const selCols = best.vCol ? `"${best.bookCol}","${best.chCol}","${best.vCol}","${best.textCol}"` : `"${best.bookCol}","${best.chCol}",1,"${best.textCol}"`;
         const q = db.exec(`SELECT ${selCols} FROM "${safeT}"`);
@@ -5567,7 +5758,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function guessKindFromExt(ext) {
       if (['bdb', 'btx'].includes(ext)) return 'bdb';
       if (['cdb', 'ctx'].includes(ext)) return 'cdb';
-      if (ext === 'sdb') return 'sdb';
+      if (ext === 'sdb' || ext === 'dct') return 'sdb';
       return 'bdb';
     }
 
@@ -5593,7 +5784,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         base.format = 'DB 파일'; base.encoding = 'Binary DB';
         try {
           const res = await parseSqlite(u8);
-          base.diagnostics.schema = res.schemaSummary || [];
+          base.diagnostics.schema = res.schemaSummary;
+          if (res.strongMap && res.strongMap.size) base.strongMap = res.strongMap;
           base.headerTitle = res.headerTitle || '';
           base.displayName = autoPrettyName(name, base.headerTitle);
           if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false; }
@@ -5608,7 +5800,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       const decoded = decodeTextSafe(u8, magic);
       base.format = '글자 파일'; base.encoding = decoded.encoding;
-      const parsed = parsePlainText(decoded.text);
+      const _isDctText = base.ext === 'dct';
+      let parsed = _isDctText ? parseStrongDictText(decoded.text) : parsePlainText(decoded.text);
+      if ((!parsed || !parsed.verseCount) && !_isDctText && base.kind === 'sdb') {
+        const _dctTry = parseStrongDictText(decoded.text);
+        if (_dctTry.verseCount > 0) parsed = _dctTry;
+      }
+      if ((!parsed || !parsed.verseCount) && _isDctText) {
+        parsed = parsePlainText(decoded.text);
+      }
+      if (parsed && parsed.strongMap && parsed.strongMap.size) base.strongMap = parsed.strongMap;
       base.headerTitle = parsed.headerTitle || '';
       base.displayName = autoPrettyName(name, base.headerTitle);
       if (parsed.count > 0) { base.status = 'ok'; base.data = parsed.data; base.verseCount = parsed.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(parsed.data, 100) : false; }
@@ -5616,7 +5817,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return base;
     }
 
-    const VIEWER_TARGET_EXTS = new Set(['bdb', 'cdb', 'sdb', 'btx', 'ctx', 'txt', 'db', 'sqlite', 'sqlite3']);
+    const VIEWER_TARGET_EXTS = new Set(['bdb', 'cdb', 'sdb', 'dct', 'btx', 'ctx', 'txt', 'db', 'sqlite', 'sqlite3']);
 
     function decodeZipFileName(bytes, isUtf8) {
       if (isUtf8) {
@@ -5826,7 +6027,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           files.push(f);
         }
       }
-      if (!files.length && !zipFiles.length) { showToast('이 폴더나 선택에서 열 수 있는 파일(.zip/.bdb/.cdb/.sdb 등)을 찾지 못했어요.', 'error'); return; }
+      if (!files.length && !zipFiles.length) { showToast('이 폴더나 선택에서 열 수 있는 파일(.zip/.bdb/.cdb/.sdb/.dct 등)을 찾지 못했어요.', 'error'); return; }
 
       let okCount = 0, errCount = 0; const added = [];
       showLoading('불러오는 중...', zipFiles.length ? 'ZIP 목록 확인 중...' : `총 ${files.length}개 파일 준비 중...`);
@@ -5841,7 +6042,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         const grandTotal = files.length + zipTotal;
         if (grandTotal === 0) {
-          showToast('ZIP 안에 열 수 있는 파일(.bdb/.cdb/.sdb 등)이 없어요.', 'error');
+          showToast('ZIP 안에 열 수 있는 파일(.bdb/.cdb/.sdb/.dct 등)이 없어요.', 'error');
           return;
         }
         let done = 0;
@@ -6449,6 +6650,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       paneBody.addEventListener('scroll', () => {
         if (!syncingFromDriver) trimTempSnapPadding(paneBody);
+        if (!syncingFromDriver) scheduleSideSyncFromContainer(paneBody);
         if (!state.syncScroll || syncingFromDriver) return;
         if (activeSyncDriver && activeSyncDriver !== paneBody && allBodies.includes(activeSyncDriver)) return;
         if (!activeSyncDriver) activeSyncDriver = paneBody;
@@ -6489,7 +6691,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       $('currentRefLabel').textContent = `${bObj.abbr} ${state.chapter}:${v}`;
       const _jumpInp2 = $('inputRefJump'); if (_jumpInp2) _jumpInp2.value = `${bObj.abbr} ${state.chapter}:${v}`;
-      renderSidePanel(); saveSession();
+      _lastSideSyncVerse = v;
+      renderSidePanel(); syncSidePanelToVerse(v, true); saveSession();
       if (doSyncScroll && state.syncScroll) scrollAllToVerse(v, false);
     }
 
@@ -6647,7 +6850,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             refSpan.textContent = `${bm?.bookmarked && idx === 0 ? '🔖 ' : ''}(${bObj.abbr} ${state.chapter}:${v})`;
             txt.appendChild(refSpan);
             const bmMemos = getVerseMemos(bm);
-            const isNoteOpen = idx === 0 && (state.openNoteKeys.has(bmKey) || isNoteVerseEditing(bmKey));
+            const isNoteOpen = idx === 0 && isVerseNoteShown(bmKey, bmMemos.length > 0);
             if (bmMemos.length > 0 && idx === 0) {
               const nb = document.createElement('button');
               nb.type = 'button';
@@ -6735,8 +6938,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             refSpan.textContent = `${bmIcon}(${bObj.abbr} ${state.chapter}:${v})`;
             line.appendChild(refSpan);
             const bmMemos = getVerseMemos(bm);
-            const isAnyOpen = state.openNoteKeys.has(key) || isNoteVerseEditing(key);
-            const isNoteOpen = isAnyOpen && getOpenNotePaneIdx(key) === idx;
+            const isExplicitOpen = state.openNoteKeys.has(key) || isNoteVerseEditing(key);
+            const isAutoShown = !isExplicitOpen && !!(state.settings && state.settings.alwaysShowNotes && bmMemos.length > 0 && !(state.collapsedNoteKeys && state.collapsedNoteKeys.has(key)));
+            const isNoteOpen = (isExplicitOpen && getOpenNotePaneIdx(key) === idx) || (isAutoShown && idx === 0);
             if (bmMemos.length > 0) {
               const nb = document.createElement('button');
               nb.type = 'button';
@@ -6791,7 +6995,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function ensureSidePanelPrefsObj() {
       if (!state.settings.sidePanelPrefs || typeof state.settings.sidePanelPrefs !== 'object') {
-        state.settings.sidePanelPrefs = { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' };
+        state.settings.sidePanelPrefs = { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' };
       }
       return state.settings.sidePanelPrefs;
     }
@@ -6918,7 +7122,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function ensureSecondPaneDefault() {
-      const sdbs = getValidSources('sdb');
+      const sdbs = getValidSources('sdb').filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0));
       const cdbs = getValidSources('cdb');
       if (state.sideTab === 'sdb' && sdbs.length >= 2) {
         state.sideTab2 = 'sdb';
@@ -6942,7 +7146,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!code) return false;
       state.activeStrongCode = code;
       state.sidePanelOpen = true;
-      const sdbs = getValidSources('sdb');
+      const sdbs = getValidSources('sdb').filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0));
       if (sdbs.length) {
         state.sideTab = 'sdb';
         let cur1 = sdbs.find(s => s.id === state.sideSourceId) || sdbs[0];
@@ -6951,10 +7155,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (hitOther) cur1 = hitOther;
         }
         state.sideSourceId = cur1.id;
-        if (state.sideSplit && sdbs.length >= 2 && state.sideTab2 !== 'sdb') {
+        if (state.sideSplit && sdbs.length >= 2) {
           state.sideTab2 = 'sdb';
-          const other = sdbs.find(s => s.id !== cur1.id) || sdbs[1];
-          state.sideSourceId2 = other.id;
+          if (!sdbs.some(s => s.id === state.sideSourceId2) || state.sideSourceId2 === cur1.id) {
+            const other = sdbs.find(s => s.id !== cur1.id) || sdbs[1];
+            state.sideSourceId2 = other.id;
+          }
         }
       } else {
         state.sideTab = 'sdb';
@@ -6976,7 +7182,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const activeCode = (!isCdb && state.activeStrongCode) ? normalizeStrongCode(state.activeStrongCode) : '';
       badgeEl.textContent = activeCode || `${bObj.abbr} ${state.chapter}:${state.selectedVerse}`;
 
-      const list = getValidSources(tab);
+      const _rawList = getValidSources(tab);
+      const list = (!isCdb && activeCode) ? _rawList.filter(s => s.ext === 'dct' || (s.strongMap && s.strongMap.size > 0)) : _rawList;
       selEl.innerHTML = '';
       if (!list.length) {
         const o = document.createElement('option');
@@ -6985,8 +7192,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const msg = isCdb
           ? '열린 주석 파일(.cdb)이 없어요.'
           : (activeCode
-            ? `원어 사전 파일(.sdb)이 아직 열려 있지 않아 ${escapeHtml(activeCode)} 항목을 불러올 수 없어요.`
-            : '원어 사전 파일(.sdb)이 아직 열려 있지 않아요.');
+            ? `원어 사전 파일(.dct)이 아직 열려 있지 않아 ${escapeHtml(activeCode)} 항목을 불러올 수 없어요.`
+            : '원어 사전 파일(.dct)이 아직 열려 있지 않아요.');
         contentEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:24px 10px;line-height:1.55;">${msg}</div>`;
         return;
       }
@@ -7029,16 +7236,96 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return;
       }
 
-      const selTxt = chMap.get(state.selectedVerse);
-      if (selTxt) {
-        html += `<div style="padding:10px;border-radius:8px;background:${activeCode ? 'var(--bg-subtle)' : 'var(--accent-soft)'};border:1px solid ${activeCode ? 'var(--border-color)' : 'var(--accent)'};"><div style="font-size:var(--ui-sm);font-weight:700;color:${activeCode ? 'var(--text-secondary)' : 'var(--accent-text)'};margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(selTxt)}</div></div>`;
-      }
+      const syncTargetV = _lastSideSyncVerse || state.selectedVerse;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
-        if (vk === state.selectedVerse && selTxt) return;
-        html += `<div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-secondary);margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(chMap.get(vk))}</div></div>`;
+        const isActive = !activeCode && vk === syncTargetV;
+        html += `<div class="side-verse-card${isActive ? ' side-verse-active' : ''}" data-side-verse="${vk}"><div style="font-size:var(--ui-sm);font-weight:700;color:${isActive ? 'var(--accent-text)' : 'var(--text-secondary)'};margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(chMap.get(vk))}</div></div>`;
       });
       contentEl.innerHTML = html;
+      if (!activeCode && syncTargetV) {
+        scrollSidePaneToVerse(contentEl, syncTargetV, false);
+      }
       contentEl.scrollTop = 0;
+    }
+
+    let _sideSyncRafId = 0;
+    let _lastSideSyncVerse = 0;
+
+    function detectTopVisibleVerse(container) {
+      if (!container) return 0;
+      const cRect = container.getBoundingClientRect();
+      const items = container.querySelectorAll('[data-verse-num]');
+      if (!items.length) return 0;
+      const topLine = cRect.top + 8;
+      for (const el of items) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > topLine) {
+          const v = parseInt(el.getAttribute('data-verse-num') || '0', 10);
+          if (Number.isFinite(v) && v > 0) return v;
+        }
+      }
+      const lastV = parseInt(items[items.length - 1].getAttribute('data-verse-num') || '0', 10);
+      return Number.isFinite(lastV) && lastV > 0 ? lastV : 0;
+    }
+
+    function scrollSidePaneToVerse(contentEl, verseNum, isPinnedStrong) {
+      if (!contentEl || !verseNum) return false;
+      // Strong code lookup pin protection: never scroll away from a clicked Strong dictionary card
+      if (isPinnedStrong) return false;
+      const cards = contentEl.querySelectorAll('[data-side-verse]');
+      if (!cards.length) return false;
+      let target = null;
+      for (const c of cards) {
+        const cv = parseInt(c.getAttribute('data-side-verse') || '0', 10);
+        c.classList.toggle('side-verse-active', cv === verseNum);
+        if (cv === verseNum) target = c;
+      }
+      if (!target) return false;
+      // Internal container scroll only (never touches window/page scroll, strictly one-way)
+      const cRect = contentEl.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      const nextTop = Math.max(0, contentEl.scrollTop + (tRect.top - cRect.top) - 6);
+      if (Math.abs(contentEl.scrollTop - nextTop) > 2) {
+        contentEl.scrollTop = nextTop;
+      }
+      return true;
+    }
+
+    function syncSidePanelToVerse(verseNum, force = false) {
+      if (!state.sidePanelOpen || !state.sideScrollSync) return false;
+      const v = parseInt(verseNum || '0', 10);
+      if (!Number.isFinite(v) || v <= 0) return false;
+      if (!force && v === _lastSideSyncVerse) return false;
+      _lastSideSyncVerse = v;
+
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const pinTop = state.sideTab === 'sdb' && !!state.activeStrongCode;
+      const pinBottom = state.sideTab2 === 'sdb' && !!state.activeStrongCode;
+      if (!pinTop) {
+        const b1 = $('sideRefBadge');
+        if (b1) b1.textContent = `${bObj.abbr} ${state.chapter}:${v}`;
+      }
+      let moved = scrollSidePaneToVerse($('sidePanelContent'), v, pinTop);
+      if (state.sideSplit) {
+        if (!pinBottom) {
+          const b2 = $('sideRefBadge2');
+          if (b2) b2.textContent = `${bObj.abbr} ${state.chapter}:${v}`;
+        }
+        if (scrollSidePaneToVerse($('sidePanelContent2'), v, pinBottom)) moved = true;
+      }
+      return moved;
+    }
+
+    function scheduleSideSyncFromContainer(container) {
+      if (!state.sidePanelOpen || !state.sideScrollSync || !container) return;
+      if (_sideSyncRafId) return;
+      const run = () => {
+        _sideSyncRafId = 0;
+        const v = detectTopVisibleVerse(container);
+        if (v > 0) syncSidePanelToVerse(v, false);
+      };
+      if (typeof requestAnimationFrame === 'function') _sideSyncRafId = requestAnimationFrame(run);
+      else run();
     }
 
     function renderSidePanel() {
@@ -7054,6 +7341,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const isHoriz = isSplit && state.sideSplitDir === 'horizontal';
       const panelEl = $('sidePanel');
       const wrapEl = $('sidePanesWrap');
+      const btnSync = $('btnSideScrollSync');
+      if (btnSync) {
+        const isSyncOn = state.sideScrollSync !== false;
+        btnSync.classList.toggle('active', isSyncOn);
+        btnSync.setAttribute('aria-pressed', isSyncOn ? 'true' : 'false');
+      }
       const btnDir = $('btnSideSplitDir');
       if (panelEl) panelEl.classList.toggle('is-split-horizontal', isHoriz);
       if (wrapEl) wrapEl.classList.toggle('dir-horizontal', isHoriz);
@@ -7942,6 +8235,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const id = (img.getAttribute('data-note-img') || '').trim();
         img.className = 'note-inline-img';
         img.alt = '메모 이미지';
+        img.loading = 'lazy';
+        img.decoding = 'async';
         if (interactive) {
           img.addEventListener('click', ev => {
             ev.stopPropagation();
@@ -8072,9 +8367,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return state.openNotePaneIdx.has(key) ? state.openNotePaneIdx.get(key) : 0;
     }
 
+    function isVerseNoteShown(bmKey, hasMemos) {
+      if (isNoteVerseEditing(bmKey)) return true;
+      if (state.openNoteKeys.has(bmKey)) return true;
+      if (state.settings && state.settings.alwaysShowNotes && hasMemos && !(state.collapsedNoteKeys && state.collapsedNoteKeys.has(bmKey))) return true;
+      return false;
+    }
+
     function toggleInlineNote(book, chapter, verse, paneIdx = 0) {
       const key = `${book}:${chapter}:${verse}`;
       const targetPane = Number.isInteger(paneIdx) && paneIdx >= 0 ? paneIdx : 0;
+      const alwaysOn = !!(state.settings && state.settings.alwaysShowNotes);
+      const hasMemos = getVerseMemos(state.bookmarks[key]).length > 0;
       if (state.openNoteKeys.has(key)) {
         const curPane = getOpenNotePaneIdx(key);
         if (curPane === targetPane) {
@@ -8082,14 +8386,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           state.editingMemoIds.delete(key);
           state.editingNoteKeys.delete(key);
           state.openNotePaneIdx.delete(key);
+          if (alwaysOn && hasMemos && state.collapsedNoteKeys) state.collapsedNoteKeys.add(key);
           renderView();
           return;
         }
         state.openNotePaneIdx.set(key, targetPane);
+        if (state.collapsedNoteKeys) state.collapsedNoteKeys.delete(key);
+        renderView();
+        return;
+      }
+      if (alwaysOn && hasMemos && state.collapsedNoteKeys && !state.collapsedNoteKeys.has(key) && targetPane === 0 && !isNoteVerseEditing(key)) {
+        state.collapsedNoteKeys.add(key);
         renderView();
         return;
       }
       ensureNotesFolderReadyOrPrompt(() => {
+        if (state.collapsedNoteKeys) state.collapsedNoteKeys.delete(key);
         state.openNoteKeys.add(key);
         state.editingMemoIds.delete(key);
         state.editingNoteKeys.delete(key);
@@ -9558,7 +9870,52 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       window.addEventListener('dragend', clearSelectingCol);
       window.addEventListener('blur', clearSelectingCol);
       window.addEventListener('resize', closeVerseContextMenu);
-      window.addEventListener('scroll', closeVerseContextMenu, true);
+      window.addEventListener('scroll', () => { closeVerseContextMenu(); hideNoteHoverPreviewImmediate(); }, true);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') hideNoteHoverPreviewImmediate(); });
+      document.addEventListener('mouseover', e => {
+        if (!canUseNoteHoverPreview()) return;
+        const t = (e.target && typeof e.target.closest === 'function') ? e.target : null;
+        if (!t) return;
+        const nb = t.closest('.note-badge-btn');
+        if (nb) {
+          const v = parseInt(nb.getAttribute('data-note-verse') || '0', 10);
+          if (v > 0) scheduleShowNoteHoverPreview(nb, v);
+          return;
+        }
+        if (t.closest('#noteHoverPreview')) {
+          if (_noteHoverHideTimer) { clearTimeout(_noteHoverHideTimer); _noteHoverHideTimer = null; }
+        }
+      });
+      document.addEventListener('mouseout', e => {
+        if (!canUseNoteHoverPreview()) return;
+        const t = (e.target && typeof e.target.closest === 'function') ? e.target : null;
+        if (!t) return;
+        const nb = t.closest('.note-badge-btn');
+        const hp = t.closest('#noteHoverPreview');
+        if (nb || hp) {
+          const rel = (e.relatedTarget && typeof e.relatedTarget.closest === 'function') ? e.relatedTarget : null;
+          if (rel && (rel.closest('.note-badge-btn') || rel.closest('#noteHoverPreview'))) return;
+          scheduleHideNoteHoverPreview();
+        }
+      });
+      document.addEventListener('click', e => {
+        const t = (e.target && typeof e.target.closest === 'function') ? e.target : null;
+        if (!t) return;
+        if (t.closest('.note-badge-btn')) {
+          hideNoteHoverPreviewImmediate();
+          return;
+        }
+        const hpItem = t.closest('[data-hp-verse]');
+        if (hpItem) {
+          e.stopPropagation();
+          const v = parseInt(hpItem.getAttribute('data-hp-verse') || '0', 10);
+          hideNoteHoverPreviewImmediate();
+          if (v > 0 && typeof toggleInlineNote === 'function') {
+            const bmKey = `${state.book}:${state.chapter}:${v}`;
+            if (!state.openNoteKeys.has(bmKey)) toggleInlineNote(state.book, state.chapter, v);
+          }
+        }
+      });
 
       $('btnMenuPickFolder').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); pickFolderSmart(); });
       const _btnMenuZip = $('btnMenuPickZip'); if (_btnMenuZip) _btnMenuZip.addEventListener('click', () => { $('moreMenu').classList.add('hidden'); $('inputZip').value = ''; $('inputZip').click(); });
@@ -9748,6 +10105,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (state.lastSearchHits && state.lastSearchHits.length) renderSearchResults();
         showToast(state.settings.hideHanja ? '한자를 숨겨요. (원본은 그대로)' : '한자를 다시 보여 줘요.');
       });
+      const _chkAlwaysNotes = $('chkAlwaysShowNotes');
+      if (_chkAlwaysNotes) {
+        _chkAlwaysNotes.addEventListener('change', e => {
+          state.settings.alwaysShowNotes = !!e.target.checked;
+          if (state.collapsedNoteKeys) state.collapsedNoteKeys.clear();
+          if (typeof hideNoteHoverPreview === 'function') hideNoteHoverPreview(true);
+          saveSettings();
+          renderView();
+          showToast(state.settings.alwaysShowNotes ? '메모를 항상 펼쳐서 보여 줘요.' : '메모를 아이콘으로 접어 두고 마우스를 올리면 미리 보여 줘요.');
+        });
+      }
 
       const _themeSel = $('selectTheme');
       if (_themeSel) _themeSel.addEventListener('change', e => {
@@ -9859,6 +10227,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderSidePanel();
         saveSession();
       });
+      const _btnSideScrollSync = $('btnSideScrollSync');
+      if (_btnSideScrollSync) {
+        _btnSideScrollSync.addEventListener('click', () => {
+          state.sideScrollSync = !state.sideScrollSync;
+          ensureSidePanelPrefsObj().scrollSync = state.sideScrollSync;
+          saveSettings();
+          renderSidePanel();
+          if (state.sideScrollSync) syncSidePanelToVerse(_lastSideSyncVerse || state.selectedVerse, true);
+        });
+      }
       const _btnSideSplitDir = $('btnSideSplitDir');
       if (_btnSideSplitDir) {
         _btnSideSplitDir.addEventListener('click', () => {
@@ -9998,6 +10376,105 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
+
+    const NOTE_HOVER_SHOW_DELAY = 180;
+    const NOTE_HOVER_HIDE_DELAY = 350;
+    let _noteHoverShowTimer = null;
+    let _noteHoverHideTimer = null;
+    let _noteHoverActiveVerse = 0;
+
+    function canUseNoteHoverPreview() {
+      try {
+        return !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function cancelNoteHoverTimers() {
+      if (_noteHoverShowTimer) { clearTimeout(_noteHoverShowTimer); _noteHoverShowTimer = null; }
+      if (_noteHoverHideTimer) { clearTimeout(_noteHoverHideTimer); _noteHoverHideTimer = null; }
+    }
+
+    function hideNoteHoverPreviewImmediate() {
+      cancelNoteHoverTimers();
+      _noteHoverActiveVerse = 0;
+      const pop = $('noteHoverPreview');
+      if (pop) pop.classList.add('hidden');
+    }
+
+    function scheduleHideNoteHoverPreview() {
+      if (_noteHoverShowTimer) { clearTimeout(_noteHoverShowTimer); _noteHoverShowTimer = null; }
+      if (_noteHoverHideTimer) clearTimeout(_noteHoverHideTimer);
+      _noteHoverHideTimer = setTimeout(() => {
+        _noteHoverHideTimer = null;
+        hideNoteHoverPreviewImmediate();
+      }, NOTE_HOVER_HIDE_DELAY);
+    }
+
+    function computeHoverPopoverPosition(anchorRect, popWidth, popHeight, viewW, viewH) {
+      const pad = 12;
+      const gap = 8;
+      let left = anchorRect.left;
+      if (left + popWidth > viewW - pad) left = viewW - popWidth - pad;
+      if (left < pad) left = pad;
+      let top = anchorRect.bottom + gap;
+      if (top + popHeight > viewH - pad) {
+        const above = anchorRect.top - popHeight - gap;
+        top = above >= pad ? above : Math.max(pad, viewH - popHeight - pad);
+      }
+      return { left: Math.round(left), top: Math.round(top) };
+    }
+
+    function showNoteHoverPreview(badgeEl, verseNum) {
+      if (!badgeEl || !verseNum) return false;
+      const bmKey = `${state.book}:${state.chapter}:${verseNum}`;
+      if (state.openNoteKeys && state.openNoteKeys.has(bmKey)) return false;
+      const bm = state.bookmarks && state.bookmarks[bmKey];
+      const memos = (typeof getVerseMemos === 'function') ? getVerseMemos(bm) : [];
+      if (!memos.length) return false;
+      const pop = $('noteHoverPreview');
+      if (!pop) return false;
+
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const itemsHtml = memos.map(m => {
+        const title = String(m.title || '').trim();
+        const text = String(m.note || '').trim();
+        const imgs = Array.isArray(m.images) ? m.images.slice(0, 4) : [];
+        const imgsHtml = imgs.length
+          ? `<div class="note-hp-imgs">${imgs.map(im => {
+              const src = String(im.dataUrl || im.url || im.src || '');
+              if (!src) return '';
+              return `<img class="note-hp-thumb" loading="lazy" alt="메모 이미지" src="${escapeHtml(src)}" />`;
+            }).join('')}</div>`
+          : '';
+        return `<div class="note-hp-item" data-hp-verse="${verseNum}">${title ? `<div class="note-hp-title">${escapeHtml(title)}</div>` : ''}${text ? `<div class="note-hp-text">${escapeHtml(text)}</div>` : ''}${imgsHtml}</div>`;
+      }).join('');
+
+      pop.innerHTML = `<div class="note-hp-head"><span>${escapeHtml(bObj.abbr)} ${state.chapter}:${verseNum} · 메모 ${memos.length}개</span><span class="note-hp-hint">클릭하여 고정</span></div>${itemsHtml}`;
+      pop.classList.remove('hidden');
+
+      const rect = badgeEl.getBoundingClientRect();
+      const pw = pop.offsetWidth || 300;
+      const ph = pop.offsetHeight || 160;
+      const pos = computeHoverPopoverPosition(rect, pw, ph, window.innerWidth || 1280, window.innerHeight || 720);
+      pop.style.left = pos.left + 'px';
+      pop.style.top = pos.top + 'px';
+      _noteHoverActiveVerse = verseNum;
+      return true;
+    }
+
+    function scheduleShowNoteHoverPreview(badgeEl, verseNum) {
+      if (!canUseNoteHoverPreview()) return;
+      if (_noteHoverHideTimer) { clearTimeout(_noteHoverHideTimer); _noteHoverHideTimer = null; }
+      if (_noteHoverShowTimer) { clearTimeout(_noteHoverShowTimer); _noteHoverShowTimer = null; }
+      if (_noteHoverActiveVerse === verseNum) return;
+      _noteHoverShowTimer = setTimeout(() => {
+        _noteHoverShowTimer = null;
+        showNoteHoverPreview(badgeEl, verseNum);
+      }, NOTE_HOVER_SHOW_DELAY);
+    }
+
     if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
       document.documentElement.classList.add('is-mac');
     }
@@ -10058,5 +10535,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
   })();
   </script>
+  <div id="noteHoverPreview" class="note-hover-preview hidden" role="tooltip" aria-live="polite"></div>
 </body>
 </html>
