@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:wght@400;700&family=Noto+Serif+Hebrew:wght@400;500;700&family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap" />
   <style>
     :root {
       color-scheme: light;
@@ -41,6 +44,7 @@
       --pane-3: #fdf9ee;
       --pane-4: #f6f3fc;
       --verse-font-size: 16px;
+      --verse-font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
       --tb-font: 13.5px;
       --tb-h: 34px;
       --tb-pad-x: 9px;
@@ -1350,8 +1354,286 @@
     }
 
     .strong-code {
-      display: inline-block; font-size: 0.74em; font-weight: 700; padding: 0 4px; margin: 0 1px;
-      border-radius: 4px; background: var(--accent-soft); color: var(--accent-text); vertical-align: middle;
+      display: inline; font-size: 0.88em; font-weight: 500; padding: 0 1px; margin: 0 1px;
+      background: transparent; color: var(--accent); text-decoration: underline;
+      text-underline-offset: 2px; cursor: pointer; vertical-align: baseline;
+    }
+    .strong-code:hover {
+      opacity: 0.8;
+    }
+    [data-theme="dark"] .strong-code {
+      color: #60a5fa;
+    }
+    .orig-he,
+    .verse-text .orig-he,
+    .byverse-text .orig-he,
+    .side-body .orig-he,
+    .morph-word .orig-he,
+    .morph-meta .orig-he {
+      font-family: "SBL Hebrew", "Ezra SIL", "Frank Ruhl Libre", "Noto Serif Hebrew", "Times New Roman", serif;
+      font-size: 1.42em;
+      line-height: 1.6;
+      font-weight: 400;
+      direction: rtl;
+      unicode-bidi: isolate;
+      letter-spacing: 0;
+    }
+    .orig-el,
+    .verse-text .orig-el,
+    .byverse-text .orig-el,
+    .side-body .orig-el,
+    .morph-word .orig-el,
+    .morph-meta .orig-el {
+      font-family: "SBL Greek", "Cardo", "Gentium Plus", "Noto Serif", "Times New Roman", serif;
+      font-size: 1.32em;
+      line-height: 1.6;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+    .strong-body .strong-code {
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .strong-headword {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .strong-headword .orig-he {
+      font-size: 1.9em;
+      line-height: 1.45;
+      vertical-align: middle;
+    }
+
+    .verse-line,
+    .verse-text,
+    .byverse-text,
+    .side-body {
+      font-family: var(--verse-font-family);
+    }
+    .verse-text .orig-he,
+    .byverse-text .orig-he {
+      font-size: 1.38em;
+      line-height: 1.75;
+    }
+    .verse-text .orig-el,
+    .byverse-text .orig-el {
+      font-size: 1.24em;
+      line-height: 1.65;
+    }
+    .verse-line:has(> .verse-text > .orig-he:only-child),
+    .verse-line:has(> .verse-text > .orig-el:only-child) {
+      line-height: 1.9;
+    }
+    .font-setting-box {
+      padding: 4px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .font-setting-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .font-setting-title {
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .font-reset-btn {
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .font-reset-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .font-select {
+      width: 100%;
+      height: 30px;
+      line-height: 30px;
+      font-size: 12.5px;
+      padding: 0 24px 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      background-size: 12px 12px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    [data-theme="dark"] .font-select {
+      background-color: #1a1a1a;
+      border-color: #3a3a3a;
+      color: #f1f5f9;
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      background-size: 12px 12px;
+    }
+    .font-custom-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .font-custom-row.hidden { display: none !important; }
+    .font-custom-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12px;
+    }
+    [data-theme="dark"] .font-custom-input {
+      background: #1a1a1a;
+      border-color: #3a3a3a;
+      color: #f1f5f9;
+    }
+    .font-local-btn {
+      width: 100%;
+      justify-content: center;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .font-local-btn:hover { background: var(--bg-hover); }
+    .font-local-btn.hidden { display: none !important; }
+    .font-status-note {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      padding: 0 1px;
+    }
+    .font-status-note.hidden { display: none !important; }
+
+    /* Hebrew-only verse RTL layout (keeps verse ref badge tidy in LTR) */
+    .verse-line.verse-line-rtl {
+      text-align: right;
+      padding-left: 4px;
+      padding-right: 0.4em;
+      text-indent: 0;
+    }
+    .verse-line.verse-line-rtl .verse-ref {
+      direction: ltr;
+      unicode-bidi: isolate;
+      margin-right: 0.45em;
+    }
+    .verse-text.he-rtl-body {
+      display: block;
+      direction: rtl;
+      unicode-bidi: isolate;
+      text-align: right;
+      line-height: 1.95;
+      margin-top: 2px;
+    }
+
+    /* Morph analysis clean 2-line inline style */
+    .morph-list {
+      display: block;
+      margin-top: 2px;
+      text-align: left;
+      direction: ltr;
+    }
+    .morph-row {
+      display: block;
+      margin-bottom: 0.55em;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      line-height: 1.45;
+    }
+    .morph-row:last-child {
+      margin-bottom: 0.15em;
+    }
+    .morph-top {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0 0.38em;
+    }
+    .morph-word {
+      font-weight: 400;
+      color: var(--text-primary);
+    }
+    .morph-word .orig-he,
+    .morph-word .orig-el {
+      font-size: 1.4em;
+      line-height: 1.4;
+      font-weight: 400;
+    }
+    .morph-meta {
+      font-size: 0.9em;
+      color: var(--text-secondary);
+    }
+    .morph-meta .orig-he,
+    .morph-meta .orig-el {
+      font-size: 1.22em;
+      line-height: 1.35;
+      font-weight: 400;
+    }
+    .morph-bottom {
+      display: block;
+      padding-left: 0.9em;
+      font-size: 0.87em;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+    .morph-arrow {
+      color: var(--text-muted);
+      margin-right: 0.25em;
+      font-size: 0.92em;
+    }
+    .morph-grammar {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    .morph-sep {
+      color: var(--text-muted);
+      margin: 0 0.22em;
+    }
+    .morph-meaning {
+      font-weight: 600;
+      color: #a04628;
+    }
+    [data-theme="sepia"] .morph-meaning {
+      color: #8f3b1e;
+    }
+    [data-theme="dark"] .morph-meaning {
+      color: #f4b183;
+    }
+    .morph-meaning-empty {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .morph-fallback-line {
+      font-size: 0.92em;
+      color: var(--text-secondary);
+      padding: 1px 0;
+    }
+
+    .strong-headword .orig-el {
+      font-size: 1.6em;
+      line-height: 1.45;
+      vertical-align: middle;
     }
     mark.hl { background: var(--hl-bg); color: var(--hl-text); padding: 0 2px; border-radius: 3px; }
 
@@ -1674,6 +1956,27 @@
                 <span>한자 숨기기</span>
                 <input id="chkHideHanja" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
               </label>
+              <div class="menu-divider"></div>
+              <div class="font-setting-box" id="fontSettingBox">
+                <div class="font-setting-head">
+                  <span class="font-setting-title">본문 글꼴</span>
+                  <button type="button" id="btnResetFont" class="font-reset-btn" title="기본 글꼴로 되돌리기">기본값</button>
+                </div>
+                <select id="selectBodyFont" class="ctrl-select font-select" aria-label="본문 글꼴 선택">
+                  <option value="default">기본 (시스템 고딕)</option>
+                  <option value="noto-sans">고딕 (Noto Sans KR)</option>
+                  <option value="noto-serif">명조 (Noto Serif KR)</option>
+                  <option value="batang">바탕 (Batang / AppleMyungjo)</option>
+                  <option value="custom">직접 입력</option>
+                  <optgroup id="localFontsOptgroup" label="PC 설치 글꼴" hidden></optgroup>
+                </select>
+                <div id="fontCustomRow" class="font-custom-row hidden">
+                  <input type="text" id="inputCustomFont" class="font-custom-input" placeholder="예: 나눔명조, Malgun Gothic" aria-label="글꼴 이름 직접 입력" />
+                  <button type="button" id="btnApplyCustomFont" class="font-reset-btn">적용</button>
+                </div>
+                <button type="button" id="btnLoadLocalFonts" class="font-local-btn hidden">PC 설치 글꼴 불러오기</button>
+                <div id="fontStatusNote" class="font-status-note hidden"></div>
+              </div>
               <div class="menu-divider"></div>
               <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
               <button type="button" id="btnMenuCustomTheme" class="menu-item">🎨 커스텀 색상 편집</button>
@@ -2376,7 +2679,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto' },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '' },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -2455,6 +2758,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
+          if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
+          if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
         }
       } catch (_) {}
       try {
@@ -2496,6 +2801,119 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function saveSettings() { try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {} }
+    const BODY_FONT_PRESETS = {
+      'default': '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif',
+      'noto-sans': '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+      'noto-serif': '"Noto Serif KR", "AppleMyungjo", "Batang", serif',
+      'batang': '"Batang", "AppleMyungjo", "Noto Serif KR", serif'
+    };
+    let _cachedLocalFonts = null;
+
+    function sanitizeFontFamilyName(name) {
+      return String(name || '').replace(/["';{}\\<>\r\n]/g, '').trim().slice(0, 80);
+    }
+
+    function resolveBodyFontFamily(preset, customFont) {
+      const p = String(preset || 'default').trim();
+      if (p in BODY_FONT_PRESETS) return BODY_FONT_PRESETS[p];
+      if (p === 'custom') {
+        const clean = sanitizeFontFamilyName(customFont);
+        if (!clean) return BODY_FONT_PRESETS['default'];
+        return `"${clean}", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", serif`;
+      }
+      if (p.startsWith('local:')) {
+        const clean = sanitizeFontFamilyName(p.slice(6));
+        if (!clean) return BODY_FONT_PRESETS['default'];
+        return `"${clean}", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif`;
+      }
+      return BODY_FONT_PRESETS['default'];
+    }
+
+    function setFontStatusNote(msg) {
+      const el = $('fontStatusNote');
+      if (!el) return;
+      if (!msg) { el.textContent = ''; el.classList.add('hidden'); return; }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function populateLocalFontsSelect(families) {
+      const grp = $('localFontsOptgroup');
+      const sel = $('selectBodyFont');
+      if (!grp || !sel) return;
+      grp.innerHTML = '';
+      if (!families || !families.length) { grp.hidden = true; return; }
+      for (const fam of families) {
+        const opt = document.createElement('option');
+        opt.value = 'local:' + fam;
+        opt.textContent = fam;
+        grp.appendChild(opt);
+      }
+      grp.hidden = false;
+      const cur = String(state.settings.fontPreset || 'default');
+      if (cur.startsWith('local:')) sel.value = cur;
+    }
+
+    function applyBodyFont() {
+      const preset = String(state.settings.fontPreset || 'default');
+      const customFont = String(state.settings.customFont || '');
+      const fam = resolveBodyFontFamily(preset, customFont);
+      document.documentElement.style.setProperty('--verse-font-family', fam);
+      const sel = $('selectBodyFont');
+      if (sel) {
+        if (preset.startsWith('local:') && !Array.from(sel.options).some(o => o.value === preset)) {
+          const grp = $('localFontsOptgroup');
+          if (grp) {
+            const opt = document.createElement('option');
+            opt.value = preset;
+            opt.textContent = preset.slice(6);
+            grp.appendChild(opt);
+            grp.hidden = false;
+          }
+        }
+        sel.value = preset;
+      }
+      const customRow = $('fontCustomRow');
+      if (customRow) customRow.classList.toggle('hidden', preset !== 'custom');
+      const inp = $('inputCustomFont');
+      if (inp && document.activeElement !== inp) inp.value = customFont;
+      const btnLocal = $('btnLoadLocalFonts');
+      if (btnLocal) btnLocal.classList.toggle('hidden', typeof window.queryLocalFonts !== 'function');
+    }
+
+    async function loadLocalFontsForMenu() {
+      if (typeof window.queryLocalFonts !== 'function') {
+        setFontStatusNote('이 브라우저에서는 PC 글꼴 불러오기를 지원하지 않아요. 기본 추천 글꼴이나 직접 입력을 사용해 주세요.');
+        return;
+      }
+      if (_cachedLocalFonts && _cachedLocalFonts.length) {
+        populateLocalFontsSelect(_cachedLocalFonts);
+        setFontStatusNote(`PC 설치 글꼴 ${_cachedLocalFonts.length}개가 목록에 준비되어 있어요.`);
+        return;
+      }
+      const btn = $('btnLoadLocalFonts');
+      if (btn) { btn.disabled = true; btn.textContent = '불러오는 중...'; }
+      try {
+        const list = await window.queryLocalFonts();
+        const set = new Set();
+        for (const f of (list || [])) {
+          const fam = sanitizeFontFamilyName(f && f.family);
+          if (fam) set.add(fam);
+        }
+        _cachedLocalFonts = Array.from(set).sort((a, b) => a.localeCompare(b, 'ko'));
+        populateLocalFontsSelect(_cachedLocalFonts);
+        if (_cachedLocalFonts.length) {
+          setFontStatusNote(`PC 설치 글꼴 ${_cachedLocalFonts.length}개를 목록에 추가했어요.`);
+        } else {
+          setFontStatusNote('불러올 수 있는 글꼴이 없어요. 기본 추천 글꼴이나 직접 입력을 사용해 주세요.');
+        }
+      } catch (err) {
+        setFontStatusNote('글꼴 접근이 취소되거나 차단되었어요. 기본 추천 글꼴이나 직접 입력을 사용해 주세요.');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'PC 설치 글꼴 불러오기'; }
+      }
+    }
+
     let _notesSaveTimer = null;
     let _notesWriteChain = Promise.resolve();
 
@@ -3676,6 +4094,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnBold.setAttribute('aria-pressed', isBold ? 'true' : 'false');
         btnBold.title = isBold ? '본문 굵게 끄기' : '본문 굵게 켜기';
       }
+      if (typeof applyBodyFont === 'function') applyBodyFont();
       if (typeof syncSyncButton === 'function') syncSyncButton();
       syncSidePanelPos();
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
@@ -5128,6 +5547,112 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function getValidSources(kind) { return state.sources.filter(s => s.status === 'ok' && s.kind === kind); }
     function highlightStrong(escaped) { return escaped.replace(/\b([HG]\d{1,5})\b/g, '<span class="strong-code">$1</span>'); }
 
+    function wrapOriginalLang(htmlStr) {
+      if (!htmlStr) return '';
+      // Split by HTML tags so attributes & <span class="strong-code"> badges are never touched
+      const parts = String(htmlStr).split(/(<[^>]+>)/g);
+      for (let i = 0; i < parts.length; i += 2) {
+        let seg = parts[i];
+        if (!seg) continue;
+        // Hebrew (including niqqud/cantillation & presentation forms; keep multi-word RTL phrases & Hebrew punctuation grouped)
+        seg = seg.replace(/[\u0590-\u05FF\uFB1D-\uFB4F]+(?:[\s,.;:־׳״׃\u0590-\u05FF\uFB1D-\uFB4F]*[\u0590-\u05FF\uFB1D-\uFB4F])?[׃]?/g, '<span class="orig-he" dir="rtl">$&</span>');
+        // Greek (basic + extended polytonic; keep multi-word phrases & punctuation grouped)
+        seg = seg.replace(/[\u0370-\u03FF\u1F00-\u1FFF]+(?:[\s,.;:··ʼ'\u0370-\u03FF\u1F00-\u1FFF]*[\u0370-\u03FF\u1F00-\u1FFF])?[.,;:··]?/g, '<span class="orig-el">$&</span>');
+        parts[i] = seg;
+      }
+      return parts.join('');
+    }
+
+    function formatStrongEntryHtml(raw) {
+      const cleaned = formatVerseText(raw);
+      if (!cleaned) return '';
+      if (looksLikeMorphAnalysis(cleaned)) { const mh = formatMorphAnalysisHtml(cleaned); if (mh) return mh; }
+      const htmlOut = wrapOriginalLang(highlightStrong(escapeHtml(cleaned)));
+      // Promote first line to .strong-headword when it starts with a Strong code + Hebrew/Greek word
+      return htmlOut.replace(/^([^\n]*<span class="strong-code">[HG]\d{1,5}<\/span>[^\n]*<span class="orig-(?:he|el)"[^>]*>[^\n]*<\/span>[^\n]*)(?:\n|$)/, '<div class="strong-headword">$1</div>');
+    }
+
+    const MORPH_ENTRY_RE = /^\[([^\]]+)\]\s*(?:\(([^)]*)\))?\s*@([^#]+)#\s*([\s\S]*)$/;
+
+    function looksLikeMorphAnalysis(raw) {
+      if (!raw || typeof raw !== 'string') return false;
+      if (raw.indexOf('@') === -1 || raw.indexOf('#') === -1 || raw.indexOf('*') === -1) return false;
+      return /\[[^\]]+\][^@\n]*@[^#\n]+#[^*]*\*/.test(raw);
+    }
+
+    function parseMorphAnalysisEntries(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return [];
+      const chunks = text.split('*');
+      const entries = [];
+      for (const rawChunk of chunks) {
+        const chunk = rawChunk.replace(/^\s+|\s+$/g, '');
+        if (!chunk) continue;
+        const m = chunk.match(MORPH_ENTRY_RE);
+        if (m) {
+          const meaningRaw = String(m[4] || '').trim();
+          entries.push({
+            type: 'morph',
+            word: m[1].trim(),
+            meta: (m[2] || '').trim(),
+            grammar: m[3].trim(),
+            meaning: meaningRaw === '_' ? '' : meaningRaw
+          });
+        } else {
+          entries.push({ type: 'text', text: chunk });
+        }
+      }
+      return entries;
+    }
+
+    function formatMorphAnalysisHtml(raw) {
+      const entries = parseMorphAnalysisEntries(raw);
+      if (!entries.length || !entries.some(e => e.type === 'morph')) return '';
+      const rows = entries.map(item => {
+        if (item.type !== 'morph') {
+          return `<div class="morph-fallback-line">${wrapOriginalLang(highlightStrong(escapeHtml(item.text)))}</div>`;
+        }
+        const wordHtml = wrapOriginalLang(escapeHtml(item.word));
+        const metaInner = item.meta
+          ? wrapOriginalLang(highlightStrong(escapeHtml(item.meta)))
+          : '';
+        const metaHtml = metaInner ? `<span class="morph-meta">(${metaInner})</span>` : '';
+        const grammarHtml = item.grammar
+          ? `<span class="morph-grammar">${escapeHtml(item.grammar)}</span>`
+          : '';
+        const meaningHtml = item.meaning
+          ? `<span class="morph-meaning">${wrapOriginalLang(highlightStrong(escapeHtml(item.meaning)))}</span>`
+          : '<span class="morph-meaning-empty">_</span>';
+        const line2Parts = ['<span class="morph-arrow">▷</span>'];
+        if (grammarHtml) {
+          line2Parts.push(grammarHtml, '<span class="morph-sep">:</span>');
+        }
+        line2Parts.push(meaningHtml);
+        return `<div class="morph-row"><div class="morph-top"><span class="morph-word">${wordHtml}</span>${metaHtml}</div><div class="morph-bottom">${line2Parts.join('')}</div></div>`;
+      }).join('');
+      return `<div class="morph-list">${rows}</div>`;
+    }
+
+    function isMostlyHebrewText(raw) {
+      if (!raw || typeof raw !== 'string') return false;
+      if (looksLikeMorphAnalysis(raw)) return false;
+      const heMatches = raw.match(/[\u05D0-\u05EA\uFB1D-\uFB4F]/g) || [];
+      if (heMatches.length < 2) return false;
+      const otherMatches = raw.match(/[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z\u0370-\u03FF\u1F00-\u1FFF]/g) || [];
+      const total = heMatches.length + otherMatches.length;
+      return total > 0 && (heMatches.length / total) >= 0.65;
+    }
+
+    function formatVerseRichHtml(raw) {
+      if (!raw) return '';
+      if (looksLikeMorphAnalysis(raw)) {
+        const morphHtml = formatMorphAnalysisHtml(raw);
+        if (morphHtml) return morphHtml;
+      }
+      return wrapOriginalLang(highlightStrong(escapeHtml(raw)));
+    }
+
+
     function ensureCompareSlots() {
       const docs = getValidSources('bdb');
       if (!docs.length) { state.compareIds = []; return; }
@@ -5606,7 +6131,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             }
             const bodySpan = document.createElement('span');
             bodySpan.className = 'verse-text';
-            if (raw) bodySpan.innerHTML = highlightStrong(escapeHtml(raw));
+            if (raw) {
+              bodySpan.innerHTML = formatVerseRichHtml(raw);
+              if (isMostlyHebrewText(raw)) { bodySpan.classList.add('he-rtl-body'); bodySpan.setAttribute('dir', 'rtl'); txt.classList.add('verse-line-rtl'); }
+            }
             else { bodySpan.style.cssText = 'color:var(--text-muted);font-size:var(--ui-sm);'; bodySpan.textContent = '(내용 없음)'; }
             txt.appendChild(bodySpan);
             row.append(tag, txt); card.appendChild(row);
@@ -5692,7 +6220,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             }
             const bodySpan = document.createElement('span');
             bodySpan.className = 'verse-text';
-            if (raw) bodySpan.innerHTML = highlightStrong(escapeHtml(raw));
+            if (raw) {
+              bodySpan.innerHTML = formatVerseRichHtml(raw);
+              if (isMostlyHebrewText(raw)) { bodySpan.classList.add('he-rtl-body'); bodySpan.setAttribute('dir', 'rtl'); line.classList.add('verse-line-rtl'); }
+            }
             else { bodySpan.style.cssText = 'color:var(--text-muted);font-size:var(--ui-sm);'; bodySpan.textContent = '(내용 없음)'; }
             line.appendChild(bodySpan);
             item.appendChild(line);
@@ -5735,8 +6266,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const chMap = active.data.get(state.book)?.get(state.chapter);
       if (!chMap?.size) { content.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:30px 10px;">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`; return; }
 
-      const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line';
-      const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : highlightStrong(escapeHtml(formatVerseText(raw)));
+      const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line strong-body';
+      const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
       const selTxt = chMap.get(state.selectedVerse);
       let html = '';
       if (selTxt) html += `<div style="padding:10px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);"><div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:3px;">${bObj.abbr} ${state.chapter}:${state.selectedVerse}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(selTxt)}</div></div>`;
@@ -8098,7 +8629,68 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => btn.addEventListener('click', toggleDarkMode));
       $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); positionMoreMenu(); });
+      const _fontBox = $('fontSettingBox');
+      if (_fontBox) _fontBox.addEventListener('click', e => e.stopPropagation());
+      const _selBodyFont = $('selectBodyFont');
+      if (_selBodyFont) {
+        _selBodyFont.addEventListener('change', e => {
+          const val = String(e.target.value || 'default');
+          state.settings.fontPreset = val;
+          saveSettings();
+          applyBodyFont();
+          if (val === 'custom') {
+            setFontStatusNote('사용할 글꼴 이름을 입력한 뒤 적용을 눌러주세요.');
+            const inp = $('inputCustomFont');
+            if (inp) inp.focus();
+          } else {
+            setFontStatusNote('');
+          }
+        });
+      }
+      const _applyCustomFont = () => {
+        const inp = $('inputCustomFont');
+        const name = sanitizeFontFamilyName(inp ? inp.value : '');
+        state.settings.fontPreset = 'custom';
+        state.settings.customFont = name;
+        saveSettings();
+        applyBodyFont();
+        setFontStatusNote(name ? `"${name}" 글꼴을 적용했어요.` : '기본 글꼴로 표시됩니다.');
+      };
+      const _btnApplyCustom = $('btnApplyCustomFont');
+      if (_btnApplyCustom) _btnApplyCustom.addEventListener('click', _applyCustomFont);
+      const _inpCustomFont = $('inputCustomFont');
+      if (_inpCustomFont) {
+        _inpCustomFont.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); _applyCustomFont(); }
+        });
+      }
+      const _btnLoadLocal = $('btnLoadLocalFonts');
+      if (_btnLoadLocal) _btnLoadLocal.addEventListener('click', () => { loadLocalFontsForMenu(); });
+      const _btnResetFont = $('btnResetFont');
+      if (_btnResetFont) {
+        _btnResetFont.addEventListener('click', () => {
+          state.settings.fontPreset = 'default';
+          state.settings.customFont = '';
+          saveSettings();
+          applyBodyFont();
+          setFontStatusNote('기본 글꼴로 되돌렸어요.');
+        });
+      }
       document.addEventListener('click', e => {
+        const sc = (e.target && typeof e.target.closest === 'function') ? e.target.closest('.strong-code') : null;
+        if (sc) {
+          const code = (sc.textContent || '').trim().toUpperCase();
+          if (/^[HG]\d{1,5}$/.test(code) && typeof renderSidePanel === 'function') {
+            e.stopPropagation();
+            state.sidePanelOpen = true;
+            state.sideTab = 'sdb';
+            state.sideSourceId = null;
+            if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+            renderSidePanel();
+            if (typeof saveSession === 'function') saveSession();
+          }
+          return;
+        }
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
         if (!el || !el.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
         if (!el || !el.closest('#verseContextMenu')) closeVerseContextMenu();

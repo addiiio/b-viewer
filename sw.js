@@ -1,4 +1,4 @@
-const CACHE_NAME = 'b-viewer-v59';
+const CACHE_NAME = 'b-viewer-v62';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,26 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   let url;
   try { url = new URL(req.url); } catch (_) { return; }
+
+  // Google Fonts (CSS & woff2): cache when online, gracefully ignore when offline
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(req).then(cached => {
+        const net = fetch(req)
+          .then(res => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => cached || new Response('', { status: 204 }));
+        return cached || net;
+      })
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   const isHtmlNav = req.mode === 'navigate' ||
