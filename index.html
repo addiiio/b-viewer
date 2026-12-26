@@ -10407,13 +10407,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const terms = getSearchInputTerms();
       const q = terms.join(' ');
       const slots = getEnabledHighlightSlots();
+      const selectedSlot = getSelectedChapterHlSlot(slots);
       chipsWrap.innerHTML = '';
       slots.forEach(slot => {
         const chip = document.createElement('button');
         chip.type = 'button';
         const customLabel = (slot.label || '').trim();
-        chip.className = 'ctx-hl-chip' + (customLabel ? '' : ' is-swatch-only');
+        const isSel = selectedSlot && String(selectedSlot.id) === String(slot.id);
+        chip.className = 'ctx-hl-chip' + (customLabel ? '' : ' is-swatch-only') + (isSel ? ' is-current' : '');
         chip.disabled = !q;
+        chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
         chip.setAttribute('aria-label', customLabel ? `현재 장 ${customLabel} 형광펜` : `현재 장 형광펜 ${slot.id}`);
         const dot = document.createElement('span');
         dot.className = 'ctx-hl-dot';
@@ -10425,7 +10428,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           chip.appendChild(lbl);
         }
         chip.addEventListener('click', () => {
+          state.searchChapterHlSelectedSlotId = slot.id;
           highlightSearchQueryInCurrentChapter(slot);
+          renderSearchChapterHighlightBar();
+          renderSearchChapterHighlightPreview();
         });
         chipsWrap.appendChild(chip);
       });
@@ -10434,6 +10440,123 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const chLabel = bObj ? `${bObj.abbr} ${state.chapter}장` : `${state.chapter}장`;
         hint.textContent = q ? `${chLabel}에서만 적용돼요` + (terms.length > 1 ? ` (${(state.searchMode || 'and').toUpperCase()})` : '') : '검색어를 입력해 주세요.';
       }
+    }
+
+    function getSelectedChapterHlSlot(slots) {
+      const list = Array.isArray(slots) ? slots : getEnabledHighlightSlots();
+      if (!list.length) return null;
+      const curId = state.searchChapterHlSelectedSlotId;
+      const found = list.find(sl => String(sl.id) === String(curId));
+      return found || list[0];
+    }
+
+    function formatVerseWithHlPreview(displayText, terms, slotColor) {
+      const text = String(displayText || '');
+      if (!text || !Array.isArray(terms) || !terms.length) return escapeHtml(text);
+      const low = text.toLowerCase();
+      const ranges = [];
+      for (const t of terms) {
+        const q = String(t || '').trim().toLowerCase();
+        if (!q) continue;
+        let from = 0;
+        while (from <= low.length - q.length) {
+          const pos = low.indexOf(q, from);
+          if (pos === -1) break;
+          ranges.push([pos, pos + q.length]);
+          from = pos + Math.max(1, q.length);
+        }
+      }
+      if (!ranges.length) return escapeHtml(text);
+      ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+      const merged = [ranges[0].slice()];
+      for (let i = 1; i < ranges.length; i++) {
+        const last = merged[merged.length - 1];
+        if (ranges[i][0] <= last[1]) {
+          if (ranges[i][1] > last[1]) last[1] = ranges[i][1];
+        } else {
+          merged.push(ranges[i].slice());
+        }
+      }
+      const bg = hexToTextMarkBg(slotColor || '#6ee755', state.settings && state.settings.theme);
+      let out = '';
+      let cursor = 0;
+      for (const [st, ed] of merged) {
+        if (st > cursor) out += escapeHtml(text.slice(cursor, st));
+        out += `<mark class="verse-hl-mark" style="--hl-bg:${bg};">${escapeHtml(text.slice(st, ed))}</mark>`;
+        cursor = ed;
+      }
+      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    function renderSearchChapterHighlightPreview() {
+      const meta = $('searchMeta'), countBar = $('bookCountsBar'), box = $('searchResults'), recentBar = $('recentSearchesBar');
+      if (!meta || !box) return;
+      box.innerHTML = '';
+      if (countBar) { countBar.innerHTML = ''; countBar.classList.add('hidden'); }
+      if (recentBar) recentBar.classList.add('hidden');
+
+      const terms = getSearchInputTerms();
+      const mode = state.searchMode === 'or' ? 'or' : 'and';
+      const modeLabel = terms.length > 1 ? ` (${mode.toUpperCase()})` : '';
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const chLabel = bObj ? `${bObj.abbr} ${state.chapter}장` : `${state.chapter}장`;
+
+      if (!terms.length) {
+        meta.textContent = `${chLabel}에서 형광펜 칠할 단어를 입력해 주세요.`;
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:32px 12px;">단어를 입력하면 <strong>${escapeHtml(chLabel)}</strong>의 형광펜 미리보기가 여기에 표시돼요.</div>`;
+        return;
+      }
+
+      const docs = getValidSources('bdb');
+      const doc = docs.find(d => d.id === state.primaryDocId) || docs[0];
+      if (!doc) {
+        meta.textContent = '열린 본문이 없어요.';
+        return;
+      }
+      const chMap = doc.data && doc.data.get(Number(state.book)) ? doc.data.get(Number(state.book)).get(Number(state.chapter)) : null;
+      if (!chMap || !chMap.size) {
+        meta.textContent = `${chLabel} 본문이 없어요.`;
+        return;
+      }
+
+      const slot = getSelectedChapterHlSlot();
+      const slotColor = slot ? slot.color : '#6ee755';
+      const slotLabel = slot && (slot.label || '').trim() ? ` · ${slot.label.trim()}` : '';
+      const termsLower = terms.map(t => t.toLowerCase());
+      const hits = [];
+      const vs = [...chMap.keys()].sort((a, b) => a - b);
+      for (const v of vs) {
+        const raw = chMap.get(v);
+        const display = formatVerseText(raw);
+        if (matchesSearchTerms(display.toLowerCase(), termsLower, mode)) {
+          hits.push({ v, display });
+        }
+      }
+
+      if (!hits.length) {
+        meta.textContent = `${chLabel} · '${terms.join(', ')}'${modeLabel} 일치하는 구절이 없어요.`;
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:32px 12px;"><strong>${escapeHtml(chLabel)}</strong>에서 일치하는 구절이 없어요.</div>`;
+        return;
+      }
+
+      const dotHtml = `<span style="display:inline-block;width:9px;height:9px;border-radius:999px;background:${escapeHtml(slotColor)};vertical-align:middle;margin:0 3px;"></span>`;
+      meta.innerHTML = `<strong>${escapeHtml(chLabel)}</strong> 형광펜 미리보기 ${dotHtml}<strong>${hits.length}절</strong>${escapeHtml(modeLabel)}${escapeHtml(slotLabel)}`;
+
+      const frag = document.createDocumentFragment();
+      hits.forEach(({ v, display }) => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'search-hit-item';
+        row.style.cssText = 'display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-surface);cursor:pointer;color:var(--text-primary);';
+        row.innerHTML = `<div style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);margin-bottom:4px;">${escapeHtml(bObj ? bObj.abbr : '')} ${state.chapter}:${v}</div><div style="font-size:var(--ui-body);line-height:1.6;">${formatVerseWithHlPreview(display, terms, slotColor)}</div>`;
+        row.addEventListener('click', () => {
+          closeModal('modalSearch');
+          selectVerse(v, true);
+        });
+        frag.appendChild(row);
+      });
+      box.appendChild(frag);
     }
 
     function collectCaseInsensitiveMatchesInText(flatText, query) {
@@ -10714,6 +10837,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function runSearch() {
+      if (state.searchChapterHlMode) {
+        renderSearchChapterHighlightBar();
+        renderSearchChapterHighlightPreview();
+        return;
+      }
       const terms = getSearchInputTerms();
       const mode = state.searchMode === 'or' ? 'or' : 'and';
       const modeLabel = terms.length > 1 ? ` (${mode.toUpperCase()})` : '';
@@ -13370,7 +13498,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       ['inputSearchQuery', 'inputSearchQuery2', 'inputSearchQuery3'].forEach(sid => {
         const el = $(sid);
-        if (el) el.addEventListener('input', () => renderSearchChapterHighlightBar());
+        if (el) el.addEventListener('input', () => {
+          renderSearchChapterHighlightBar();
+          if (state.searchChapterHlMode) renderSearchChapterHighlightPreview();
+        });
       });
       ['btnSearchModeAnd', 'btnSearchModeOr'].forEach(bid => {
         const btn = $(bid);
@@ -13388,6 +13519,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _btnChHlToggle.addEventListener('click', () => {
           state.searchChapterHlMode = !state.searchChapterHlMode;
           renderSearchChapterHighlightBar();
+          if (state.searchChapterHlMode) {
+            renderSearchChapterHighlightPreview();
+          } else {
+            runSearch();
+          }
         });
       }
       const _btnClearSearchAll = $('btnSearchClearAll');
