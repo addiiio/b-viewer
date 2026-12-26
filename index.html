@@ -240,15 +240,35 @@
     .btn-xs { min-height: 28px; height: auto; padding: 3px 8px; font-size: var(--ui-sm); border-radius: 6px; }
 
     .ctrl-select, .ctrl-input {
+      box-sizing: border-box;
       min-height: 36px;
-      height: auto;
+      height: 36px;
+      line-height: 1.2;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      background: var(--bg-surface);
+      background-color: var(--bg-surface);
       color: var(--text-primary);
       font-size: var(--ui-font);
-      padding: 4px 8px;
+      padding: 0 8px;
       outline: none;
+    }
+    select.ctrl-select,
+    .pane-head select,
+    .side-controls select {
+      appearance: none;
+      -webkit-appearance: none;
+      box-sizing: border-box;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 7px center;
+      background-size: 12px 12px;
+      padding-right: 24px;
+      cursor: pointer;
+    }
+    [data-theme="dark"] select.ctrl-select,
+    [data-theme="dark"] .pane-head select,
+    [data-theme="dark"] .side-controls select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     }
     .ctrl-select:focus, .ctrl-input:focus { border-color: var(--accent); }
 
@@ -350,7 +370,7 @@
     }
     /* macOS standalone / WCO: place entire toolbar BELOW the traffic-light titlebar */
     html.is-mac.is-standalone body {
-      padding-top: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+      padding-top: max(var(--mac-tb-top, 28px), env(titlebar-area-height, 28px));
     }
     html.is-mac.is-standalone body::before {
       content: '';
@@ -358,7 +378,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+      height: max(var(--mac-tb-top, 28px), env(titlebar-area-height, 28px));
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
       z-index: 45;
@@ -374,7 +394,7 @@
     }
     @media (display-mode: window-controls-overlay) {
       html.is-mac body {
-        padding-top: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+        padding-top: max(var(--mac-tb-top, 28px), env(titlebar-area-height, 28px));
       }
       html.is-mac body::before {
         content: '';
@@ -382,7 +402,7 @@
         top: 0;
         left: 0;
         right: 0;
-        height: max(var(--mac-tb-top, 38px), env(titlebar-area-height, 38px));
+        height: max(var(--mac-tb-top, 28px), env(titlebar-area-height, 28px));
         background: var(--bg-surface);
         border-bottom: 1px solid var(--border-color);
         z-index: 45;
@@ -424,9 +444,10 @@
     .reader-toolbar > * { flex-shrink: 0; }
     .reader-toolbar .ctrl-select {
       min-height: var(--tb-h);
-      height: auto;
+      height: var(--tb-h);
       line-height: 1.2;
-      padding: 2px max(5px, calc(var(--tb-pad-x) - 1px));
+      padding: 0 22px 0 max(6px, calc(var(--tb-pad-x) - 1px));
+      background-position: right 6px center;
       font-size: var(--tb-font);
     }
     .reader-toolbar .btn-sm {
@@ -439,9 +460,9 @@
     }
     #selectLineHeight {
       width: auto;
-      min-width: calc(var(--tb-font) * 5.8);
+      min-width: calc(var(--tb-font) * 6.2);
       max-width: none;
-      padding: 0 calc(var(--tb-pad-x) + 4px) 0 var(--tb-pad-x);
+      padding: 0 22px 0 var(--tb-pad-x);
     }
     #selectLayout {
       width: auto;
@@ -682,15 +703,16 @@
 
     .pane-head select {
       min-height: 28px;
-      height: auto;
+      height: 28px;
       line-height: 1.2;
       font-size: var(--ui-font);
       font-weight: 700;
       border-radius: 6px;
       border: 1px solid var(--border-color);
-      background: var(--bg-surface);
+      background-color: var(--bg-surface);
       color: var(--text-primary);
-      padding: 2px 8px;
+      padding: 0 22px 0 8px;
+      background-position: right 6px center;
       width: 144px;
       max-width: 144px;
       min-width: 0;
@@ -1308,7 +1330,7 @@
     }
     .side-tab.active { border-bottom-color: var(--accent); color: var(--accent-text); }
     .side-controls { padding: 6px 8px; background: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: flex; gap: 6px; align-items: center; }
-    .side-controls select { flex: 1; min-width: 0; min-height: 30px; height: auto; line-height: 1.2; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 2px 6px; }
+    .side-controls select { flex: 1; min-width: 0; min-height: 30px; height: 30px; line-height: 1.2; border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-surface); color: var(--text-primary); font-size: var(--ui-font); padding: 0 24px 0 8px; background-position: right 6px center; }
     .side-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: var(--ui-body); line-height: 1.65; }
     .commentary-text { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; font-size: var(--ui-body); line-height: 1.65; }
     .commentary-text strong { font-weight: 700; }
@@ -1332,7 +1354,11 @@
     .more-overflow-items .btn-sm,
     .more-overflow-items .ctrl-select,
     .more-overflow-items .sync-toggle {
-      min-height: 30px; height: auto; padding: 3px 8px; font-size: var(--ui-sm);
+      min-height: 30px; height: 30px; line-height: 1.2; padding: 0 8px; font-size: var(--ui-sm);
+    }
+    .more-overflow-items select.ctrl-select {
+      padding: 0 22px 0 8px;
+      background-position: right 6px center;
     }
     .more-overflow-items .size-ctrl { height: 30px; }
     .more-overflow-items .size-ctrl button { height: 28px; padding: 0 7px; font-size: var(--ui-sm); min-width: 0; }
@@ -8220,7 +8246,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       root.style.removeProperty('--mac-tl-inset');
       root.style.removeProperty('--mac-tl-top');
       if (root.classList.contains('is-mac') && standalone) {
-        root.style.setProperty('--mac-tb-top', Math.max(38, topInset) + 'px');
+        root.style.setProperty('--mac-tb-top', Math.max(28, topInset) + 'px');
       } else {
         root.style.removeProperty('--mac-tb-top');
       }
