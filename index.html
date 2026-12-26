@@ -339,9 +339,19 @@
     .ps1-pre { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; font-size: 11px; max-height: 180px; overflow: auto; margin: 0; }
 
     /* Familiar One-Line Reader Toolbar (inspired by attached screenshot) */
+    .sr-file-input {
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
     .reader-toolbar {
+      position: relative;
       flex: 0 0 auto;
-      z-index: 25;
+      z-index: 30;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
       padding: clamp(4px, 0.42vw, 5px) clamp(6px, 0.9vw, calc(var(--tb-pad-x) + 1px));
@@ -351,6 +361,20 @@
       gap: clamp(3px, 0.5vw, var(--tb-gap));
       overflow: hidden;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      -webkit-app-region: no-drag;
+    }
+    .reader-toolbar button,
+    .reader-toolbar select,
+    .reader-toolbar input,
+    .reader-toolbar label,
+    .menu-popover button,
+    .menu-popover select,
+    .menu-popover input,
+    .menu-popover label {
+      position: relative;
+      z-index: 1;
+      -webkit-app-region: no-drag;
+      touch-action: manipulation;
     }
     .reader-toolbar > * { flex-shrink: 0; }
     .reader-toolbar .ctrl-select {
@@ -586,7 +610,6 @@
     @media (max-width: 900px) {
       .tb-actions { margin-left: auto; }
       #btnToggleDark .tb-txt-dark { display: none; }
-      #btnPopoutHeader .tb-txt-pop { display: none; }
       .reader-toolbar .btn-sm { padding: 0 max(5px, calc(var(--tb-pad-x) - 3px)); }
     }
     @media (max-width: 760px) {
@@ -699,7 +722,13 @@
     }
     body.bold-body .verse-text,
     body.bold-body .byverse-text {
-      font-weight: 700;
+      font-weight: 800;
+    }
+    html.is-mac body.bold-body .verse-text,
+    html.is-mac body.bold-body .byverse-text {
+      font-weight: 800;
+      -webkit-text-stroke: 0.35px currentColor;
+      paint-order: stroke fill;
     }
     .verse-item.selected-verse .verse-ref { color: var(--accent-text); }
     /* Floating right-click context menu for verses */
@@ -1265,7 +1294,6 @@
     .more-overflow-items .size-ctrl button { height: 28px; padding: 0 7px; font-size: var(--ui-sm); min-width: 0; }
     .more-overflow-items .size-ctrl span { font-size: var(--ui-sm); padding: 0 5px; min-width: 0; display: inline !important; }
     .more-overflow-items .tb-txt-dark,
-    .more-overflow-items .tb-txt-pop,
     .more-overflow-items .tb-search-txt { display: inline !important; }
     .more-overflow-items .btn-bold-toggle { min-width: 30px; padding: 3px 8px; }
     #moreMenuWrap { flex-shrink: 0; margin-left: auto; }
@@ -1406,9 +1434,9 @@
 </head>
 <body>
   <div class="app-shell">
-<input id="inputFolder" type="file" webkitdirectory directory multiple class="hidden" />
-    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip,application/x-zip-compressed,application/octet-stream" class="hidden" />
-    <input id="inputZip" type="file" class="hidden" />
+<input id="inputFolder" type="file" webkitdirectory directory multiple class="sr-file-input" />
+    <input id="inputFiles" type="file" multiple accept=".bdb,.cdb,.sdb,.btx,.ctx,.txt,.db,.sqlite,.sqlite3,.zip,application/zip,application/x-zip-compressed,application/octet-stream" class="sr-file-input" />
+    <input id="inputZip" type="file" class="sr-file-input" />
 
     <!-- HOME SCREEN -->
     <section id="onboardingView" class="container-home">
@@ -1430,7 +1458,6 @@
           <button id="btnPickFiles" class="btn btn-ghost">파일 하나씩 고르기</button>
           <button id="btnPickZip" class="btn btn-ghost" title="무압축/일반 압축 .zip 파일을 메모리 안전하게 엽니다">ZIP 파일 열기</button>
           <button id="btnStartDemo" class="btn btn-ghost">미리 둘러보기</button>
-          <button id="btnPopoutHome" class="btn btn-ghost btn-popout" title="현재 화면을 새 단독 창으로 엽니다">↗ 단독 창으로 열기</button>
           <button id="btnInstallAppHome" class="btn btn-ghost btn-install-app hidden" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <button id="btnToggleDarkHome" class="btn btn-ghost btn-dark-toggle" title="다크 모드로 전환">🌙 다크</button>
         </div>
@@ -1464,17 +1491,17 @@
       <!-- Familiar 1-Line Toolbar -->
       <div class="reader-toolbar">
         <div class="tb-group">
-          <button id="btnPrevChapter" class="btn btn-soft btn-sm" title="이전 장">◀</button>
-          <button id="btnOpenPicker" class="btn btn-soft btn-sm" style="font-weight:700;">
+          <button type="button" id="btnPrevChapter" class="btn btn-soft btn-sm" title="이전 장">◀</button>
+          <button type="button" id="btnOpenPicker" class="btn btn-soft btn-sm" style="font-weight:700;">
             <span id="currentRefLabel">창 1:1</span> ▾
           </button>
-          <button id="btnNextChapter" class="btn btn-soft btn-sm" title="다음 장">▶</button>
+          <button type="button" id="btnNextChapter" class="btn btn-soft btn-sm" title="다음 장">▶</button>
         </div>
 
 
         <span class="tb-sep"></span>
 
-        <button id="btnToggleSync" class="btn btn-soft btn-sm btn-sync-toggle active" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다" aria-pressed="true">연동</button>
+        <button type="button" id="btnToggleSync" class="btn btn-soft btn-sm btn-sync-toggle active" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다" aria-pressed="true">연동</button>
 
         <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
           <option value="vertical">세로</option>
@@ -1492,10 +1519,10 @@
         <span class="tb-sep"></span>
 
         <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (16px, 14~28px)">
-          <button id="btnFontDec" title="글자 작게 (현재 16px)">가-</button>
-          <button id="btnFontInc" title="글자 크게 (현재 16px)">가+</button>
+          <button type="button" id="btnFontDec" title="글자 작게 (현재 16px)">가-</button>
+          <button type="button" id="btnFontInc" title="글자 크게 (현재 16px)">가+</button>
         </div>
-        <button id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
+        <button type="button" id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
 
         <select id="selectLineHeight" class="ctrl-select" data-overflow-priority="3" title="줄간격">
           <option value="1.25">아주 좁게</option>
@@ -1505,30 +1532,29 @@
         </select>
 
         <div class="tb-actions">
-          <button id="btnOpenSearchTop" class="btn btn-primary btn-sm" data-overflow-priority="9" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span><span class="tb-search-txt"> 찾기</span></button>
+          <button type="button" id="btnOpenSearchTop" class="btn btn-primary btn-sm" data-overflow-priority="9" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span><span class="tb-search-txt"> 찾기</span></button>
           <select id="selectTheme" class="ctrl-select" data-overflow-priority="2" style="font-weight:700;" title="테마 선택">
             <option value="light">라이트</option>
             <option value="dark">다크</option>
             <option value="sepia">따뜻한</option>
             <option value="custom">커스텀</option>
           </select>
-          <button id="btnPopoutHeader" class="btn btn-soft btn-sm btn-popout" data-overflow-priority="1" title="현재 화면을 새 단독 창으로 엽니다">↗<span class="tb-txt-pop"> 단독 창</span></button>
-          <button id="btnInstallApp" class="btn btn-soft btn-sm btn-install-app hidden" data-overflow-priority="1" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+          <button type="button" id="btnInstallApp" class="btn btn-soft btn-sm btn-install-app hidden" data-overflow-priority="1" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
           <div id="moreMenuWrap" class="menu-wrap">
-            <button id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
+            <button type="button" id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
               <div id="moreOverflowItems" class="more-overflow-items hidden"></div>
               <div id="moreOverflowDivider" class="menu-divider hidden"></div>
-              <button id="btnGoHome" class="menu-item">🏠 처음 화면</button>
-              <button id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
-              <button id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
-              <button id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
-              <button id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
-              <button id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
-              <button id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
-              <button id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
-              <button id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
-              <button id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
+              <button type="button" id="btnGoHome" class="menu-item">🏠 처음 화면</button>
+              <button type="button" id="btnMenuPickFolder" class="menu-item">📁 다른 폴더 열기</button>
+              <button type="button" id="btnMenuPickZip" class="menu-item">🗜️ ZIP 파일 열기</button>
+              <button type="button" id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
+              <button type="button" id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
+              <button type="button" id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
+              <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
+              <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
+              <button type="button" id="btnMenuFiles" class="menu-item">📄 불러온 파일 정보</button>
+              <button type="button" id="btnMenuClearCache" class="menu-item" title="브라우저에 임시 저장된 파일 캐시를 비웁니다 (PC 원본 파일은 안전합니다)">🧹 저장된 파일 비우기</button>
               <div class="menu-divider"></div>
               <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="예: 단어(漢字) → 단어 (원본 파일은 변경되지 않아요)">
                 <span>한자 숨기기</span>
@@ -1536,12 +1562,12 @@
               </label>
               <div class="menu-divider"></div>
               <div style="font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);padding:2px 8px;">화면 색상</div>
-              <button id="btnMenuCustomTheme" class="menu-item">🎨 커스텀 색상 편집</button>
+              <button type="button" id="btnMenuCustomTheme" class="menu-item">🎨 커스텀 색상 편집</button>
               <div class="theme-row">
-                <button data-theme-btn="light">라이트</button>
-                <button data-theme-btn="dark">다크</button>
-                <button data-theme-btn="sepia">따뜻한</button>
-                <button data-theme-btn="custom">커스텀</button>
+                <button type="button" data-theme-btn="light">라이트</button>
+                <button type="button" data-theme-btn="dark">다크</button>
+                <button type="button" data-theme-btn="sepia">따뜻한</button>
+                <button type="button" data-theme-btn="custom">커스텀</button>
               </div>
             </div>
           </div>
@@ -1734,7 +1760,7 @@
           <div id="notesFolderModalDesc" style="font-size:var(--ui-body);color:var(--text-secondary);line-height:1.6;"></div>
           <div id="notesFolderModalStatus" class="notes-status-box"></div>
           <div id="notesFolderModalActions" style="display:flex;flex-direction:column;gap:8px;"></div>
-          <input id="inputNotesImport" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed,application/octet-stream" multiple class="hidden" />
+          <input id="inputNotesImport" type="file" accept=".json,.zip,application/json,application/zip,application/x-zip-compressed,application/octet-stream" multiple class="sr-file-input" />
         </div>
       </div>
     </div>
@@ -2163,6 +2189,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     };
     const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
+    const STORAGE_KEY_NOTES_DELETED = 'b_viewer_notes_deleted_ids_v1';
     const NOTES_FILE_NAME = 'b-viewer-notes.json';
     const NOTES_DIR_HANDLE_KEY = 'notesDir';
     const NOTES_IDB_BACKUP_KEY = 'notesBackup';
@@ -2191,6 +2218,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, hideHanja: false, boldText: false, sidePanelPos: 'auto' },
       bookmarks: {},
       notesTrash: [],
+      notesDeletedIds: {},
       bmTab: 'active',
       noteConflictResolver: null,
       noteJumpResolver: null,
@@ -2269,6 +2297,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try {
         const rb = localStorage.getItem(STORAGE_KEY_BOOKMARKS);
         if (rb) state.bookmarks = JSON.parse(rb) || {};
+      } catch (_) {}
+      try {
+        const rd = localStorage.getItem(STORAGE_KEY_NOTES_DELETED);
+        if (rd) state.notesDeletedIds = JSON.parse(rd) || {};
       } catch (_) {}
       try {
         const rn = localStorage.getItem(STORAGE_KEY_NAMES);
@@ -2533,14 +2565,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return { merged, changedFromLocal, changedFromRemote };
     }
 
-    function mergeBookmarksMaps(localRaw, remoteRaw) {
-      const localMap = normalizeBookmarksMap(localRaw);
-      const remoteMap = normalizeBookmarksMap(remoteRaw);
+    function normalizeDeletedIds(raw) {
+      const src = (raw && typeof raw === 'object' && !Array.isArray(raw))
+        ? (raw.deletedIds && typeof raw.deletedIds === 'object' && !Array.isArray(raw.deletedIds) ? raw.deletedIds : raw)
+        : {};
+      const out = {};
+      for (const [k, v] of Object.entries(src)) {
+        if (!k || typeof k !== 'string') continue;
+        if (k === 'items' || k === 'trash' || k === 'app' || k === 'format' || k === 'version' || k === 'updatedAt' || k === 'deletedIds') continue;
+        if (typeof v !== 'string' || !v) continue;
+        if (parseNoteTime(v) > 0) out[k] = v;
+      }
+      return out;
+    }
+
+    function mergeDeletedIds(localRaw, remoteRaw) {
+      const localMap = normalizeDeletedIds(localRaw);
+      const remoteMap = normalizeDeletedIds(remoteRaw);
       const merged = {};
       const keys = new Set([...Object.keys(localMap), ...Object.keys(remoteMap)]);
       let changedFromLocal = false;
       let changedFromRemote = false;
-
       for (const k of keys) {
         const l = localMap[k];
         const r = remoteMap[k];
@@ -2551,20 +2596,106 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           merged[k] = r;
           changedFromLocal = true;
         } else if (l && r) {
-          const lt = parseNoteTime(l.updatedAt);
-          const rt = parseNoteTime(r.updatedAt);
-          const bookmarked = (rt > lt) ? r.bookmarked : l.bookmarked;
-          const { merged: memos, changedFromLocal: cL, changedFromRemote: cR } = mergeMemoLists(l.memos || [], r.memos || []);
-          let updatedAt = rt > lt ? r.updatedAt : l.updatedAt;
-          for (const m of memos) {
-            if (parseNoteTime(m.updatedAt) > parseNoteTime(updatedAt)) updatedAt = m.updatedAt;
-          }
-          if (cL || bookmarked !== l.bookmarked) changedFromLocal = true;
-          if (cR || bookmarked !== r.bookmarked) changedFromRemote = true;
-          if (bookmarked || memos.length > 0) {
-            merged[k] = { book: l.book, chapter: l.chapter, verse: l.verse, bookmarked, memos, updatedAt };
+          const lt = parseNoteTime(l);
+          const rt = parseNoteTime(r);
+          if (rt > lt) {
+            merged[k] = r;
+            changedFromLocal = true;
+          } else {
+            merged[k] = l;
+            if (lt > rt) changedFromRemote = true;
           }
         }
+      }
+      return { merged, changedFromLocal, changedFromRemote };
+    }
+
+    function buildEffectiveTombstones(trashList, deletedIdsRaw) {
+      const out = { ...normalizeDeletedIds(deletedIdsRaw) };
+      for (const it of normalizeTrashList(trashList)) {
+        if (!it.memoId || !it.deletedAt) continue;
+        const prev = out[it.memoId];
+        if (!prev || parseNoteTime(it.deletedAt) > parseNoteTime(prev)) {
+          out[it.memoId] = it.deletedAt;
+        }
+      }
+      return out;
+    }
+
+    function filterMemosArrayByTombstones(memos, tombstones) {
+      if (!tombstones || !Array.isArray(memos) || memos.length === 0) return memos || [];
+      return memos.filter(m => {
+        if (!m || !m.id) return true;
+        const delAt = tombstones[m.id];
+        if (!delAt) return true;
+        return parseNoteTime(m.updatedAt) > parseNoteTime(delAt);
+      });
+    }
+
+    function mergeBookmarksMaps(localRaw, remoteRaw, tombstones = null) {
+      const localMap = normalizeBookmarksMap(localRaw);
+      const remoteMap = normalizeBookmarksMap(remoteRaw);
+      const merged = {};
+      const keys = new Set([...Object.keys(localMap), ...Object.keys(remoteMap)]);
+      let changedFromLocal = false;
+      let changedFromRemote = false;
+
+      for (const k of keys) {
+        const l = localMap[k];
+        const r = remoteMap[k];
+        let bookmarked = false;
+        let memos = [];
+        let updatedAt = '';
+        let book = 0, chapter = 0, verse = 0;
+        let cL = false, cR = false;
+
+        if (l && !r) {
+          book = l.book; chapter = l.chapter; verse = l.verse;
+          bookmarked = !!l.bookmarked;
+          memos = l.memos || [];
+          updatedAt = l.updatedAt || '';
+          cR = true;
+        } else if (!l && r) {
+          book = r.book; chapter = r.chapter; verse = r.verse;
+          bookmarked = !!r.bookmarked;
+          memos = r.memos || [];
+          updatedAt = r.updatedAt || '';
+          cL = true;
+        } else if (l && r) {
+          book = l.book; chapter = l.chapter; verse = l.verse;
+          const lt = parseNoteTime(l.updatedAt);
+          const rt = parseNoteTime(r.updatedAt);
+          bookmarked = (rt > lt) ? !!r.bookmarked : !!l.bookmarked;
+          const mRes = mergeMemoLists(l.memos || [], r.memos || []);
+          memos = mRes.merged;
+          cL = mRes.changedFromLocal || bookmarked !== !!l.bookmarked;
+          cR = mRes.changedFromRemote || bookmarked !== !!r.bookmarked;
+          updatedAt = rt > lt ? r.updatedAt : l.updatedAt;
+        }
+
+        if (tombstones) {
+          const beforeLen = memos.length;
+          const filtered = filterMemosArrayByTombstones(memos, tombstones);
+          if (filtered.length !== beforeLen) {
+            const localKept = l ? filterMemosArrayByTombstones(l.memos || [], tombstones).length : 0;
+            const remoteKept = r ? filterMemosArrayByTombstones(r.memos || [], tombstones).length : 0;
+            if (l && localKept !== (l.memos || []).length) cL = true;
+            if (r && remoteKept !== (r.memos || []).length) cR = true;
+            memos = filtered;
+          }
+        }
+
+        for (const m of memos) {
+          if (parseNoteTime(m.updatedAt) > parseNoteTime(updatedAt)) updatedAt = m.updatedAt;
+        }
+        if (bookmarked || memos.length > 0) {
+          merged[k] = { book, chapter, verse, bookmarked, memos, updatedAt };
+        } else {
+          if (l) cL = true;
+          if (r) cR = true;
+        }
+        if (cL) changedFromLocal = true;
+        if (cR) changedFromRemote = true;
       }
       return { merged, changedFromLocal, changedFromRemote };
     }
@@ -2607,19 +2738,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return out;
     }
 
-    function mergeTrashLists(localRaw, remoteRaw) {
-      const merged = normalizeTrashList([...normalizeTrashList(localRaw), ...normalizeTrashList(remoteRaw)]);
-      return merged;
+    function mergeTrashLists(localRaw, remoteRaw, deletedIdsRaw = null) {
+      const combined = normalizeTrashList([...normalizeTrashList(localRaw), ...normalizeTrashList(remoteRaw)]);
+      if (!deletedIdsRaw) return combined;
+      const deletedIds = normalizeDeletedIds(deletedIdsRaw);
+      return combined.filter(it => {
+        if (!it.memoId) return true;
+        const delAt = deletedIds[it.memoId];
+        if (!delAt) return true;
+        return parseNoteTime(it.deletedAt) > parseNoteTime(delAt);
+      });
     }
 
-    function buildNotesPayload(map = state.bookmarks, trash = state.notesTrash) {
+    function buildNotesPayload(map = state.bookmarks, trash = state.notesTrash, deletedIds = state.notesDeletedIds) {
       return {
         app: 'B 뷰어',
         format: 'b-viewer-notes',
-        version: 2,
+        version: 3,
         updatedAt: new Date().toISOString(),
         items: normalizeBookmarksMap(map),
-        trash: normalizeTrashList(trash)
+        trash: normalizeTrashList(trash),
+        deletedIds: normalizeDeletedIds(deletedIds)
       };
     }
 
@@ -2820,7 +2959,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function saveBookmarksLocalOnly() {
       try { localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(state.bookmarks)); } catch (_) {}
-      saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks)).catch(() => {});
+      try { localStorage.setItem(STORAGE_KEY_NOTES_DELETED, JSON.stringify(state.notesDeletedIds)); } catch (_) {}
+      saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks, state.notesTrash, state.notesDeletedIds)).catch(() => {});
     }
 
     async function queryNotesPermission(handle, request = false) {
@@ -2848,7 +2988,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const text = await file.text();
         if (!text.trim()) return { exists: true, data: {}, error: null };
         const parsed = JSON.parse(text);
-        return { exists: true, data: normalizeBookmarksMap(parsed), trash: normalizeTrashList(parsed), error: null };
+        return { exists: true, data: normalizeBookmarksMap(parsed), trash: normalizeTrashList(parsed), deletedIds: normalizeDeletedIds(parsed), error: null };
       } catch (err) {
         if (err && (err.name === 'NotFoundError' || err.name === 'TypeMismatchError')) {
           return { exists: false, data: {}, error: null };
@@ -3105,13 +3245,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return false;
       }
       if (readRes.exists) {
-        const { merged, changedFromLocal, changedFromRemote } = mergeBookmarksMaps(state.bookmarks, readRes.data);
-        state.bookmarks = merged;
-        const mergedTrash = mergeTrashLists(state.notesTrash, readRes.trash || []);
-        const trashChanged = mergedTrash.length !== state.notesTrash.length;
+        const delRes = mergeDeletedIds(state.notesDeletedIds, readRes.deletedIds || {});
+        const localTrashNorm = normalizeTrashList(state.notesTrash);
+        const remoteTrashNorm = normalizeTrashList(readRes.trash || []);
+        const mergedTrash = mergeTrashLists(localTrashNorm, remoteTrashNorm, delRes.merged);
+        const trashKey = list => list.map(t => t.trashId).join('|');
+        const trashChangedFromLocal = trashKey(mergedTrash) !== trashKey(localTrashNorm);
+        const trashChangedFromRemote = trashKey(mergedTrash) !== trashKey(remoteTrashNorm);
+        const tombstones = buildEffectiveTombstones(mergedTrash, delRes.merged);
+        const { merged, changedFromLocal, changedFromRemote } = mergeBookmarksMaps(state.bookmarks, readRes.data, tombstones);
+        state.notesDeletedIds = delRes.merged;
         state.notesTrash = mergedTrash;
-        if (changedFromLocal || trashChanged) saveBookmarksLocalOnly();
-        if (changedFromRemote) {
+        state.bookmarks = merged;
+        const anyLocalChanged = changedFromLocal || trashChangedFromLocal || delRes.changedFromLocal;
+        const anyRemoteChanged = changedFromRemote || trashChangedFromRemote || delRes.changedFromRemote;
+        if (anyLocalChanged) saveBookmarksLocalOnly();
+        if (anyRemoteChanged) {
           const savedAt = await writeNotesFileToDir(handle, state.bookmarks);
           state.notesLastSavedAt = savedAt;
         } else {
@@ -3136,7 +3285,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function pickNotesFolder() {
       if (!isNotesFsSupported()) {
-        showToast('이 브라우저는 폴더 지정을 지원하지 않아요. 메모 내보내기를 이용해 주세요.');
+        showToast('이 브라우저(Safari 등)는 폴더 자동 연결을 지원하지 않아요. [메모 내보내기/가져오기]나 Chrome을 이용해 주세요.');
         return false;
       }
       try {
@@ -3204,11 +3353,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try {
         const text = await file.text();
         const parsed = JSON.parse(text);
-        const { merged } = mergeBookmarksMaps(state.bookmarks, parsed);
+        const delRes = mergeDeletedIds(state.notesDeletedIds, parsed && parsed.deletedIds ? parsed.deletedIds : {});
+        const mergedTrash = mergeTrashLists(state.notesTrash, parsed && Array.isArray(parsed.trash) ? parsed.trash : [], delRes.merged);
+        const tombstones = buildEffectiveTombstones(mergedTrash, delRes.merged);
+        const { merged } = mergeBookmarksMaps(state.bookmarks, parsed, tombstones);
+        state.notesDeletedIds = delRes.merged;
+        state.notesTrash = mergedTrash;
         state.bookmarks = merged;
-        if (parsed && Array.isArray(parsed.trash)) {
-          state.notesTrash = mergeTrashLists(state.notesTrash, parsed.trash);
-        }
         saveBookmarks({ immediate: true });
         renderView();
         renderNotesStatusUI();
@@ -3223,12 +3374,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // 1. Merge legacy localStorage + IndexedDB backup so no note is ever lost
       const idbBackup = await loadHandleKV(NOTES_IDB_BACKUP_KEY);
       if (idbBackup) {
-        const { merged, changedFromLocal } = mergeBookmarksMaps(state.bookmarks, idbBackup);
-        state.bookmarks = merged;
-        const mergedTrash = mergeTrashLists(state.notesTrash, idbBackup.trash || []);
-        const trashChanged = mergedTrash.length !== state.notesTrash.length;
+        const delRes = mergeDeletedIds(state.notesDeletedIds, idbBackup.deletedIds || {});
+        const localTrashNorm = normalizeTrashList(state.notesTrash);
+        const mergedTrash = mergeTrashLists(localTrashNorm, idbBackup.trash || [], delRes.merged);
+        const trashKey = list => list.map(t => t.trashId).join('|');
+        const trashChanged = trashKey(mergedTrash) !== trashKey(localTrashNorm);
+        const tombstones = buildEffectiveTombstones(mergedTrash, delRes.merged);
+        const { merged, changedFromLocal } = mergeBookmarksMaps(state.bookmarks, idbBackup, tombstones);
+        state.notesDeletedIds = delRes.merged;
         state.notesTrash = mergedTrash;
-        if (changedFromLocal || trashChanged) saveBookmarksLocalOnly();
+        state.bookmarks = merged;
+        if (changedFromLocal || trashChanged || delRes.changedFromLocal) saveBookmarksLocalOnly();
       } else if (Object.keys(state.bookmarks).length > 0) {
         // Seed IDB backup from existing localStorage notes
         saveHandleKV(NOTES_IDB_BACKUP_KEY, buildNotesPayload(state.bookmarks)).catch(() => {});
@@ -3464,12 +3620,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       menu.style.right = Math.max(8, Math.round(window.innerWidth - rect.right)) + 'px';
     }
 
-    function updateToolbarOverflow() {
+    let _lastTbAvailWidth = -1;
+    function updateToolbarOverflow(force = false) {
       const tb = document.querySelector('.reader-toolbar');
       const box = $('moreOverflowItems');
       const div = $('moreOverflowDivider');
       const moreBtn = $('btnMoreMenu');
       if (!tb || !box || !moreBtn) return 0;
+      const menuEl = $('moreMenu');
+      const avail = tb.clientWidth;
+      if (!avail) return 0;
+      if (!force && menuEl && !menuEl.classList.contains('hidden')) {
+        positionMoreMenu();
+        return -1;
+      }
+      if (!force && Math.abs(avail - _lastTbAvailWidth) < 2) {
+        return -1;
+      }
+      _lastTbAvailWidth = avail;
       const recs = initToolbarOverflow();
       if (!recs.length) return 0;
       // 1) Restore all items back to their original slots in exact order
@@ -3481,8 +3649,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // Hide overflow container while measuring toolbar width
       box.classList.add('hidden');
       if (div) div.classList.add('hidden');
-      const avail = tb.clientWidth;
-      if (!avail) return 0;
       // 2) Move lowest-priority items first until everything fits cleanly
       const sortedAsc = recs.slice().sort((a, b) => a.priority - b.priority);
       let moved = 0;
@@ -6487,7 +6653,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       cur.updatedAt = now;
       if (!cur.bookmarked && cur.memos.length === 0) delete state.bookmarks[key];
       else state.bookmarks[key] = cur;
-      saveBookmarks();
+      saveBookmarks({ immediate: true });
       return true;
     }
 
@@ -6515,7 +6681,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       cur.updatedAt = now;
       if (!cur.bookmarked) delete state.bookmarks[key];
       else state.bookmarks[key] = cur;
-      saveBookmarks();
+      saveBookmarks({ immediate: true });
       return true;
     }
 
@@ -6652,17 +6818,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (idx < 0) return false;
       const item = state.notesTrash[idx];
       const key = `${item.book}:${item.chapter}:${item.verse}`;
+      const now = new Date().toISOString();
       const res = appendMemoToVerse(item.book, item.chapter, item.verse, {
         id: item.memoId || '',
         title: item.title || '',
         note: item.note || '',
         noteHtml: item.noteHtml || '',
-        createdAt: item.createdAt || item.updatedAt || '',
-        updatedAt: item.updatedAt || ''
+        createdAt: item.createdAt || item.updatedAt || now,
+        updatedAt: now
       });
       if (!res.added && !res.duplicate) return false;
+      if (item.memoId && state.notesDeletedIds[item.memoId]) delete state.notesDeletedIds[item.memoId];
       state.notesTrash.splice(idx, 1);
-      saveBookmarks();
+      saveBookmarks({ immediate: true });
       state.openNoteKeys.add(key);
       state.editingMemoIds.delete(key);
       state.editingNoteKeys.delete(key);
@@ -6677,8 +6845,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     async function permanentlyDeleteTrashItem(trashId) {
       const idx = state.notesTrash.findIndex(t => t.trashId === trashId);
       if (idx < 0) return false;
+      const item = state.notesTrash[idx];
+      if (item && item.memoId) state.notesDeletedIds[item.memoId] = new Date().toISOString();
       state.notesTrash.splice(idx, 1);
-      saveBookmarks();
+      saveBookmarks({ immediate: true });
       renderBookmarksModal();
       await cleanupUnusedNoteImages();
       showToast('메모를 영구 삭제했어요.');
@@ -6687,8 +6857,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function emptyNotesTrash() {
       if (!state.notesTrash.length) return false;
+      const now = new Date().toISOString();
+      for (const item of state.notesTrash) {
+        if (item && item.memoId) state.notesDeletedIds[item.memoId] = now;
+      }
       state.notesTrash = [];
-      saveBookmarks();
+      saveBookmarks({ immediate: true });
       renderBookmarksModal();
       await cleanupUnusedNoteImages();
       showToast('휴지통을 비웠어요.');
@@ -7432,7 +7606,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           await saveRecentDirHandle(handle); await readDirectoryHandle(handle); return;
         } catch (err) { if (err && err.name === 'AbortError') return; }
       }
-      $('inputFolder').value = ''; $('inputFolder').click();
+      const inp = $('inputFolder');
+      if (inp) {
+        try { inp.value = ''; inp.click(); }
+        catch (_) { showToast('이 브라우저에서는 폴더 선택이 막혀 있어요. [파일 하나씩 고르기]나 [ZIP 파일 열기]를 이용해 주세요.'); }
+      }
     }
     async function readDirectoryHandle(dirHandle) {
       const files = [];
@@ -7501,11 +7679,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function syncInstallButtons() {
       const show = !!deferredInstallPrompt && !isStandaloneWindow();
       document.querySelectorAll('.btn-install-app').forEach(btn => btn.classList.toggle('hidden', !show));
-      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
-      else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow();
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => updateToolbarOverflow(true));
+      else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow(true);
     }
     async function triggerInstallApp() {
-      if (!deferredInstallPrompt) return false;
+      if (!deferredInstallPrompt) {
+        const isMac = /Mac/i.test(navigator.platform || navigator.userAgent || '');
+        const isSafari = /Safari/i.test(navigator.userAgent || '') && !/Chrome|Chromium|Edg/i.test(navigator.userAgent || '');
+        if (isMac && isSafari) {
+          showToast('Safari 상단 메뉴 [파일 → Dock에 추가]를 누르면 앱으로 설치돼요.');
+        } else {
+          showToast('이 브라우저에서는 자동 설치 버튼이 지원되지 않아요. 브라우저 메뉴의 설치/앱 추가를 이용해 주세요.');
+        }
+        return false;
+      }
       const promptEvent = deferredInstallPrompt;
       try {
         promptEvent.prompt();
@@ -7535,24 +7722,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } catch (_) {
         return window.name === 'bViewerPopup';
       }
-    }
-
-    function applyPopoutVisibility() {
-      const standalone = isStandaloneWindow();
-      document.querySelectorAll('.btn-popout').forEach(el => {
-        el.classList.toggle('hidden', standalone);
-      });
-    }
-
-    function openStandaloneWindow() {
-      const w = window.open(window.location.href, 'bViewerPopup', 'popup=yes,width=1280,height=840');
-      if (!w) {
-        showToast('팝업이 차단됐어요. 주소창 오른쪽에서 팝업을 허용한 뒤 다시 눌러 주세요.', 'error');
-        return false;
-      }
-      try { w.focus(); } catch (_) {}
-      showToast('새 단독 창으로 열렸습니다.', 'ok');
-      return true;
     }
 
     function bindEvents() {
@@ -7587,15 +7756,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       dz.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) handleFileList(e.dataTransfer.files); });
 
       $('btnOpenSearchTop').addEventListener('click', () => openModal('modalSearch'));
-      document.querySelectorAll('.btn-popout').forEach(btn => btn.addEventListener('click', openStandaloneWindow));
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => btn.addEventListener('click', toggleDarkMode));
       $('btnMoreMenu').addEventListener('click', e => { e.stopPropagation(); $('moreMenu').classList.toggle('hidden'); positionMoreMenu(); });
       document.addEventListener('click', e => {
-        if (!e.target.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
-        if (!e.target.closest('#verseContextMenu')) closeVerseContextMenu();
+        const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
+        if (!el || !el.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
+        if (!el || !el.closest('#verseContextMenu')) closeVerseContextMenu();
       });
       document.addEventListener('mousedown', e => {
-        if (e.button === 0 && !e.target.closest('#verseContextMenu')) closeVerseContextMenu();
+        const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
+        if (e.button === 0 && (!el || !el.closest('#verseContextMenu'))) closeVerseContextMenu();
       });
       window.addEventListener('mouseup', clearSelectingCol);
       window.addEventListener('dragend', clearSelectingCol);
@@ -7918,7 +8088,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       $('btnDeleteNote').addEventListener('click', () => {
         if (!state.noteTarget) return;
         const key = `${state.noteTarget.book}:${state.noteTarget.chapter}:${state.noteTarget.verse}`;
-        if (state.bookmarks[key]) { state.bookmarks[key].note = ''; if (!state.bookmarks[key].bookmarked) delete state.bookmarks[key]; saveBookmarks(); }
+        if (state.bookmarks[key]) { state.bookmarks[key].note = ''; if (!state.bookmarks[key].bookmarked) delete state.bookmarks[key]; saveBookmarks({ immediate: true }); }
         closeModal('modalNote'); renderView(); showToast('메모를 지웠어요.');
       });
 
@@ -7942,9 +8112,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
+    if (/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '')) {
+      document.documentElement.classList.add('is-mac');
+    }
     loadStorage();
     bindEvents();
-    applyPopoutVisibility();
+    let _lastAutoSyncAt = 0;
+    async function maybeAutoResyncNotes() {
+      if (!state.notesDirHandle || state.notesPermission !== 'granted') return;
+      if (state.notesSaveState === 'saving') return;
+      if (state.editingNoteKeys.size > 0 || state.editingMemoIds.size > 0) return;
+      const now = Date.now();
+      if (now - _lastAutoSyncAt < 3000) return;
+      _lastAutoSyncAt = now;
+      await syncNotesWithDirHandle(state.notesDirHandle, { announce: false });
+    }
+    window.addEventListener('focus', maybeAutoResyncNotes);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) maybeAutoResyncNotes(); });
+
     initNotesStorage();
     initRecentFolder();
     window.addEventListener('beforeunload', () => { if (state.view === 'reader' && !state.isDemo) saveSession(); });
