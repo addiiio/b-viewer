@@ -120,6 +120,211 @@
       --pane-3: #181818;
       --pane-4: #1f1f1f;
     }
+    [data-theme="sage"] {
+      color-scheme: light;
+      --bg-app: #e2ebe3;
+      --bg-surface: #f4f8f4;
+      --bg-subtle: #e7f0e8;
+      --bg-hover: #dae7dc;
+      --text-primary: #1f3326;
+      --text-secondary: #3b5644;
+      --text-muted: #5d7766;
+      --border-color: #c2d4c6;
+      --accent: #2e6f52;
+      --accent-hover: #245941;
+      --accent-soft: #dcebe1;
+      --accent-text: #1f543c;
+      --resume: #2e6f52;
+      --resume-hover: #245941;
+      --hl-bg: #d9ec9c;
+      --hl-text: #1f3326;
+      --pane-1: #f2f7f2;
+      --pane-2: #edf4ee;
+      --pane-3: #f5f9f4;
+      --pane-4: #eef4f0;
+    }
+
+    [data-theme="slate"] {
+      color-scheme: light;
+      --bg-app: #dde4ec;
+      --bg-surface: #f3f6fa;
+      --bg-subtle: #e6ecf3;
+      --bg-hover: #d8e1ec;
+      --text-primary: #1d2939;
+      --text-secondary: #38495e;
+      --text-muted: #5c6f85;
+      --border-color: #c2cedb;
+      --accent: #315b8a;
+      --accent-hover: #25486e;
+      --accent-soft: #dee9f5;
+      --accent-text: #224468;
+      --resume: #2c6f60;
+      --resume-hover: #22584c;
+      --hl-bg: #fae094;
+      --hl-text: #1d2939;
+      --pane-1: #f2f5f9;
+      --pane-2: #edf1f6;
+      --pane-3: #f4f7fb;
+      --pane-4: #ecf0f5;
+    }
+
+    [data-theme="midnight"] {
+      color-scheme: dark;
+      --bg-app: #0c1220;
+      --bg-surface: #131c2e;
+      --bg-subtle: #1b263c;
+      --bg-hover: #24334f;
+      --text-primary: #e6edf7;
+      --text-secondary: #b6c4da;
+      --text-muted: #8699b5;
+      --border-color: #293855;
+      --accent: #5b8def;
+      --accent-hover: #73a0f5;
+      --accent-soft: #1f2e4a;
+      --accent-text: #bcd3ff;
+      --resume: #38a07a;
+      --resume-hover: #2d8464;
+      --warn-bg: #2a241b;
+      --warn-border: #4d412d;
+      --warn-text: #e8d5a8;
+      --err-bg: #2e1d22;
+      --err-border: #59333d;
+      --err-text: #f0c2cc;
+      --ok-bg: #172a28;
+      --ok-border: #2a4d47;
+      --ok-text: #b4e0d5;
+      --hl-bg: #4b461f;
+      --hl-text: #f7f0cf;
+      --pane-1: #111a2b;
+      --pane-2: #141f33;
+      --pane-3: #101828;
+      --pane-4: #152136;
+    }
+
+    [data-theme="espresso"] {
+      color-scheme: dark;
+      --bg-app: #19130f;
+      --bg-surface: #231a14;
+      --bg-subtle: #2d221a;
+      --bg-hover: #3a2c22;
+      --text-primary: #f0e6d8;
+      --text-secondary: #c9b9a6;
+      --text-muted: #9e8b76;
+      --border-color: #423328;
+      --accent: #c88d55;
+      --accent-hover: #d8a16b;
+      --accent-soft: #382a1e;
+      --accent-text: #f0cca3;
+      --resume: #4b946e;
+      --resume-hover: #3e7c5b;
+      --warn-bg: #2f2518;
+      --warn-border: #544128;
+      --warn-text: #edd6aa;
+      --err-bg: #321d1b;
+      --err-border: #5e3430;
+      --err-text: #f2c4bf;
+      --ok-bg: #1d2920;
+      --ok-border: #334d39;
+      --ok-text: #bae0c2;
+      --hl-bg: #58431e;
+      --hl-text: #f7ecd2;
+      --pane-1: #211812;
+      --pane-2: #251b15;
+      --pane-3: #1f1611;
+      --pane-4: #261c16;
+    }
+
+    [data-theme="midnight"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+    [data-theme="midnight"] ::-webkit-scrollbar-track { background: #0c1220; }
+    [data-theme="midnight"] ::-webkit-scrollbar-thumb { background: #2c3e5e; border-radius: 4px; }
+    [data-theme="midnight"] ::-webkit-scrollbar-thumb:hover { background: #3b527a; }
+    [data-theme="espresso"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+    [data-theme="espresso"] ::-webkit-scrollbar-track { background: #19130f; }
+    [data-theme="espresso"] ::-webkit-scrollbar-thumb { background: #4a3a2d; border-radius: 4px; }
+    [data-theme="espresso"] ::-webkit-scrollbar-thumb:hover { background: #5e4b3b; }
+
+    /* Dark surface parity for midnight & espresso */
+    [data-theme="midnight"] .pane-head,
+    [data-theme="espresso"] .pane-head { background: rgba(15, 18, 24, 0.55); }
+    [data-theme="midnight"] .ctrl-select,
+    [data-theme="midnight"] .ctrl-input,
+    [data-theme="midnight"] .size-ctrl,
+    [data-theme="midnight"] .sync-toggle,
+    [data-theme="espresso"] .ctrl-select,
+    [data-theme="espresso"] .ctrl-input,
+    [data-theme="espresso"] .size-ctrl,
+    [data-theme="espresso"] .sync-toggle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    [data-theme="midnight"] .reader-toolbar,
+    [data-theme="espresso"] .reader-toolbar {
+      background-color: var(--bg-surface);
+      border-bottom-color: var(--border-color);
+    }
+    [data-theme="midnight"] .pane,
+    [data-theme="espresso"] .pane {
+      border-right-color: var(--border-color);
+    }
+    [data-theme="midnight"] .modal-card,
+    [data-theme="midnight"] .menu-popover,
+    [data-theme="espresso"] .modal-card,
+    [data-theme="espresso"] .menu-popover {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+    [data-theme="midnight"] .byverse-card,
+    [data-theme="espresso"] .byverse-card {
+      background-color: var(--bg-surface);
+      border-color: var(--border-color);
+    }
+    [data-theme="midnight"] select.ctrl-select,
+    [data-theme="midnight"] .pane-head select,
+    [data-theme="midnight"] .side-controls select,
+    [data-theme="espresso"] select.ctrl-select,
+    [data-theme="espresso"] .pane-head select,
+    [data-theme="espresso"] .side-controls select {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    [data-theme="midnight"] .loading-overlay { background: rgba(12, 18, 32, 0.9); }
+    [data-theme="espresso"] .loading-overlay { background: rgba(25, 19, 15, 0.9); }
+    [data-theme="sage"] .loading-overlay { background: rgba(226, 235, 227, 0.9); }
+    [data-theme="slate"] .loading-overlay { background: rgba(221, 228, 236, 0.9); }
+    [data-theme="midnight"] .verse-red { color: #f28b82; }
+    [data-theme="espresso"] .verse-red { color: #f2947e; }
+    [data-theme="sage"] .verse-red { color: #9c2b2b; }
+    [data-theme="slate"] .verse-red { color: #9e2a2b; }
+    [data-theme="midnight"] .font-search-input,
+    [data-theme="midnight"] .font-select,
+    [data-theme="midnight"] .font-custom-input,
+    [data-theme="espresso"] .font-search-input,
+    [data-theme="espresso"] .font-select,
+    [data-theme="espresso"] .font-custom-input {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+    [data-theme="midnight"] .note-hover-preview,
+    [data-theme="espresso"] .note-hover-preview {
+      background: var(--bg-surface);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+    [data-theme="midnight"] .side-pos-btn.active,
+    [data-theme="espresso"] .side-pos-btn.active { background: var(--accent); color: #fff; }
+    [data-theme="midnight"] .pane-resizer,
+    [data-theme="espresso"] .pane-resizer { background-color: var(--border-color); }
+    [data-theme="midnight"] .side-split-divider,
+    [data-theme="espresso"] .side-split-divider { background-color: var(--border-color); }
+    [data-theme="midnight"] .btn-bold-toggle.active,
+    [data-theme="espresso"] .btn-bold-toggle.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    [data-theme="midnight"] .morph-meaning,
+    [data-theme="espresso"] .morph-meaning { color: #9ec5ff; }
+    [data-theme="sage"] .morph-meaning { color: #1f5e42; }
+    [data-theme="slate"] .morph-meaning { color: #244b75; }
+
     [data-theme="dark"] ::-webkit-scrollbar { width: 8px; height: 8px; }
     [data-theme="dark"] ::-webkit-scrollbar-track { background: #141414; }
     [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 4px; }
@@ -895,6 +1100,94 @@
       font-size: clamp(10.5px, 0.9vw, 12px) !important;
       flex-shrink: 0;
       white-space: nowrap;
+    }
+    /* v125 Compact Toolbar History Buttons */
+    .tb-hist-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+      margin-left: 2px;
+    }
+    .tb-hist-btn {
+      padding-left: 6px !important;
+      padding-right: 6px !important;
+      min-width: 26px !important;
+      height: var(--tb-h);
+      font-size: 13px !important;
+      line-height: 1;
+    }
+    .tb-hist-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+    @media (max-width: 480px) {
+      .tb-hist-btn {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+        min-width: 22px !important;
+        font-size: 12px !important;
+      }
+    }
+    /* v124 Layout Presets Modal */
+    .preset-slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .preset-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+    }
+    .preset-slot.is-filled {
+      background: var(--bg-surface);
+    }
+    .preset-slot-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preset-slot-idx {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: clamp(11.5px, 0.95vw, 12.5px);
+      flex-shrink: 0;
+    }
+    .preset-name-input {
+      flex: 1 1 140px;
+      min-width: 0;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: clamp(12.5px, 1vw, 13.5px);
+    }
+    .preset-slot-meta {
+      font-size: clamp(11.5px, 0.95vw, 12.5px);
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .preset-slot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     /* v123 Favorites & Recent History Modal */
     .favrec-current-card {
@@ -3699,6 +3992,10 @@
           </button>
           <button type="button" id="btnNextChapter" class="btn btn-soft btn-sm" title="다음 장">▶</button>
         </div>
+        <div class="tb-hist-group" role="group" aria-label="이전 및 다음 보던 구절">
+          <button type="button" id="btnToolbarNavBack" class="btn btn-soft btn-sm tb-hist-btn" title="이전 보던 구절 (Alt+←)" aria-label="이전 보던 구절" disabled>↩</button>
+          <button type="button" id="btnToolbarNavForward" class="btn btn-soft btn-sm tb-hist-btn" title="다음 구절 (Alt+→)" aria-label="다음 구절" disabled>↪</button>
+        </div>
 
 
         <span class="tb-sep"></span>
@@ -3740,6 +4037,10 @@
             <option value="light">라이트</option>
             <option value="dark">다크</option>
             <option value="sepia">따뜻한</option>
+            <option value="sage">세이지</option>
+            <option value="slate">슬레이트</option>
+            <option value="midnight">미드나잇</option>
+            <option value="espresso">에스프레소</option>
             <option value="custom">커스텀</option>
           </select>
           <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
@@ -3761,10 +4062,11 @@
                 <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전</button>
               </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
-              <button type="button" id="btnMenuFavoritesRecent" class="menu-item">⭐ 즐겨찾기 · 최근 기록</button>
+              <button type="button" id="btnMenuFavoritesRecent" class="menu-item">🕘 최근 기록</button>
+              <button type="button" id="btnMenuLayoutPresets" class="menu-item">🎨 화면 프리셋</button>
               <div class="more-side-toggle-row" role="group" aria-label="방문 기록 뒤로/앞으로 이동">
-                <button type="button" id="btnMenuNavBack" class="more-side-toggle-btn" title="이전 구절로 이동 (Alt+←)" disabled>← 뒤로</button>
-                <button type="button" id="btnMenuNavForward" class="more-side-toggle-btn" title="다음 구절로 이동 (Alt+→)" disabled>앞으로 →</button>
+                <button type="button" id="btnMenuNavBack" class="more-side-toggle-btn" title="이전 보던 구절 (Alt+←)" disabled>↩ 이전</button>
+                <button type="button" id="btnMenuNavForward" class="more-side-toggle-btn" title="다음 구절 (Alt+→)" disabled>↪ 다음</button>
               </div>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
@@ -4360,8 +4662,8 @@
             <li><strong>권 · 장 선택</strong>: 상단 위치 버튼을 눌러 구약/신약, 권, 장을 빠르게 고르거나 양옆 화살표 버튼으로 이전·다음 장으로 이동합니다.</li>
             <li><strong>절 선택</strong>: 본문 절을 클릭하면 현재 절로 표시되며, <strong>연동</strong>이 켜져 있으면 옆 주석·원어 창이 함께 맞춰집니다(본문 스크롤 위치는 그대로 유지됩니다).</li>
             <li><strong>방향키 이동</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 이동하고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 이동합니다.</li>
-            <li><strong>뒤로 · 앞으로</strong>: <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키 또는 <span class="help-kbd">더보기 → 뒤로 · 앞으로</span> 버튼으로 방금 지나온 구절을 오갈 수 있습니다.</li>
-            <li><strong>즐겨찾기 · 최근 기록</strong>: <span class="help-kbd">더보기 → 즐겨찾기 · 최근 기록</span>에서 현재 구절을 즐겨찾기에 추가·해제하거나 최근 본 구절 목록으로 바로 이동할 수 있습니다.</li>
+            <li><strong>이전 · 다음 보던 구절</strong>: 상단 툴바의 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼 또는 <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키로 방금 지나온 구절을 오갈 수 있습니다.</li>
+            <li><strong>최근 기록</strong>: <span class="help-kbd">더보기 → 최근 기록</span>에서 최근 본 구절 목록을 확인하고 클릭해 바로 이동할 수 있습니다.</li>
           </ul>
         </section>
 
@@ -4372,6 +4674,7 @@
             <li><strong>번역본 1~4번</strong>: 번역본 개수(1~4개)를 선택하면 마지막에 골라둔 파일이 자동으로 기억됩니다.</li>
             <li><strong>보조 창(주석 · 원어 · 사전)</strong>: 종류별로 최대 1개씩 동시에 띄울 수 있으며, 헤더의 <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꾸고 <span class="help-kbd">×</span> 버튼으로 닫습니다.</li>
             <li><strong>창 크기 자동 맞춤</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>이 <strong>켜져 있으면</strong> 모든 창이 균등 폭으로 자동 정리됩니다. <strong>끄면</strong> 번역본 1~4번과 보조 창 사이의 얇은 경계선을 드래그해 원하는 폭·높이로 맞출 수 있고, 다시 켜면 원래 균등 비율로 되돌아갑니다.</li>
+            <li><strong>화면 프리셋</strong>: <span class="help-kbd">더보기 → 화면 프리셋</span>에서 배치·번역본·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 최대 5개까지 저장해 두고 클릭 한 번으로 전환할 수 있습니다.</li>
           </ul>
           <div class="help-tip">수동으로 맞춘 창 크기 비율과 자동 맞춤 설정은 기기에 자동 저장되어 새로고침 후에도 그대로 유지됩니다.</div>
         </section>
@@ -4399,7 +4702,7 @@
         <section class="help-panel" data-help-panel="theme">
           <h3 class="help-sec-title">화면 · 글꼴 · 색상 · 툴바 설정</h3>
           <ul class="help-list">
-            <li><strong>테마</strong>: <strong>라이트</strong>, <strong>세피아</strong>, <strong>다크</strong>, <strong>커스텀</strong> 테마를 선택할 수 있으며, 번역본 창 1~4번마다 개별 배경/글자색을 지정할 수 있습니다.</li>
+            <li><strong>테마</strong>: <strong>라이트</strong>, <strong>다크</strong>, <strong>따뜻한</strong>, <strong>세이지</strong>, <strong>슬레이트</strong>, <strong>미드나잇</strong>, <strong>에스프레소</strong>, <strong>커스텀</strong> 8종 테마를 선택할 수 있으며, 번역본 창 1~4번마다 개별 배경/글자색을 지정할 수 있습니다.</li>
             <li><strong>글씨 크기 · 줄간격 · 굵기</strong>: 상단 <span class="help-kbd">가-</span> / <span class="help-kbd">가+</span>, <span class="help-kbd">B</span>(볼드), 줄간격 버튼으로 읽기 편하게 조절합니다.</li>
             <li><strong>본문 글꼴 변경</strong>: Chrome/Edge에서는 PC에 설치된 글꼴 선택을 지원하며, Safari 등 일부 브라우저에서는 기본 제공 글꼴 프리셋으로 동작합니다.</li>
             <li><strong>툴바 · 더보기 설정</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 쓰는 버튼만 상단 툴바에 올리고 나머지는 더보기 안으로 정리할 수 있습니다.</li>
@@ -4435,42 +4738,41 @@
   </div>
 
   <div id="modalFavoritesRecent" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalFavoritesRecentTitle">
-    <div class="modal" style="max-width:560px;">
+    <div class="modal" style="max-width:520px;">
       <div class="modal-head">
-        <div id="modalFavoritesRecentTitle" class="modal-title">⭐ 즐겨찾기 · 최근 기록</div>
+        <div id="modalFavoritesRecentTitle" class="modal-title">🕘 최근 기록</div>
         <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalFavoritesRecent" aria-label="닫기">✕</button>
       </div>
-      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:72vh;">
-        <div class="help-tabs" role="tablist" aria-label="즐겨찾기 및 최근 기록 탭">
-          <button type="button" class="help-tab active" data-favrec-tab="favorites" role="tab" aria-selected="true">즐겨찾기</button>
-          <button type="button" class="help-tab" data-favrec-tab="recent" role="tab" aria-selected="false">최근 본 구절</button>
+      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:70vh;">
+        <div class="favrec-toolbar">
+          <div class="favrec-nav-group">
+            <button type="button" id="btnFavRecBack" class="btn btn-soft btn-sm" title="이전 보던 구절 (Alt+←)" disabled>↩ 이전</button>
+            <button type="button" id="btnFavRecForward" class="btn btn-soft btn-sm" title="다음 구절 (Alt+→)" disabled>↪ 다음</button>
+          </div>
+          <button type="button" id="btnClearRecent" class="btn btn-ghost btn-xs">전체 비우기</button>
         </div>
-        <section class="help-panel active" data-favrec-panel="favorites">
-          <div class="favrec-current-card">
-            <div class="favrec-current-top">
-              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
-                <span style="font-size:clamp(12px,1vw,13px);color:var(--text-secondary);">현재 구절</span>
-                <span id="favCurrentRefBadge" class="favrec-ref-badge">-</span>
-              </div>
-              <button type="button" id="btnToggleCurrentFav" class="btn btn-primary btn-sm">즐겨찾기 추가</button>
-            </div>
-            <input id="inpFavLabel" type="text" class="favrec-label-input" maxlength="40" placeholder="짧은 메모나 이름 (선택, 최대 40자)" />
-          </div>
-          <div id="favList" class="favrec-list"></div>
-        </section>
-        <section class="help-panel" data-favrec-panel="recent">
-          <div class="favrec-toolbar">
-            <div class="favrec-nav-group">
-              <button type="button" id="btnFavRecBack" class="btn btn-soft btn-sm" disabled>← 뒤로</button>
-              <button type="button" id="btnFavRecForward" class="btn btn-soft btn-sm" disabled>앞으로 →</button>
-            </div>
-            <button type="button" id="btnClearRecent" class="btn btn-ghost btn-xs">전체 비우기</button>
-          </div>
-          <div id="recentList" class="favrec-list"></div>
-        </section>
+        <div id="recentList" class="favrec-list"></div>
       </div>
       <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalFavoritesRecent">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalLayoutPresets" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalLayoutPresetsTitle">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-head">
+        <div id="modalLayoutPresetsTitle" class="modal-title">🎨 화면 프리셋 (최대 5개)</div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalLayoutPresets" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:72vh;">
+        <div style="font-size:clamp(12px,1vw,13px);color:var(--text-muted);line-height:1.48;margin-bottom:11px;">
+          현재 배치·번역본·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 한 번에 저장해 두고, 필요할 때 클릭 한 번으로 바로 전환할 수 있습니다.
+        </div>
+        <div id="presetSlotList" class="preset-slot-list"></div>
+      </div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalLayoutPresets">닫기</button>
       </div>
     </div>
   </div>
@@ -4806,9 +5108,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const STORAGE_KEY_SETTINGS = 'b_viewer_settings_v1';
     const STORAGE_KEY_CUSTOM_THEME = 'customThemeColors';
     const THEME_PRESETS = {
-      light: { bg: '#eef1f5', surface: '#ffffff', text: '#1c2430', muted: '#64748b', border: '#d6dde6', accent: '#2563eb' },
-      dark:  { bg: '#141414', surface: '#1c1c1c', text: '#e6e6e6', muted: '#909090', border: '#333333', accent: '#5c5c5c' },
-      sepia: { bg: '#ebe2d2', surface: '#f7f1e3', text: '#2b2117', muted: '#7a6550', border: '#d2c2a8', accent: '#9a5b13' }
+      light:    { bg: '#eef1f5', surface: '#ffffff', text: '#1c2430', muted: '#64748b', border: '#d6dde6', accent: '#2563eb' },
+      dark:     { bg: '#141414', surface: '#1c1c1c', text: '#e6e6e6', muted: '#909090', border: '#333333', accent: '#5c5c5c' },
+      sepia:    { bg: '#ebe2d2', surface: '#f7f1e3', text: '#2b2117', muted: '#7a6550', border: '#d2c2a8', accent: '#9a5b13' },
+      sage:     { bg: '#e2ebe3', surface: '#f4f8f4', text: '#1f3326', muted: '#5d7766', border: '#c2d4c6', accent: '#2e6f52' },
+      slate:    { bg: '#dde4ec', surface: '#f3f6fa', text: '#1d2939', muted: '#5c6f85', border: '#c2cedb', accent: '#315b8a' },
+      midnight: { bg: '#0c1220', surface: '#131c2e', text: '#e6edf7', muted: '#8699b5', border: '#293855', accent: '#5b8def' },
+      espresso: { bg: '#19130f', surface: '#231a14', text: '#f0e6d8', muted: '#9e8b76', border: '#423328', accent: '#c88d55' }
+    };
+    const THEME_LABELS = {
+      light: '라이트',
+      dark: '다크',
+      sepia: '따뜻한',
+      sage: '세이지',
+      slate: '슬레이트',
+      midnight: '미드나잇',
+      espresso: '에스프레소',
+      custom: '커스텀'
     };
     const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4','--pane-1-custom-bg','--pane-2-custom-bg','--pane-3-custom-bg','--pane-4-custom-bg','--pane-1-custom-text','--pane-2-custom-text','--pane-3-custom-text','--pane-4-custom-text'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
@@ -4839,14 +5155,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const NOTES_IDB_BACKUP_KEY = 'notesBackup';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
     const STORAGE_KEY_NAMES = 'b_viewer_custom_names_v1';
-    const STORAGE_KEY_FAVORITES = 'b_viewer_favorites_v1';
     const STORAGE_KEY_RECENT_HISTORY = 'b_viewer_recent_history_v1';
+    const STORAGE_KEY_LAYOUT_PRESETS = 'b_viewer_layout_presets_v1';
+    const LAYOUT_PRESET_SLOTS = 5;
+    let _layoutPresets = [null, null, null, null, null];
     const NAV_HISTORY_MAX = 40;
     let _navHistory = [];
     let _navHistoryIndex = -1;
     let _navIsHistoryJump = false;
     let _recentPassages = [];
-    let _favoritesList = [];
 
     const SQLJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
 
@@ -7838,7 +8155,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       syncSidePanelPos();
       if (typeof requestAnimationFrame === 'function') requestAnimationFrame(updateToolbarOverflow);
       else if (typeof updateToolbarOverflow === 'function') updateToolbarOverflow();
-      const isDark = state.settings.theme === 'dark';
+      const isDark = isDarkSurface();
       document.querySelectorAll('.btn-dark-toggle').forEach(btn => {
         const ico = btn.querySelector('.tb-ico-dark');
         const txt = btn.querySelector('.tb-txt-dark');
@@ -8053,7 +8370,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try { localStorage.setItem(STORAGE_KEY_CUSTOM_THEME, JSON.stringify(getCustomThemeColors())); } catch (_) {}
     }
     function isDarkSurface() {
-      if (state.settings.theme === 'dark') return true;
+      if (state.settings.theme === 'dark' || state.settings.theme === 'midnight' || state.settings.theme === 'espresso') return true;
       if (state.settings.theme === 'custom') return getColorLuminance(getCustomThemeColors().bg) < 0.45;
       return false;
     }
@@ -8061,6 +8378,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const t = state.settings.theme;
       const color = t === 'dark' ? '#1c1c1c'
         : t === 'sepia' ? '#fbf6ec'
+        : t === 'sage' ? '#f4f8f4'
+        : t === 'slate' ? '#f3f6fa'
+        : t === 'midnight' ? '#131c2e'
+        : t === 'espresso' ? '#231a14'
         : t === 'custom' ? getCustomThemeColors().surface
         : '#ffffff';
       let meta = document.querySelector('meta[name="theme-color"]');
@@ -8087,7 +8408,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (state.settings.theme !== 'custom') {
         CUSTOM_THEME_VARS.forEach(v => st.removeProperty(v));
         st.removeProperty('color-scheme');
-        document.body.classList.toggle('is-dark-surface', state.settings.theme === 'dark');
+        document.body.classList.toggle('is-dark-surface', isDarkSurface());
         syncThemeColorMeta();
         return;
       }
@@ -11839,7 +12160,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             btn.type = 'button';
             btn.className = 'menu-item';
             btn.textContent = item.id === 'theme'
-              ? `🎨 테마 전환 (${state.settings.theme === 'dark' ? '다크' : (state.settings.theme === 'sepia' ? '따뜻함' : '라이트')})`
+              ? `🎨 테마 전환 (${(THEME_LABELS[state.settings.theme] || '라이트')})`
               : (item.id === 'lineHeight' ? `↕️ 줄간격 변경 (${state.settings.lineHeight})` : item.label);
             btn.addEventListener('click', () => {
               if (item.id === 'theme') {
@@ -12650,15 +12971,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function _loadFavRecStorage() {
       try {
-        const rawFav = localStorage.getItem(STORAGE_KEY_FAVORITES);
-        if (rawFav) {
-          const parsed = JSON.parse(rawFav);
-          if (Array.isArray(parsed)) {
-            _favoritesList = parsed.filter(it => it && BOOK_MAP_BY_ID.has(it.book) && it.ch >= 1 && it.v >= 1);
-          }
-        }
-      } catch (_) { _favoritesList = []; }
-      try {
         const rawRec = localStorage.getItem(STORAGE_KEY_RECENT_HISTORY);
         if (rawRec) {
           const parsed = JSON.parse(rawRec);
@@ -12669,10 +12981,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           }
         }
       } catch (_) { _recentPassages = []; }
-    }
-
-    function _saveFavoritesStorage() {
-      try { localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(_favoritesList)); } catch (_) {}
     }
 
     function _saveRecentStorage() {
@@ -12736,11 +13044,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function updateNavHistoryButtons() {
       const canBack = _navHistoryIndex > 0;
       const canFwd = _navHistoryIndex >= 0 && _navHistoryIndex < _navHistory.length - 1;
-      ['btnMenuNavBack', 'btnFavRecBack'].forEach(id => {
+      ['btnToolbarNavBack', 'btnMenuNavBack', 'btnFavRecBack'].forEach(id => {
         const el = $(id);
         if (el) el.disabled = !canBack;
       });
-      ['btnMenuNavForward', 'btnFavRecForward'].forEach(id => {
+      ['btnToolbarNavForward', 'btnMenuNavForward', 'btnFavRecForward'].forEach(id => {
         const el = $(id);
         if (el) el.disabled = !canFwd;
       });
@@ -12783,79 +13091,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function renderFavoritesRecentModal() {
-      const refBadge = $('favCurrentRefBadge');
-      const btnToggle = $('btnToggleCurrentFav');
-      const inpLabel = $('inpFavLabel');
-      const curRef = _formatPassageRef(state.book, state.chapter, state.selectedVerse);
-      if (refBadge) refBadge.textContent = curRef || '-';
-
-      const existingFav = _favoritesList.find(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
-      if (btnToggle) {
-        btnToggle.textContent = existingFav ? '즐겨찾기 해제' : '즐겨찾기 추가';
-        btnToggle.classList.toggle('btn-primary', !existingFav);
-        btnToggle.classList.toggle('btn-soft', !!existingFav);
-      }
-      if (inpLabel && document.activeElement !== inpLabel) {
-        inpLabel.value = existingFav ? (existingFav.label || '') : '';
-      }
-
-      const favListEl = $('favList');
-      if (favListEl) {
-        favListEl.innerHTML = '';
-        if (!_favoritesList.length) {
-          const empty = document.createElement('div');
-          empty.className = 'favrec-empty';
-          empty.textContent = '아직 저장한 즐겨찾기가 없습니다. 위에서 현재 구절을 추가해 보세요.';
-          favListEl.appendChild(empty);
-        } else {
-          _favoritesList.forEach(item => {
-            const row = document.createElement('div');
-            const isCur = item.book === state.book && item.ch === state.chapter && item.v === state.selectedVerse;
-            row.className = 'favrec-item' + (isCur ? ' active' : '');
-            const body = document.createElement('div');
-            body.className = 'favrec-item-body';
-            const head = document.createElement('div');
-            head.className = 'favrec-item-head';
-            const refSpan = document.createElement('span');
-            refSpan.className = 'favrec-item-ref';
-            refSpan.textContent = _formatPassageRef(item.book, item.ch, item.v);
-            head.appendChild(refSpan);
-            if (item.label) {
-              const lblSpan = document.createElement('span');
-              lblSpan.className = 'favrec-item-label';
-              lblSpan.textContent = item.label;
-              head.appendChild(lblSpan);
-            }
-            body.appendChild(head);
-            if (item.preview) {
-              const prev = document.createElement('div');
-              prev.className = 'favrec-item-preview';
-              prev.textContent = item.preview;
-              body.appendChild(prev);
-            }
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'favrec-item-del';
-            delBtn.title = '즐겨찾기 삭제';
-            delBtn.setAttribute('aria-label', '즐겨찾기 삭제');
-            delBtn.textContent = '×';
-            delBtn.addEventListener('click', e => {
-              e.stopPropagation();
-              _favoritesList = _favoritesList.filter(it => !(it.book === item.book && it.ch === item.ch && it.v === item.v));
-              _saveFavoritesStorage();
-              renderFavoritesRecentModal();
-            });
-            row.addEventListener('click', () => {
-              closeModal('modalFavoritesRecent');
-              navigateTo(item.book, item.ch, item.v);
-            });
-            row.appendChild(body);
-            row.appendChild(delBtn);
-            favListEl.appendChild(row);
-          });
-        }
-      }
-
       const recListEl = $('recentList');
       if (recListEl) {
         recListEl.innerHTML = '';
@@ -12896,29 +13131,227 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       updateNavHistoryButtons();
     }
 
-    function openFavoritesRecentModal(initialTab) {
+    function openFavoritesRecentModal() {
       const m = $('moreMenu');
       if (m) m.classList.add('hidden');
-      const targetTab = initialTab || 'favorites';
-      document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(btn => {
-        const active = btn.getAttribute('data-favrec-tab') === targetTab;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-      });
-      document.querySelectorAll('#modalFavoritesRecent [data-favrec-panel]').forEach(panel => {
-        panel.classList.toggle('active', panel.getAttribute('data-favrec-panel') === targetTab);
-      });
       renderFavoritesRecentModal();
       openModal('modalFavoritesRecent');
+    }
+
+    function _loadLayoutPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LAYOUT_PRESETS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            _layoutPresets = Array.from({ length: LAYOUT_PRESET_SLOTS }, (_, i) => parsed[i] || null);
+            return;
+          }
+        }
+      } catch (_) {}
+      _layoutPresets = [null, null, null, null, null];
+    }
+
+    function _saveLayoutPresets() {
+      try { localStorage.setItem(STORAGE_KEY_LAYOUT_PRESETS, JSON.stringify(_layoutPresets)); } catch (_) {}
+    }
+
+    function _deepCloneJson(obj, fallback) {
+      try { return obj == null ? fallback : JSON.parse(JSON.stringify(obj)); } catch (_) { return fallback; }
+    }
+
+    function _captureCurrentLayoutPreset(name) {
+      return {
+        name: String(name || '').trim().slice(0, 28) || '프리셋',
+        ts: Date.now(),
+        layout: state.layout || 'vertical',
+        compareCount: state.compareCount || 1,
+        compareIds: Array.isArray(state.compareIds) ? state.compareIds.slice(0, 4) : [],
+        syncScroll: !!state.syncScroll,
+        sidePanelOpen: !!state.sidePanelOpen,
+        sideTab: state.sideTab || 'cdb',
+        sideSourceId: state.sideSourceId || null,
+        sideSplit: !!state.sideSplit,
+        sideSplitDir: state.sideSplitDir || 'vertical',
+        sideScrollSync: state.sideScrollSync !== false,
+        sideTab2: state.sideTab2 || 'sdb',
+        sideSourceId2: state.sideSourceId2 || null,
+        sidePanelPos: (state.settings && state.settings.sidePanelPos) || 'auto',
+        sidePanelPrefs: _deepCloneJson(state.settings && state.settings.sidePanelPrefs, null),
+        autoPaneSize: !(state.settings && state.settings.autoPaneSize === false),
+        manualSizes: _deepCloneJson(state.settings && state.settings.manualSizes, null),
+        theme: (state.settings && state.settings.theme) || 'light',
+        customThemeColors: _deepCloneJson(state.customThemeColors, null)
+      };
+    }
+
+    function _formatPresetSummary(p) {
+      if (!p) return '비어 있음 · 현재 화면 구성을 저장할 수 있습니다.';
+      const layoutLabel = p.layout === 'horizontal' ? '가로' : p.layout === 'grid' ? '격자(2×2)' : p.layout === 'byverse' ? '절별' : '세로';
+      const themeLabel = THEME_LABELS[p.theme] || p.theme || '라이트';
+      const sideLabel = p.sidePanelOpen ? (p.sideSplit ? '보조 창 2개' : '보조 창 1개') : '보조 창 닫힘';
+      const sizeLabel = p.autoPaneSize === false ? '수동 크기' : '자동 맞춤';
+      return `${themeLabel} · ${layoutLabel} · 번역본 ${p.compareCount || 1}개 · ${sideLabel} · ${sizeLabel}`;
+    }
+
+    function _sourceExists(id) {
+      if (!id || !Array.isArray(state.sources)) return false;
+      return state.sources.some(s => s && s.id === id);
+    }
+
+    function applyLayoutPreset(slotIdx) {
+      const p = _layoutPresets[slotIdx];
+      if (!p) return;
+      if (p.theme && THEME_LABELS[p.theme]) {
+        state.settings.theme = p.theme;
+      }
+      if (p.customThemeColors && typeof p.customThemeColors === 'object') {
+        state.customThemeColors = _deepCloneJson(p.customThemeColors, state.customThemeColors || {});
+        if (typeof saveCustomThemeColors === 'function') saveCustomThemeColors();
+      }
+      if (p.layout) state.layout = p.layout;
+      if (p.compareCount >= 1 && p.compareCount <= 4) state.compareCount = p.compareCount;
+      if (Array.isArray(p.compareIds)) {
+        const validIds = p.compareIds.filter(_sourceExists);
+        if (validIds.length) state.compareIds = validIds;
+      }
+      if (typeof p.syncScroll === 'boolean') state.syncScroll = p.syncScroll;
+      state.sidePanelOpen = !!p.sidePanelOpen;
+      if (p.sideTab) state.sideTab = p.sideTab;
+      if (p.sideSourceId && _sourceExists(p.sideSourceId)) state.sideSourceId = p.sideSourceId;
+      state.sideSplit = !!p.sideSplit;
+      if (p.sideSplitDir) state.sideSplitDir = p.sideSplitDir;
+      if (typeof p.sideScrollSync === 'boolean') state.sideScrollSync = p.sideScrollSync;
+      if (p.sideTab2) state.sideTab2 = p.sideTab2;
+      if (p.sideSourceId2 && _sourceExists(p.sideSourceId2)) state.sideSourceId2 = p.sideSourceId2;
+      if (p.sidePanelPos) state.settings.sidePanelPos = p.sidePanelPos;
+      if (p.sidePanelPrefs && typeof p.sidePanelPrefs === 'object') {
+        state.settings.sidePanelPrefs = _deepCloneJson(p.sidePanelPrefs, state.settings.sidePanelPrefs);
+      }
+      state.settings.autoPaneSize = p.autoPaneSize !== false;
+      if (p.manualSizes && typeof p.manualSizes === 'object') {
+        state.settings.manualSizes = _deepCloneJson(p.manualSizes, state.settings.manualSizes);
+      }
+      if (typeof saveSettings === 'function') saveSettings();
+      if (typeof applySettings === 'function') applySettings();
+      const selTheme = $('selectTheme');
+      if (selTheme) selTheme.value = state.settings.theme;
+      const chkAuto = $('chkAutoPaneSize');
+      if (chkAuto) chkAuto.checked = state.settings.autoPaneSize !== false;
+      if (typeof rebalanceManualSizesForCurrentCounts === 'function') rebalanceManualSizesForCurrentCounts();
+      if (typeof renderToolbar === 'function') renderToolbar();
+      if (typeof renderView === 'function') renderView();
+      if (typeof renderSidePanel === 'function') renderSidePanel();
+      if (typeof saveSession === 'function') saveSession();
+      closeModal('modalLayoutPresets');
+      if (typeof showToast === 'function') showToast(`'${p.name || ('프리셋 ' + (slotIdx + 1))}' 구성을 적용했습니다.`);
+    }
+
+    function renderLayoutPresetsModal() {
+      const container = $('presetSlotList');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < LAYOUT_PRESET_SLOTS; i++) {
+        const p = _layoutPresets[i];
+        const card = document.createElement('div');
+        card.className = 'preset-slot' + (p ? ' is-filled' : '');
+
+        const top = document.createElement('div');
+        top.className = 'preset-slot-top';
+        const badge = document.createElement('span');
+        badge.className = 'preset-slot-idx';
+        badge.textContent = String(i + 1);
+        const nameInp = document.createElement('input');
+        nameInp.type = 'text';
+        nameInp.className = 'preset-name-input';
+        nameInp.maxLength = 28;
+        nameInp.value = p ? (p.name || `프리셋 ${i + 1}`) : '';
+        nameInp.placeholder = `프리셋 ${i + 1} 이름 (예: 주일 설교용)`;
+        nameInp.addEventListener('change', () => {
+          if (_layoutPresets[i]) {
+            _layoutPresets[i].name = nameInp.value.trim().slice(0, 28) || `프리셋 ${i + 1}`;
+            _saveLayoutPresets();
+            if (typeof showToast === 'function') showToast('프리셋 이름을 바꿨습니다.');
+          }
+        });
+        top.appendChild(badge);
+        top.appendChild(nameInp);
+
+        const meta = document.createElement('div');
+        meta.className = 'preset-slot-meta';
+        meta.textContent = _formatPresetSummary(p);
+
+        const actions = document.createElement('div');
+        actions.className = 'preset-slot-actions';
+
+        if (p) {
+          const btnApply = document.createElement('button');
+          btnApply.type = 'button';
+          btnApply.className = 'btn btn-primary btn-xs';
+          btnApply.textContent = '불러오기';
+          btnApply.addEventListener('click', () => applyLayoutPreset(i));
+          actions.appendChild(btnApply);
+        }
+
+        const btnSave = document.createElement('button');
+        btnSave.type = 'button';
+        btnSave.className = p ? 'btn btn-soft btn-xs' : 'btn btn-primary btn-xs';
+        btnSave.textContent = p ? '현재 화면 덮어쓰기' : '현재 화면 저장';
+        btnSave.addEventListener('click', () => {
+          const nm = nameInp.value.trim() || (p && p.name) || `프리셋 ${i + 1}`;
+          _layoutPresets[i] = _captureCurrentLayoutPreset(nm);
+          _saveLayoutPresets();
+          renderLayoutPresetsModal();
+          if (typeof showToast === 'function') showToast(`'${nm}'에 현재 화면 구성을 저장했습니다.`);
+        });
+        actions.appendChild(btnSave);
+
+        if (p) {
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-ghost btn-xs';
+          btnDel.textContent = '삭제';
+          btnDel.addEventListener('click', () => {
+            _layoutPresets[i] = null;
+            _saveLayoutPresets();
+            renderLayoutPresetsModal();
+            if (typeof showToast === 'function') showToast(`프리셋 ${i + 1}을(를) 삭제했습니다.`);
+          });
+          actions.appendChild(btnDel);
+        }
+
+        card.appendChild(top);
+        card.appendChild(meta);
+        card.appendChild(actions);
+        container.appendChild(card);
+      }
+    }
+
+    function initLayoutPresetsUI() {
+      _loadLayoutPresets();
+      const btn = $('btnMenuLayoutPresets');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const m = $('moreMenu');
+          if (m) m.classList.add('hidden');
+          renderLayoutPresetsModal();
+          openModal('modalLayoutPresets');
+        });
+      }
     }
 
     function initFavoritesRecentUI() {
       _loadFavRecStorage();
       updateNavHistoryButtons();
 
+      const btnTbBack = $('btnToolbarNavBack');
+      if (btnTbBack) btnTbBack.addEventListener('click', () => navigateHistoryStep(-1));
+      const btnTbFwd = $('btnToolbarNavForward');
+      if (btnTbFwd) btnTbFwd.addEventListener('click', () => navigateHistoryStep(1));
+
       const btnMenuFavRec = $('btnMenuFavoritesRecent');
       if (btnMenuFavRec) {
-        btnMenuFavRec.addEventListener('click', () => openFavoritesRecentModal('favorites'));
+        btnMenuFavRec.addEventListener('click', () => openFavoritesRecentModal());
       }
       const btnMenuBack = $('btnMenuNavBack');
       if (btnMenuBack) {
@@ -12947,58 +13380,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           _recentPassages = [];
           _saveRecentStorage();
           renderFavoritesRecentModal();
-          showToast('최근 본 구절 기록을 비웠습니다.');
+          showToast('최근 기록을 비웠습니다.');
         });
       }
-
-      const btnToggleCur = $('btnToggleCurrentFav');
-      if (btnToggleCur) {
-        btnToggleCur.addEventListener('click', () => {
-          const existingIdx = _favoritesList.findIndex(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
-          if (existingIdx >= 0) {
-            _favoritesList.splice(existingIdx, 1);
-            showToast('즐겨찾기에서 해제했습니다.');
-          } else {
-            const lbl = (($('inpFavLabel') && $('inpFavLabel').value) || '').trim().slice(0, 40);
-            _favoritesList.unshift({
-              book: state.book,
-              ch: state.chapter,
-              v: state.selectedVerse,
-              label: lbl,
-              preview: _getVersePreviewText(state.book, state.chapter, state.selectedVerse),
-              ts: Date.now()
-            });
-            showToast('즐겨찾기에 추가했습니다.');
-          }
-          _saveFavoritesStorage();
-          renderFavoritesRecentModal();
-        });
-      }
-
-      const inpFavLabel = $('inpFavLabel');
-      if (inpFavLabel) {
-        inpFavLabel.addEventListener('input', () => {
-          const existing = _favoritesList.find(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
-          if (existing) {
-            existing.label = inpFavLabel.value.trim().slice(0, 40);
-            _saveFavoritesStorage();
-          }
-        });
-      }
-
-      document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(tabBtn => {
-        tabBtn.addEventListener('click', () => {
-          const target = tabBtn.getAttribute('data-favrec-tab');
-          document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(b => {
-            const on = b === tabBtn;
-            b.classList.toggle('active', on);
-            b.setAttribute('aria-selected', on ? 'true' : 'false');
-          });
-          document.querySelectorAll('#modalFavoritesRecent [data-favrec-panel]').forEach(p => {
-            p.classList.toggle('active', p.getAttribute('data-favrec-panel') === target);
-          });
-        });
-      });
     }
 
     function navigateTo(bookId, ch, v = 1) {
@@ -16459,6 +16843,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           showToast('형광펜 설정을 기본값으로 되돌렸어요.');
         });
       }
+      initLayoutPresetsUI();
       initFavoritesRecentUI();
       const _btnHelp = $('btnMenuHelp');
       if (_btnHelp) {
@@ -16691,7 +17076,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
