@@ -737,6 +737,40 @@
     .panes-container.layout-horizontal.rows-3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
     .panes-container.layout-horizontal.rows-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 
+    /* v110 2x2 Grid Multi-Translation Layout (3: top 2 + bottom full width, 4: 2x2) */
+    .panes-container.layout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto repeat(2, minmax(0, 1fr));
+      gap: 2px;
+      background: var(--border-color);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+    .panes-container.layout-grid > .pane-head.is-consolidated-bar {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      min-width: 0;
+      width: 100%;
+      background: var(--bg-surface);
+      border-bottom: 0;
+    }
+    .panes-container.layout-grid > .pane {
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border: 0;
+    }
+    .panes-container.layout-grid.grid-3 > .pane[data-col-idx="2"] {
+      grid-column: 1 / -1;
+    }
+    .panes-container.layout-grid > .pane > .pane-body {
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
     .pane {
       display: flex;
       flex-direction: column;
@@ -3335,6 +3369,7 @@
         <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
           <option value="vertical">세로</option>
           <option value="horizontal">가로</option>
+          <option value="grid">격자</option>
           <option value="byverse">절별</option>
         </select>
 
@@ -9226,7 +9261,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const ss = state.savedSession;
       const docs = getValidSources('bdb');
       if (ss.compareCount >= 1 && ss.compareCount <= 4) state.compareCount = ss.compareCount;
-      if (['vertical', 'horizontal', 'byverse'].includes(ss.layout)) state.layout = ss.layout;
+      if (['vertical', 'horizontal', 'grid', 'byverse'].includes(ss.layout)) state.layout = ss.layout;
       if (typeof ss.syncScroll === 'boolean') state.syncScroll = ss.syncScroll;
       if (typeof ss.sidePanelOpen === 'boolean') state.sidePanelOpen = ss.sidePanelOpen;
       const _spR = ensureSidePanelPrefsObj();
@@ -9887,11 +9922,51 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return;
       }
 
-      // Split Pastel Panes (vertical side-by-side OR horizontal stacked)
+      // Split Pastel Panes (vertical side-by-side, horizontal stacked, OR 2x2 grid)
       byvEl.classList.add('hidden'); panesEl.classList.remove('hidden'); panesEl.innerHTML = '';
       const countN = Math.min(4, active.length);
-      const dirCls = state.layout === 'horizontal' ? `layout-horizontal rows-${countN}` : `layout-vertical cols-${countN}`;
+      const isGridMulti = state.layout === 'grid' && countN >= 3;
+      const isHorizMulti = state.layout === 'horizontal' && active.length > 1;
+      const dirCls = isGridMulti
+        ? `layout-grid grid-${countN}`
+        : (state.layout === 'horizontal' ? `layout-horizontal rows-${countN}` : `layout-vertical cols-${countN}`);
       panesEl.className = `panes-container ${dirCls}`;
+
+      // For grid mode (3~4 translations), place ONE shared top selector bar spanning both columns
+      if (isGridMulti) {
+        const head = document.createElement('div'); head.className = 'pane-head is-consolidated-bar';
+        const group = document.createElement('div'); group.className = 'pane-head-select-group';
+        active.forEach((aDoc, slotIdx) => {
+          if (slotIdx > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'pane-head-sep';
+            sep.textContent = '·';
+            group.appendChild(sep);
+          }
+          const item = document.createElement('div'); item.className = 'pane-head-select-item';
+          const num = document.createElement('span'); num.className = 'pane-head-num'; num.textContent = String(slotIdx + 1);
+          const sEl = document.createElement('select');
+          sEl.setAttribute('aria-label', `${slotIdx + 1}번째 번역본 선택`);
+          sEl.title = String(aDoc.displayName || aDoc.name || '');
+          docs.forEach(d => {
+            const o = document.createElement('option'); o.value = d.id; o.textContent = d.displayName;
+            if (d.id === aDoc.id) o.selected = true; sEl.appendChild(o);
+          });
+          sEl.addEventListener('change', () => {
+            saveCompareSlotPref(slotIdx, sEl.value);
+            state.compareIds[slotIdx] = sEl.value;
+            if (slotIdx === 0) state.primaryDocId = sEl.value;
+            renderToolbar(); renderView(); saveSession();
+          });
+          item.append(num, sEl);
+          group.appendChild(item);
+        });
+        const chapLabel = document.createElement('span');
+        chapLabel.style.cssText = 'font-size:var(--ui-sm);font-weight:700;color:var(--text-muted);white-space:nowrap;flex-shrink:0;';
+        chapLabel.textContent = `${bObj.name} ${state.chapter}장`;
+        head.append(group, chapLabel);
+        panesEl.appendChild(head);
+      }
 
       const bodies = [];
       active.forEach((doc, idx) => {
@@ -9902,8 +9977,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (e.button === 0) panesEl.setAttribute('data-selecting-col', String(idx));
         });
 
-        const isHorizMulti = state.layout === 'horizontal' && active.length > 1;
-        if (!isHorizMulti) {
+        if (isGridMulti) {
+          pane.classList.add('pane-stacked-bare');
+        } else if (!isHorizMulti) {
           const head = document.createElement('div'); head.className = 'pane-head';
           const sel = document.createElement('select');
           docs.forEach(d => {
@@ -10268,7 +10344,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const mainIsByv = byvEl && !byvEl.classList.contains('hidden');
       let mainCols = 1;
       if (!mainIsByv && panesEl) {
-        if (panesEl.classList.contains('layout-vertical')) {
+        if (panesEl.classList.contains('layout-grid')) {
+          mainCols = 2;
+        } else if (panesEl.classList.contains('layout-vertical')) {
           const mCol = panesEl.className.match(/\bcols-(\d+)\b/);
           mainCols = mCol ? Math.max(1, parseInt(mCol[1], 10)) : 1;
         } else {
