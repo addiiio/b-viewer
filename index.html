@@ -4064,10 +4064,6 @@
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button type="button" id="btnMenuFavoritesRecent" class="menu-item">🕘 최근 기록</button>
               <button type="button" id="btnMenuLayoutPresets" class="menu-item">🎨 화면 프리셋</button>
-              <div class="more-side-toggle-row" role="group" aria-label="방문 기록 뒤로/앞으로 이동">
-                <button type="button" id="btnMenuNavBack" class="more-side-toggle-btn" title="이전 보던 구절 (Alt+←)" disabled>↩ 이전</button>
-                <button type="button" id="btnMenuNavForward" class="more-side-toggle-btn" title="다음 구절 (Alt+→)" disabled>↪ 다음</button>
-              </div>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
           <button type="button" id="btnMenuHelp" class="menu-item">❓ 도움말 (사용 방법)</button>
@@ -13044,11 +13040,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function updateNavHistoryButtons() {
       const canBack = _navHistoryIndex > 0;
       const canFwd = _navHistoryIndex >= 0 && _navHistoryIndex < _navHistory.length - 1;
-      ['btnToolbarNavBack', 'btnMenuNavBack', 'btnFavRecBack'].forEach(id => {
+      ['btnToolbarNavBack', 'btnFavRecBack'].forEach(id => {
         const el = $(id);
         if (el) el.disabled = !canBack;
       });
-      ['btnToolbarNavForward', 'btnMenuNavForward', 'btnFavRecForward'].forEach(id => {
+      ['btnToolbarNavForward', 'btnFavRecForward'].forEach(id => {
         const el = $(id);
         if (el) el.disabled = !canFwd;
       });
@@ -13352,22 +13348,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const btnMenuFavRec = $('btnMenuFavoritesRecent');
       if (btnMenuFavRec) {
         btnMenuFavRec.addEventListener('click', () => openFavoritesRecentModal());
-      }
-      const btnMenuBack = $('btnMenuNavBack');
-      if (btnMenuBack) {
-        btnMenuBack.addEventListener('click', () => {
-          const m = $('moreMenu');
-          if (m) m.classList.add('hidden');
-          navigateHistoryStep(-1);
-        });
-      }
-      const btnMenuFwd = $('btnMenuNavForward');
-      if (btnMenuFwd) {
-        btnMenuFwd.addEventListener('click', () => {
-          const m = $('moreMenu');
-          if (m) m.classList.add('hidden');
-          navigateHistoryStep(1);
-        });
       }
       const btnModalBack = $('btnFavRecBack');
       if (btnModalBack) btnModalBack.addEventListener('click', () => navigateHistoryStep(-1));
