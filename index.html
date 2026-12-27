@@ -330,14 +330,13 @@
     .loading-overlay {
       position: fixed; inset: 0; z-index: 90;
       display: flex; align-items: center; justify-content: center; padding: 16px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+      background: rgba(255, 255, 255, 0.88);
     }
     [data-theme="dark"] .loading-overlay {
-      background: rgba(18, 18, 18, 0.72);
+      background: rgba(18, 18, 18, 0.88);
     }
     [data-theme="sepia"] .loading-overlay {
-      background: rgba(235, 226, 210, 0.76);
+      background: rgba(235, 226, 210, 0.90);
     }
     .loading-overlay.hidden { display: none; }
     .loading-card {
@@ -3243,8 +3242,8 @@
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.62);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .modal {
       background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 18px;
@@ -7974,6 +7973,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function sanitizeCommentaryHtml(raw, opts = {}) {
       if (!raw) return '';
       const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof isDarkSurface === 'function' ? isDarkSurface() : (typeof state !== 'undefined' && state.settings?.theme === 'dark'));
+      const _cKey = `c115|${darkMode ? '1' : '0'}|${raw}`;
+      if (typeof _commentaryHtmlCache !== 'undefined' && typeof _lruCacheGet === 'function') {
+        const _cHit = _lruCacheGet(_commentaryHtmlCache, _cKey);
+        if (_cHit !== undefined) return _cHit;
+      }
       const hideHanja = false;
       let s = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
       // 1) Decode HTML entities (2-pass handles double-encoded &amp;nbsp; / &lt;b&gt;)
@@ -8085,6 +8089,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       out = out.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim()).join('\n');
       out = out.replace(/\n{3,}/g, '\n\n').trim();
+      if (typeof _commentaryHtmlCache !== 'undefined' && typeof _lruCacheSet === 'function') {
+        return _lruCacheSet(_commentaryHtmlCache, _cKey, out, _COMMENTARY_HTML_CACHE_MAX);
+      }
       return out;
     }
 
@@ -8310,21 +8317,39 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       finally { closeDbSafe(db); }
     }
 
-    async function getCachedFiles() {
-      let db = null;
+    function _withTimeout(promise, ms, fallbackValue) {
+      return new Promise(resolve => {
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) { settled = true; resolve(fallbackValue); }
+        }, ms);
+        Promise.resolve(promise).then(
+          val => { if (!settled) { settled = true; clearTimeout(timer); resolve(val); } },
+          () => { if (!settled) { settled = true; clearTimeout(timer); resolve(fallbackValue); } }
+        );
+      });
+    }
+
+    async function getCachedFiles(existingDb = null) {
+      const ownDb = !existingDb;
+      let db = existingDb;
       try {
-        db = await openHandleDB();
-        if (!db.objectStoreNames.contains('cachedFiles')) return [];
-        return await new Promise(res => {
+        if (!db) db = await _withTimeout(openHandleDB(), 3000, null);
+        if (!db || !db.objectStoreNames || !db.objectStoreNames.contains('cachedFiles')) return [];
+        return await _withTimeout(new Promise(res => {
+          let done = false;
+          const finish = v => { if (!done) { done = true; res(v); } };
           try {
             const tx = db.transaction('cachedFiles', 'readonly');
+            tx.onerror = () => finish([]);
+            tx.onabort = () => finish([]);
             const req = tx.objectStore('cachedFiles').getAll();
-            req.onsuccess = () => res(Array.isArray(req.result) ? req.result : []);
-            req.onerror = () => res([]);
-          } catch (_) { res([]); }
-        });
+            req.onsuccess = () => finish(Array.isArray(req.result) ? req.result : []);
+            req.onerror = () => finish([]);
+          } catch (_) { finish([]); }
+        }), 8000, []);
       } catch (_) { return []; }
-      finally { closeDbSafe(db); }
+      finally { if (ownDb) closeDbSafe(db); }
     }
 
     async function clearCachedFiles() {
@@ -8359,66 +8384,243 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
     function yieldFrame() {
       return new Promise(resolve => {
+        let done = false;
+        const finish = () => { if (!done) { done = true; resolve(); } };
+        const t = setTimeout(finish, 60);
         if (typeof requestAnimationFrame === 'function') {
-          requestAnimationFrame(() => setTimeout(resolve, 0));
+          requestAnimationFrame(() => { clearTimeout(t); setTimeout(finish, 0); });
         } else {
-          setTimeout(resolve, 0);
+          clearTimeout(t);
+          setTimeout(finish, 0);
         }
       });
     }
 
+    let _bgRestoreEpoch = 0;
+
+    async function getCachedFileKeys(existingDb = null) {
+      const ownDb = !existingDb;
+      let db = existingDb;
+      try {
+        if (!db) db = await _withTimeout(openHandleDB(), 2500, null);
+        if (!db || !db.objectStoreNames || !db.objectStoreNames.contains('cachedFiles')) return null;
+        return await _withTimeout(new Promise(res => {
+          let done = false;
+          const finish = v => { if (!done) { done = true; res(v); } };
+          try {
+            const tx = db.transaction('cachedFiles', 'readonly');
+            tx.onerror = () => finish(null);
+            tx.onabort = () => finish(null);
+            const store = tx.objectStore('cachedFiles');
+            if (typeof store.getAllKeys !== 'function') return finish(null);
+            const req = store.getAllKeys();
+            req.onsuccess = () => {
+              if (!Array.isArray(req.result)) return finish(null);
+              const clean = req.result.filter(k => typeof k === 'string' && k.length > 0);
+              finish(clean);
+            };
+            req.onerror = () => finish(null);
+          } catch (_) { finish(null); }
+        }), 2500, null);
+      } catch (_) { return null; }
+      finally { if (ownDb) closeDbSafe(db); }
+    }
+
+    async function getCachedFileByKey(key, existingDb = null) {
+      if (typeof key !== 'string' || !key) return null;
+      const ownDb = !existingDb;
+      let db = existingDb;
+      try {
+        if (!db) db = await _withTimeout(openHandleDB(), 2500, null);
+        if (!db || !db.objectStoreNames || !db.objectStoreNames.contains('cachedFiles')) return null;
+        return await _withTimeout(new Promise(res => {
+          let done = false;
+          const finish = v => { if (!done) { done = true; res(v); } };
+          try {
+            const tx = db.transaction('cachedFiles', 'readonly');
+            tx.onerror = () => finish(null);
+            tx.onabort = () => finish(null);
+            const req = tx.objectStore('cachedFiles').get(key);
+            req.onsuccess = () => finish(req.result || null);
+            req.onerror = () => finish(null);
+          } catch (_) { finish(null); }
+        }), 4000, null);
+      } catch (_) { return null; }
+      finally { if (ownDb) closeDbSafe(db); }
+    }
+
+    function _hydrateCachedSource(it) {
+      if (!it || !it.name) return null;
+      const _ext = String(it.ext || (it.name.split('.').pop() || '')).toLowerCase();
+      const _src = {
+        id: 'src_' + Math.random().toString(36).slice(2, 9),
+        name: it.name,
+        displayName: autoPrettyName(it.name, it.headerTitle || ''),
+        headerTitle: it.headerTitle || '',
+        ext: _ext,
+        kind: it.kind || guessKindFromExt(_ext),
+        size: it.size || 0,
+        format: it.format || '캐시 복원',
+        encoding: it.encoding || '-',
+        status: 'ok',
+        error: null,
+        diagnostics: { hex: '', ascii: '', schema: null },
+        data: deserializeBookData(it.serializedData || it.data),
+        strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
+        verseCount: it.verseCount || 0,
+        hasHanja: !!it.hasHanja,
+      };
+      if (_ext === 'dct' || (_src.strongMap && _src.strongMap.size)) {
+        try { if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(_src); } catch (_) {}
+      }
+      return _src;
+    }
+
+    function _scheduleDeferredRestore(keys, epoch, savedSideSnap) {
+      if (!keys.length) return;
+      const runBatch = async () => {
+        if (epoch !== _bgRestoreEpoch) return;
+        let addedAny = false;
+        for (const k of keys) {
+          if (epoch !== _bgRestoreEpoch) return;
+          if (state.sources.some(s => s && s.name === k)) continue;
+          try {
+            const it = await getCachedFileByKey(k);
+            if (epoch !== _bgRestoreEpoch) return;
+            const _src = _hydrateCachedSource(it);
+            if (_src) {
+              state.sources.push(_src);
+              addedAny = true;
+            }
+          } catch (itemErr) {
+            console.warn('백그라운드 캐시 복원 건너뜀:', k, itemErr);
+          }
+          await yieldFrame();
+        }
+        if (!addedAny || epoch !== _bgRestoreEpoch) return;
+        deduplicateDisplayNames();
+        sortSourcesByPreference();
+        // Restore saved side-pane source selections that arrived in background without clobbering user actions
+        if (savedSideSnap && Array.isArray(savedSideSnap.sidePanes) && savedSideSnap.sidePanes.length && Array.isArray(state.sidePanes)) {
+          state.sidePanes.forEach((p, idx) => {
+            if (!p) return;
+            const validList = getSideSourcesForKind(p.kind);
+            const hasCur = p.sourceId && validList.some(s => s.id === p.sourceId);
+            if (!hasCur) {
+              const savedEntry = savedSideSnap.sidePanes.find(sp => sp && sp.kind === p.kind) || savedSideSnap.sidePanes[idx];
+              const matchName = savedEntry && (savedEntry.sourceName || savedEntry.name || '');
+              const matched = matchName ? validList.find(s => s.name === matchName || s.displayName === matchName) : null;
+              if (matched) p.sourceId = matched.id;
+              else if (validList.length) p.sourceId = validList[0].id;
+            }
+          });
+        }
+        if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
+        if (state.sidePanelOpen) {
+          renderSidePanel({ force: true });
+        }
+      };
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => { runBatch(); }, { timeout: 120 });
+      } else {
+        setTimeout(() => { runBatch(); }, 40);
+      }
+    }
+
     async function restoreFromCachedFiles(isAuto = false) {
+      const epoch = ++_bgRestoreEpoch;
+      let sharedDb = null;
       showLoading(isAuto ? '불러오는 중...' : '불러오는 중...', '저장된 파일 확인 중...');
       try {
         await yieldFrame();
-        const items = await getCachedFiles();
-        if (!items.length) return false;
-        showLoading('불러오는 중...', `${items.length}개 파일 복원 중...`);
+        sharedDb = await _withTimeout(openHandleDB(), 2500, null);
+        const allKeys = sharedDb ? await getCachedFileKeys(sharedDb) : null;
+
+        // Safe automatic fallback to proven getAll() path if getAllKeys() fails/times out/unsupported
+        if (allKeys === null) {
+          const items = await getCachedFiles(sharedDb);
+          if (!items.length) return false;
+          showLoading('불러오는 중...', `${items.length}개 파일 복원 중...`);
+          await yieldFrame();
+          if (state.isDemo) { state.sources = []; state.isDemo = false; }
+          const _restoredAll = [];
+          for (const it of items) {
+            try {
+              const _src = _hydrateCachedSource(it);
+              if (_src) _restoredAll.push(_src);
+            } catch (itemErr) {
+              console.warn('개별 캐시 항목 복원 건너뜀:', it && it.name, itemErr);
+            }
+          }
+          if (!_restoredAll.length) return false;
+          state.sources = _restoredAll;
+          deduplicateDisplayNames();
+          sortSourcesByPreference();
+          syncAfterLoad(true);
+          showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+          return true;
+        }
+
+        if (!allKeys.length) return false;
+        const primaryKeys = [];
+        const deferredKeys = [];
+        for (const k of allKeys) {
+          const ext = String(k || '').split('.').pop().toLowerCase();
+          if (ext === 'bdb') primaryKeys.push(k);
+          else deferredKeys.push(k);
+        }
+        const firstKeys = primaryKeys.length ? primaryKeys : allKeys;
+        const bgKeys = primaryKeys.length ? deferredKeys : [];
+        showLoading('불러오는 중...', bgKeys.length ? `본문 ${firstKeys.length}개 먼저 여는 중...` : `${firstKeys.length}개 파일 복원 중...`);
         await yieldFrame();
         if (state.isDemo) { state.sources = []; state.isDemo = false; }
         const _restored = [];
-        for (const it of items) {
-          if (!it || !it.name) continue;
+        for (const k of firstKeys) {
           try {
-            const _ext = String(it.ext || (it.name.split('.').pop() || '')).toLowerCase();
-            const _src = {
-              id: 'src_' + Math.random().toString(36).slice(2, 9),
-              name: it.name,
-              displayName: autoPrettyName(it.name, it.headerTitle || ''),
-              headerTitle: it.headerTitle || '',
-              ext: _ext,
-              kind: it.kind || guessKindFromExt(_ext),
-              size: it.size || 0,
-              format: it.format || '캐시 복원',
-              encoding: it.encoding || '-',
-              status: 'ok',
-              error: null,
-              diagnostics: { hex: '', ascii: '', schema: null },
-              data: deserializeBookData(it.serializedData || it.data),
-              strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
-              verseCount: it.verseCount || 0,
-              hasHanja: !!it.hasHanja,
-            };
-            if (_ext === 'dct' || (_src.strongMap && _src.strongMap.size)) {
-              try { if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(_src); } catch (_) {}
-            }
-            _restored.push(_src);
+            const it = await getCachedFileByKey(k, sharedDb);
+            const _src = _hydrateCachedSource(it);
+            if (_src) _restored.push(_src);
           } catch (itemErr) {
-            console.warn('개별 캐시 항목 복원 건너뜀:', it.name, itemErr);
+            console.warn('개별 캐시 항목 복원 건너뜀:', k, itemErr);
           }
         }
-        if (!_restored.length) return false;
+        if (!_restored.length) {
+          // Final safety net: fallback to getAll() before giving up
+          const fallbackItems = await getCachedFiles(sharedDb);
+          for (const it of fallbackItems) {
+            try {
+              const _src = _hydrateCachedSource(it);
+              if (_src) _restored.push(_src);
+            } catch (_) {}
+          }
+          if (!_restored.length) return false;
+          state.sources = _restored;
+          deduplicateDisplayNames();
+          sortSourcesByPreference();
+          syncAfterLoad(true);
+          showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+          return true;
+        }
+        const savedSideSnap = state.savedSession ? {
+          sidePanelOpen: !!state.savedSession.sidePanelOpen,
+          sidePanes: Array.isArray(state.savedSession.sidePanes) ? state.savedSession.sidePanes.map(sp => ({ ...sp })) : []
+        } : null;
         state.sources = _restored;
         deduplicateDisplayNames();
         sortSourcesByPreference();
         syncAfterLoad(true);
-        showToast(isAuto ? `저장된 ${state.sources.length}개 파일로 바로 이어 열었어요.` : `저장된 ${state.sources.length}개 파일을 바로 열었어요.`, 'ok');
+        const totalCnt = firstKeys.length + bgKeys.length;
+        showToast(isAuto ? `저장된 ${totalCnt}개 파일을 빠르게 불러왔어요.` : `저장된 ${totalCnt}개 파일을 불러왔어요.`, 'ok');
+        if (bgKeys.length) {
+          _scheduleDeferredRestore(bgKeys, epoch, savedSideSnap);
+        }
         return true;
       } catch (err) {
         console.warn('캐시 복원 실패:', err);
         showToast('저장된 파일을 여는 중 문제가 생겼어요.', 'error');
         return false;
       } finally {
+        closeDbSafe(sharedDb);
         hideLoading();
       }
     }
@@ -9301,8 +9503,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     const _VERSE_HTML_CACHE_MAX = 2500;
+    const _COMMENTARY_HTML_CACHE_MAX = 1500;
     const _verseHtmlCache = new Map();
     const _strongHtmlCache = new Map();
+    const _commentaryHtmlCache = new Map();
 
     function _lruCacheGet(map, key) {
       if (!map.has(key)) return undefined;
@@ -10553,7 +10757,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (auto) {
         panesEl.style.gridTemplateColumns = '';
         panesEl.style.gridTemplateRows = '';
-        panes.forEach(p => { p.style.gridColumn = ''; p.style.gridRow = ''; });
+        panes.forEach(p => {
+          p.style.gridColumn = '';
+          p.style.gridRow = '';
+          p.style.width = '';
+          p.style.height = '';
+          p.style.minWidth = '';
+          p.style.minHeight = '';
+          p.style.flex = '';
+        });
         return;
       }
       const ms = ensureManualSizes();
@@ -10740,6 +10952,45 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
+    function rebalanceManualSizesForCurrentCounts(reason) {
+      if (isAutoPaneSize()) return;
+      const ms = ensureManualSizes();
+      const panesEl = $('panesContainer');
+      const byvEl = $('byverseContainer');
+      const mainIsByv = byvEl && !byvEl.classList.contains('hidden');
+      const countN = mainIsByv ? 1 : Math.max(1, Math.min(4, Number(state.compareCount) || 1));
+      const mainCols = mainIsByv ? 1 : ((state.layout === 'grid' && countN >= 3) ? 2 : (state.layout === 'vertical' ? countN : 1));
+      const openCount = Array.isArray(state.sidePanes) ? normalizeSidePanes(state.sidePanes).length : (state.sideSplit ? 2 : 1);
+      const isSideOpen = !!state.sidePanelOpen && openCount > 0;
+      const sideCols = isSideOpen ? ((state.sideSplitDir || 'horizontal') === 'horizontal' ? openCount : 1) : 0;
+
+      if (reason === 'main') {
+        ms.mainColRatios = [1, 1, 1, 1];
+        ms.mainRowRatios = [1, 1, 1, 1];
+        ms.gridColPct = 50;
+        ms.gridTopRowPct = 50;
+      } else if (reason === 'side') {
+        ms.sidePaneRatios = [1, 1, 1];
+        ms.sidePaneVRatios = [1, 1, 1];
+      }
+
+      if (isSideOpen && sideCols > 0) {
+        const totalCols = Math.max(1, mainCols + sideCols);
+        const rm = document.querySelector('.reader-main');
+        const totalW = rm ? rm.getBoundingClientRect().width : 0;
+        let idealSidePct = Math.round((sideCols / totalCols) * 1000) / 10;
+        if (totalW > 200) {
+          const minSidePct = Math.min(75, ((MIN_MANUAL_PANE_W * sideCols) / totalW) * 100);
+          const minMainPct = Math.min(75, ((MIN_MANUAL_PANE_W * mainCols) / totalW) * 100);
+          if (minSidePct + minMainPct <= 100) {
+            idealSidePct = Math.max(minSidePct, Math.min(100 - minMainPct, idealSidePct));
+          }
+        }
+        ms.sideWidthPct = Math.round(Math.max(15, Math.min(85, idealSidePct)) * 10) / 10;
+      }
+      saveSettings();
+    }
+
     function updateEqualColumnLayout() {
       const panesEl = $('panesContainer');
       const byvEl = $('byverseContainer');
@@ -10780,14 +11031,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         mainResizer.classList.toggle('is-row', isStackedBottom);
       }
       if (panesEl) {
+        panesEl.style.width = '';
+        panesEl.style.maxWidth = '';
         if (autoMode || !isStackedBottom) {
           panesEl.style.height = '';
         }
       }
       if (byvEl) {
+        byvEl.style.width = '';
+        byvEl.style.maxWidth = '';
         if (autoMode || !isStackedBottom) {
           byvEl.style.height = '';
         }
+      }
+      if (sideEl && autoMode) {
+        sideEl.style.width = '';
+        sideEl.style.maxWidth = '';
       }
       if (sideEl) {
         if (!autoMode && isSideOpen) {
@@ -10803,7 +11062,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (panesEl) { panesEl.style.flexGrow = '1'; panesEl.style.flexBasis = '0px'; panesEl.style.minHeight = `${MIN_MANUAL_PANE_H}px`; }
             if (byvEl) { byvEl.style.flexGrow = '1'; byvEl.style.flexBasis = '0px'; byvEl.style.minHeight = `${MIN_MANUAL_PANE_H}px`; }
           } else {
-            const wPct = Math.max(15, Math.min(85, ms.sideWidthPct));
+            const rm = document.querySelector('.reader-main');
+            const totalW = rm ? rm.getBoundingClientRect().width : 0;
+            let wPct = Math.max(15, Math.min(85, ms.sideWidthPct));
+            if (totalW > 200) {
+              const sideCols = (state.sideSplitDir || 'horizontal') === 'horizontal' ? Math.max(1, openCount) : 1;
+              const minSidePct = ((MIN_MANUAL_PANE_W * sideCols) / totalW) * 100;
+              const minMainPct = ((MIN_MANUAL_PANE_W * mainCols) / totalW) * 100;
+              if (minSidePct + minMainPct <= 100) {
+                wPct = Math.max(minSidePct, Math.min(100 - minMainPct, wPct));
+              } else {
+                wPct = (sideCols / (mainCols + sideCols)) * 100;
+              }
+            }
+            wPct = Math.round(wPct * 10) / 10;
             sideEl.style.flexGrow = '0';
             sideEl.style.flexShrink = '0';
             sideEl.style.flexBasis = `${wPct}%`;
@@ -11083,6 +11355,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       curPanes.push({ id: _makeSidePaneId(), kind, sourceId: picked ? picked.id : null });
       state.sidePanelOpen = true;
       state.sideSplit = curPanes.length >= 2;
+      rebalanceManualSizesForCurrentCounts('side');
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       persistSidePanesPrefs();
       renderSidePanel();
@@ -11324,9 +11597,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.sideSplit = false;
         const panelEl = $('sidePanel');
         if (panelEl) panelEl.classList.add('hidden');
+        rebalanceManualSizesForCurrentCounts('side');
         updateEqualColumnLayout();
       } else {
         state.sideSplit = panes.length >= 2;
+        rebalanceManualSizesForCurrentCounts('side');
         renderSidePanel();
       }
       if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
@@ -11657,11 +11932,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       else run();
     }
 
-    function renderSidePanel() {
+    let _lastSidePanelFullKey = '';
+
+    function renderSidePanel(opts = {}) {
       const panelEl = $('sidePanel');
       const wrapEl = $('sidePanesWrap');
       if (!panelEl || !wrapEl) return;
       if (!state.sidePanelOpen) {
+        _lastSidePanelFullKey = '';
         panelEl.classList.add('hidden');
         updateEqualColumnLayout();
         if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
@@ -11670,6 +11948,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       panelEl.classList.remove('hidden');
       const panes = ensureSidePanesInitialized();
       if (!panes.length) {
+        _lastSidePanelFullKey = '';
         state.sidePanelOpen = false;
         panelEl.classList.add('hidden');
         updateEqualColumnLayout();
@@ -11677,6 +11956,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
 
       const isHoriz = state.sideSplitDir !== 'vertical';
+      const _curTheme = (state.settings && state.settings.theme) || 'light';
+      const _curCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
+      const _srcSig = `${getSideSourcesForKind('cdb').length}:${getSideSourcesForKind('sdb').length}:${getSideSourcesForKind('dct').length}`;
+      const _fullKey = `${state.book}|${state.chapter}|${panes.map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}|${isHoriz ? 'h' : 'v'}|${isAutoPaneSize() ? 'a' : 'm'}|${_curTheme}|${_curCode}|${_srcSig}`;
+      if ((!opts || !opts.force) && _lastSidePanelFullKey === _fullKey && wrapEl.querySelectorAll('.side-pane-card').length === panes.length) {
+        updateEqualColumnLayout();
+        const _sv = state.selectedVerse || _lastSideSyncVerse;
+        if (_sv > 0) syncSidePanelToVerse(_sv, true);
+        if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
+        return;
+      }
       panelEl.classList.toggle('is-split-horizontal', isHoriz && panes.length >= 2);
       wrapEl.classList.toggle('dir-horizontal', isHoriz);
       wrapEl.classList.toggle('dir-vertical', !isHoriz);
@@ -11920,6 +12210,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
 
       _lastSidePanelChapterKey = `${state.book}|${state.chapter}|${(state.sidePanes || []).map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}`;
+      _lastSidePanelFullKey = _fullKey;
       updateEqualColumnLayout();
       if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
     }
@@ -15227,12 +15518,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         showToast(state.syncScroll ? '연동을 켰어요.' : '연동을 껐어요.');
         if (state.syncScroll && state.sidePanelOpen) syncSidePanelToVerse(state.selectedVerse || _lastSideSyncVerse, true);
       });
-      $('selectLayout').addEventListener('change', e => { state.layout = e.target.value; renderView(); saveSession(); });
+      $('selectLayout').addEventListener('change', e => {
+        state.layout = e.target.value;
+        rebalanceManualSizesForCurrentCounts('main');
+        renderView();
+        updateEqualColumnLayout();
+        saveSession();
+      });
       $('selectCols').addEventListener('change', e => {
         const n = +e.target.value;
         const docs = getValidSources('bdb');
         if (n > 1 && docs.length < 2) { showToast('2개 이상 보려면 파일을 더 불러와 주세요.'); e.target.value = '1'; return; }
-        state.compareCount = n; ensureCompareSlots(); renderToolbar(); renderView(); saveSession();
+        state.compareCount = n;
+        ensureCompareSlots();
+        rebalanceManualSizesForCurrentCounts('main');
+        renderToolbar();
+        renderView();
+        updateEqualColumnLayout();
+        saveSession();
       });
 
       $('btnFontDec').addEventListener('click', () => { state.settings.fontSize = Math.max(14, state.settings.fontSize - 1); saveSettings(); applySettings(); });
@@ -15249,7 +15552,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; isAppInstalledThisSession = true; syncInstallButtons(); showToast('B 뷰어가 앱으로 설치되었어요.', 'ok'); });
       syncInstallButtons();
       registerPwaServiceWorker();
-      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateToolbarOverflow(); positionMoreMenu(); });
+      window.addEventListener('resize', () => { if (state.settings.sidePanelPos === 'auto') syncSidePanelPos(); updateEqualColumnLayout(); updateToolbarOverflow(); positionMoreMenu(); });
       if (typeof ResizeObserver === 'function') {
         const _tbEl = document.querySelector('.reader-toolbar');
         if (_tbEl) new ResizeObserver(() => updateToolbarOverflow()).observe(_tbEl);
