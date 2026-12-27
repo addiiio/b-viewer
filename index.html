@@ -13156,26 +13156,73 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try { return obj == null ? fallback : JSON.parse(JSON.stringify(obj)); } catch (_) { return fallback; }
     }
 
+    function _sideKindLabel(kind) {
+      if (kind === 'cdb') return '주석';
+      if (kind === 'sdb') return '원어';
+      if (kind === 'dct') return '사전';
+      return kind || '';
+    }
+
+    function _resolveSourceIdWithFallback(id, name, displayName) {
+      const list = Array.isArray(state.sources) ? state.sources : [];
+      if (id && list.some(s => s && s.id === id)) return id;
+      if (name) {
+        const m = list.find(s => s && (s.name === name || s.fileName === name));
+        if (m) return m.id;
+      }
+      if (displayName) {
+        const m = list.find(s => s && String(s.displayName || '') === String(displayName));
+        if (m) return m.id;
+      }
+      return null;
+    }
+
     function _captureCurrentLayoutPreset(name) {
+      const panesNow = (Array.isArray(state.sidePanes) && state.sidePanes.length)
+        ? normalizeSidePanes(state.sidePanes)
+        : (state.sidePanelOpen && typeof ensureSidePanesInitialized === 'function' ? ensureSidePanesInitialized() : []);
+      const serializedSide = typeof serializeSidePanesForStorage === 'function'
+        ? serializeSidePanesForStorage(panesNow, state.sources)
+        : panesNow.map(p => ({ kind: p.kind, sourceId: p.sourceId || null }));
+
+      const srcById = new Map((state.sources || []).map(s => [s.id, s]));
+      const cIds = Array.isArray(state.compareIds) ? state.compareIds.slice(0, 4) : [];
+      const compareRefs = cIds.map(id => {
+        const src = srcById.get(id);
+        return {
+          id: id || '',
+          name: src ? String(src.name || src.fileName || '') : '',
+          displayName: src ? String(src.displayName || '') : ''
+        };
+      });
+
+      const rawManual = (state.settings && state.settings.manualSizes)
+        ? _deepCloneJson(state.settings.manualSizes, null)
+        : (typeof ensureManualSizes === 'function' ? _deepCloneJson(ensureManualSizes(), null) : null);
+
+      const isAuto = !(state.settings && state.settings.autoPaneSize === false);
+
       return {
         name: String(name || '').trim().slice(0, 28) || '프리셋',
         ts: Date.now(),
         layout: state.layout || 'vertical',
-        compareCount: state.compareCount || 1,
-        compareIds: Array.isArray(state.compareIds) ? state.compareIds.slice(0, 4) : [],
+        compareCount: Math.max(1, Math.min(4, Number(state.compareCount) || 1)),
+        compareIds: cIds,
+        compareRefs: compareRefs,
         syncScroll: !!state.syncScroll,
-        sidePanelOpen: !!state.sidePanelOpen,
-        sideTab: state.sideTab || 'cdb',
-        sideSourceId: state.sideSourceId || null,
-        sideSplit: !!state.sideSplit,
-        sideSplitDir: state.sideSplitDir || 'vertical',
+        sidePanelOpen: !!state.sidePanelOpen && panesNow.length > 0,
+        sidePanes: serializedSide,
+        sideTab: state.sideTab || (panesNow[0] && panesNow[0].kind) || 'cdb',
+        sideSourceId: state.sideSourceId || (panesNow[0] && panesNow[0].sourceId) || null,
+        sideSplit: panesNow.length > 1 ? true : !!state.sideSplit,
+        sideSplitDir: state.sideSplitDir || 'horizontal',
         sideScrollSync: state.sideScrollSync !== false,
-        sideTab2: state.sideTab2 || 'sdb',
-        sideSourceId2: state.sideSourceId2 || null,
+        sideTab2: state.sideTab2 || (panesNow[1] && panesNow[1].kind) || 'sdb',
+        sideSourceId2: state.sideSourceId2 || (panesNow[1] && panesNow[1].sourceId) || null,
         sidePanelPos: (state.settings && state.settings.sidePanelPos) || 'auto',
         sidePanelPrefs: _deepCloneJson(state.settings && state.settings.sidePanelPrefs, null),
-        autoPaneSize: !(state.settings && state.settings.autoPaneSize === false),
-        manualSizes: _deepCloneJson(state.settings && state.settings.manualSizes, null),
+        autoPaneSize: isAuto,
+        manualSizes: rawManual,
         theme: (state.settings && state.settings.theme) || 'light',
         customThemeColors: _deepCloneJson(state.customThemeColors, null)
       };
@@ -13185,7 +13232,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!p) return '비어 있음 · 현재 화면 구성을 저장할 수 있습니다.';
       const layoutLabel = p.layout === 'horizontal' ? '가로' : p.layout === 'grid' ? '격자(2×2)' : p.layout === 'byverse' ? '절별' : '세로';
       const themeLabel = THEME_LABELS[p.theme] || p.theme || '라이트';
-      const sideLabel = p.sidePanelOpen ? (p.sideSplit ? '보조 창 2개' : '보조 창 1개') : '보조 창 닫힘';
+      let sideLabel = '보조 창 닫힘';
+      if (p.sidePanelOpen) {
+        if (Array.isArray(p.sidePanes) && p.sidePanes.length) {
+          sideLabel = p.sidePanes.map(sp => _sideKindLabel(sp.kind)).filter(Boolean).join('·');
+        } else {
+          sideLabel = p.sideSplit ? '보조 창 2개' : _sideKindLabel(p.sideTab || 'cdb');
+        }
+        const posLbl = p.sidePanelPos === 'bottom' ? '아래' : (p.sidePanelPos === 'right' ? '옆' : '');
+        if (posLbl) sideLabel += `(${posLbl})`;
+      }
       const sizeLabel = p.autoPaneSize === false ? '수동 크기' : '자동 맞춤';
       return `${themeLabel} · ${layoutLabel} · 번역본 ${p.compareCount || 1}개 · ${sideLabel} · ${sizeLabel}`;
     }
@@ -13198,6 +13254,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function applyLayoutPreset(slotIdx) {
       const p = _layoutPresets[slotIdx];
       if (!p) return;
+
+      // 1) Theme & custom colors
       if (p.theme && THEME_LABELS[p.theme]) {
         state.settings.theme = p.theme;
       }
@@ -13205,39 +13263,116 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.customThemeColors = _deepCloneJson(p.customThemeColors, state.customThemeColors || {});
         if (typeof saveCustomThemeColors === 'function') saveCustomThemeColors();
       }
+
+      // 2) Main layout & translation panes (with id/name/displayName fallback)
       if (p.layout) state.layout = p.layout;
       if (p.compareCount >= 1 && p.compareCount <= 4) state.compareCount = p.compareCount;
-      if (Array.isArray(p.compareIds)) {
+      if (Array.isArray(p.compareRefs) && p.compareRefs.length) {
+        const resolved = p.compareRefs
+          .map(r => _resolveSourceIdWithFallback(r.id, r.name, r.displayName))
+          .filter(Boolean);
+        if (resolved.length) state.compareIds = resolved.slice(0, 4);
+      } else if (Array.isArray(p.compareIds)) {
         const validIds = p.compareIds.filter(_sourceExists);
         if (validIds.length) state.compareIds = validIds;
       }
       if (typeof p.syncScroll === 'boolean') state.syncScroll = p.syncScroll;
-      state.sidePanelOpen = !!p.sidePanelOpen;
-      if (p.sideTab) state.sideTab = p.sideTab;
-      if (p.sideSourceId && _sourceExists(p.sideSourceId)) state.sideSourceId = p.sideSourceId;
-      state.sideSplit = !!p.sideSplit;
+
+      // 3) Side panel prefs & state.sidePanes (supports cdb/sdb/dct + position + order)
+      if (p.sidePanelPos) state.settings.sidePanelPos = p.sidePanelPos;
       if (p.sideSplitDir) state.sideSplitDir = p.sideSplitDir;
       if (typeof p.sideScrollSync === 'boolean') state.sideScrollSync = p.sideScrollSync;
-      if (p.sideTab2) state.sideTab2 = p.sideTab2;
-      if (p.sideSourceId2 && _sourceExists(p.sideSourceId2)) state.sideSourceId2 = p.sideSourceId2;
-      if (p.sidePanelPos) state.settings.sidePanelPos = p.sidePanelPos;
       if (p.sidePanelPrefs && typeof p.sidePanelPrefs === 'object') {
         state.settings.sidePanelPrefs = _deepCloneJson(p.sidePanelPrefs, state.settings.sidePanelPrefs);
       }
-      state.settings.autoPaneSize = p.autoPaneSize !== false;
-      if (p.manualSizes && typeof p.manualSizes === 'object') {
-        state.settings.manualSizes = _deepCloneJson(p.manualSizes, state.settings.manualSizes);
+
+      if (p.sidePanelOpen) {
+        let restoredPanes = [];
+        if (Array.isArray(p.sidePanes) && p.sidePanes.length) {
+          if (typeof restoreSidePanesFromStorage === 'function') {
+            restoredPanes = restoreSidePanesFromStorage(p.sidePanes, state.sources);
+          }
+          if (!restoredPanes.length) {
+            // Fallback: match by kind/sourceId when sources are still loading or keys differ
+            restoredPanes = p.sidePanes
+              .filter(sp => sp && ['cdb', 'sdb', 'dct'].includes(sp.kind))
+              .map(sp => ({
+                id: _makeSidePaneId(),
+                kind: sp.kind,
+                sourceId: _resolveSourceIdWithFallback(sp.sourceId, sp.sourceKey, sp.displayName)
+              }));
+          }
+        } else {
+          // Legacy preset compatibility (v124-v126 without sidePanes array)
+          const k1 = p.sideTab || 'cdb';
+          const s1 = _resolveSourceIdWithFallback(p.sideSourceId, '', '');
+          restoredPanes.push({ id: _makeSidePaneId(), kind: k1, sourceId: s1 });
+          if (p.sideSplit && p.sideTab2 && p.sideTab2 !== k1) {
+            const s2 = _resolveSourceIdWithFallback(p.sideSourceId2, '', '');
+            restoredPanes.push({ id: _makeSidePaneId(), kind: p.sideTab2, sourceId: s2 });
+          }
+        }
+        state.sidePanes = normalizeSidePanes(restoredPanes);
+        state.sidePanelOpen = state.sidePanes.length > 0;
+        if (state.sidePanes[0]) {
+          state.sideTab = state.sidePanes[0].kind;
+          state.sideSourceId = state.sidePanes[0].sourceId || null;
+        }
+        if (state.sidePanes[1]) {
+          state.sideTab2 = state.sidePanes[1].kind;
+          state.sideSourceId2 = state.sidePanes[1].sourceId || null;
+          state.sideSplit = true;
+        } else {
+          state.sideSplit = false;
+        }
+        if (typeof persistSidePanesPrefs === 'function') persistSidePanesPrefs();
+      } else {
+        state.sidePanelOpen = false;
+        state.sideSplit = false;
       }
+
+      // 4) Auto/Manual pane sizing (strict order: do NOT call rebalanceManualSizesForCurrentCounts!)
+      const isAuto = p.autoPaneSize !== false;
+      state.settings.autoPaneSize = isAuto;
+      if (isAuto) {
+        if (typeof resetManualSizes === 'function') resetManualSizes();
+      } else {
+        if (p.manualSizes && typeof p.manualSizes === 'object') {
+          state.settings.manualSizes = _deepCloneJson(p.manualSizes, createDefaultManualSizes());
+        } else if (typeof ensureManualSizes === 'function') {
+          ensureManualSizes();
+        }
+      }
+      document.body.classList.toggle('manual-pane-resize', !isAuto);
+
+      // 5) Persist settings & sync UI controls
       if (typeof saveSettings === 'function') saveSettings();
       if (typeof applySettings === 'function') applySettings();
       const selTheme = $('selectTheme');
       if (selTheme) selTheme.value = state.settings.theme;
       const chkAuto = $('chkAutoPaneSize');
-      if (chkAuto) chkAuto.checked = state.settings.autoPaneSize !== false;
-      if (typeof rebalanceManualSizesForCurrentCounts === 'function') rebalanceManualSizesForCurrentCounts();
+      if (chkAuto) chkAuto.checked = isAuto;
+
+      // 6) Force full re-render of main panes + side panel + manual inline tracks
+      _lastSidePanelFullKey = '';
+      if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       if (typeof renderToolbar === 'function') renderToolbar();
       if (typeof renderView === 'function') renderView();
-      if (typeof renderSidePanel === 'function') renderSidePanel();
+      if (typeof renderSidePanel === 'function') renderSidePanel({ force: true });
+      if (typeof updateEqualColumnLayout === 'function') updateEqualColumnLayout();
+      if (!isAuto) {
+        const panesEl = $('panesContainer');
+        if (panesEl) {
+          if (typeof applyMainPaneManualTracks === 'function') applyMainPaneManualTracks(panesEl);
+          if (typeof applyGridManualRows === 'function') applyGridManualRows(panesEl);
+        }
+      }
+      if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
+      if (state.sidePanelOpen && typeof syncSidePanelToVerse === 'function') {
+        setTimeout(() => {
+          try { syncSidePanelToVerse(state.selectedVerse || 1, true); } catch (_) {}
+        }, 60);
+      }
       if (typeof saveSession === 'function') saveSession();
       closeModal('modalLayoutPresets');
       if (typeof showToast === 'function') showToast(`'${p.name || ('프리셋 ' + (slotIdx + 1))}' 구성을 적용했습니다.`);
