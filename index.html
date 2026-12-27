@@ -771,61 +771,72 @@
       overflow-y: auto;
     }
 
-    /* v111 Manual Pane Resize Handles (active only when autoPaneSize is OFF) */
+    /* v113 Manual Pane Resize Handles (thin 3px visible line + wide transparent hit area) */
     .pane-resizer {
-      flex: 0 0 8px;
+      flex: 0 0 3px;
       position: relative;
-      background: rgba(37, 99, 235, 0.08);
+      z-index: 24;
+      background: rgba(100, 116, 139, 0.22);
       pointer-events: auto !important;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
-      z-index: 24;
       transition: background-color 0.12s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     [data-theme="dark"] .pane-resizer {
-      background: rgba(148, 163, 184, 0.18);
+      background: rgba(148, 163, 184, 0.24);
     }
     .pane-resizer::after {
       content: '';
-      border-radius: 999px;
-      background: var(--accent);
-      opacity: 0.65;
-      transition: opacity 0.12s ease, background-color 0.12s ease;
+      position: absolute;
+      background: transparent;
+      z-index: 25;
+      pointer-events: auto;
     }
     .pane-resizer:hover,
     .pane-resizer.is-dragging {
-      background: var(--accent-soft);
-    }
-    .pane-resizer:hover::after,
-    .pane-resizer.is-dragging::after {
       background: var(--accent);
-      opacity: 0.9;
     }
     .pane-resizer.is-col {
       cursor: col-resize;
-      border-left: 1px solid var(--border-color);
-      border-right: 1px solid var(--border-color);
+      width: 3px;
+      height: auto;
     }
-    .pane-resizer.is-col::after { width: 3px; height: 28px; }
+    .pane-resizer.is-col::after {
+      top: 0;
+      bottom: 0;
+      left: -4px;
+      right: -4px;
+      cursor: col-resize;
+    }
     .pane-resizer.is-row {
       cursor: row-resize;
-      border-top: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
+      height: 3px;
+      width: auto;
     }
-    .pane-resizer.is-row::after { height: 3px; width: 36px; }
+    .pane-resizer.is-row::after {
+      left: 0;
+      right: 0;
+      top: -4px;
+      bottom: -4px;
+      cursor: row-resize;
+    }
     .pane-resizer.hidden { display: none !important; }
     .grid-row-resizer {
       grid-column: 1 / -1;
       grid-row: 3;
       width: 100%;
-      height: 8px;
+      height: 3px;
     }
+    .grid-col-resizer {
+      grid-column: 2;
+      grid-row: 2;
+      width: 3px;
+      height: 100%;
+    }
+    body.manual-pane-resize .panes-container.has-manual-tracks,
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer {
-      gap: 0;
+      gap: 0 !important;
     }
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="0"],
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"] {
@@ -838,7 +849,7 @@
     }
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"],
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="3"] {
-      border-left: 2px solid var(--border-color);
+      border-left: 0;
     }
     body.is-resizing-panes,
     body.is-resizing-panes * {
@@ -3372,7 +3383,10 @@
     }
     body.manual-pane-resize.side-pos-right .side-panel {
       width: auto;
+      height: 100% !important;
+      min-height: 0 !important;
       max-width: none !important;
+      max-height: none !important;
       min-width: 140px;
       border-left: 0 !important;
       border-top: 0 !important;
@@ -4566,6 +4580,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             state.sideSplit = cur.split;
             state.sideSplitDir = cur.splitDir || 'horizontal';
             state.sideScrollSync = cur.scrollSync !== false;
+          }
+          if (typeof p.autoPaneSize === 'boolean') state.settings.autoPaneSize = p.autoPaneSize;
+          if (p.manualSizes && typeof p.manualSizes === 'object') {
+            const m = p.manualSizes;
+            const normArr = (arr, len) => {
+              const out = [];
+              for (let i = 0; i < len; i++) {
+                const v = Array.isArray(arr) ? Number(arr[i]) : NaN;
+                out.push(Number.isFinite(v) && v > 0 ? v : 1);
+              }
+              return out;
+            };
+            state.settings.manualSizes = {
+              sideWidthPct: Number.isFinite(Number(m.sideWidthPct)) ? Math.max(15, Math.min(85, Number(m.sideWidthPct))) : 50,
+              sideHeightPct: Number.isFinite(Number(m.sideHeightPct)) ? Math.max(15, Math.min(80, Number(m.sideHeightPct))) : 42,
+              gridTopRowPct: Number.isFinite(Number(m.gridTopRowPct)) ? Math.max(15, Math.min(85, Number(m.gridTopRowPct))) : 50,
+              gridColPct: Number.isFinite(Number(m.gridColPct)) ? Math.max(15, Math.min(85, Number(m.gridColPct))) : 50,
+              sidePaneRatios: normArr(m.sidePaneRatios, 3),
+              sidePaneVRatios: normArr(m.sidePaneVRatios, 3),
+              mainColRatios: normArr(m.mainColRatios, 4),
+              mainRowRatios: normArr(m.mainRowRatios, 4)
+            };
           }
         }
       } catch (_) {}
@@ -10205,12 +10241,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         attachScrollSync(b, bodies);
       });
-      if (panesEl.classList.contains('layout-grid')) {
-        applyGridManualRows(panesEl);
-      } else {
-        panesEl.classList.remove('has-row-resizer');
-        panesEl.style.gridTemplateRows = '';
-      }
+      applyMainPaneManualTracks(panesEl);
       if (syncingFromDriver) {
         const _relScroll = () => { syncingFromDriver = false; };
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(_relScroll);
@@ -10449,16 +10480,37 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return !(state.settings && state.settings.autoPaneSize === false);
     }
 
+    function createDefaultManualSizes() {
+      return {
+        sideWidthPct: 50,
+        sideHeightPct: 42,
+        gridTopRowPct: 50,
+        gridColPct: 50,
+        sidePaneRatios: [1, 1, 1],
+        sidePaneVRatios: [1, 1, 1],
+        mainColRatios: [1, 1, 1, 1],
+        mainRowRatios: [1, 1, 1, 1]
+      };
+    }
+
+    function resetManualSizes() {
+      state.settings.manualSizes = createDefaultManualSizes();
+      return state.settings.manualSizes;
+    }
+
     function ensureManualSizes() {
       if (!state.settings.manualSizes || typeof state.settings.manualSizes !== 'object') {
-        state.settings.manualSizes = {};
+        state.settings.manualSizes = createDefaultManualSizes();
       }
       const ms = state.settings.manualSizes;
       if (!Number.isFinite(ms.sideWidthPct)) ms.sideWidthPct = 50;
       if (!Number.isFinite(ms.sideHeightPct)) ms.sideHeightPct = 42;
       if (!Number.isFinite(ms.gridTopRowPct)) ms.gridTopRowPct = 50;
-      if (!Array.isArray(ms.sidePaneRatios)) ms.sidePaneRatios = [1, 1, 1];
-      if (!Array.isArray(ms.sidePaneVRatios)) ms.sidePaneVRatios = [1, 1, 1];
+      if (!Number.isFinite(ms.gridColPct)) ms.gridColPct = 50;
+      if (!Array.isArray(ms.sidePaneRatios) || ms.sidePaneRatios.length < 3) ms.sidePaneRatios = [1, 1, 1];
+      if (!Array.isArray(ms.sidePaneVRatios) || ms.sidePaneVRatios.length < 3) ms.sidePaneVRatios = [1, 1, 1];
+      if (!Array.isArray(ms.mainColRatios) || ms.mainColRatios.length < 4) ms.mainColRatios = [1, 1, 1, 1];
+      if (!Array.isArray(ms.mainRowRatios) || ms.mainRowRatios.length < 4) ms.mainRowRatios = [1, 1, 1, 1];
       return ms;
     }
 
@@ -10492,39 +10544,171 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
-    function applyGridManualRows(panesEl) {
-      if (!panesEl || !panesEl.classList.contains('layout-grid')) return;
-      const ms = ensureManualSizes();
+    function applyMainPaneManualTracks(panesEl) {
+      if (!panesEl) return;
       const auto = isAutoPaneSize();
-      const existingHandle = panesEl.querySelector('.grid-row-resizer');
+      panesEl.querySelectorAll('.main-col-resizer, .main-row-resizer, .grid-col-resizer, .grid-row-resizer').forEach(el => el.remove());
+      panesEl.classList.remove('has-manual-tracks', 'has-row-resizer');
+      const panes = Array.from(panesEl.querySelectorAll(':scope > .pane'));
       if (auto) {
-        panesEl.classList.remove('has-row-resizer');
+        panesEl.style.gridTemplateColumns = '';
         panesEl.style.gridTemplateRows = '';
-        if (existingHandle) existingHandle.remove();
+        panes.forEach(p => { p.style.gridColumn = ''; p.style.gridRow = ''; });
         return;
       }
-      panesEl.classList.add('has-row-resizer');
-      const topPct = Math.max(15, Math.min(85, ms.gridTopRowPct));
-      panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${topPct}fr) 8px minmax(${MIN_MANUAL_PANE_H}px, ${100 - topPct}fr)`;
-      if (!existingHandle) {
-        const resizer = document.createElement('div');
-        resizer.className = 'pane-resizer is-row grid-row-resizer';
-        resizer.setAttribute('role', 'separator');
-        resizer.setAttribute('aria-label', '격자 위·아래 높이 조절');
-        resizer.title = '드래그해 격자 위·아래 높이를 조절합니다';
-        bindDragResizer(resizer, 'y', () => {
+      const ms = ensureManualSizes();
+      const count = panes.length;
+
+      if (panesEl.classList.contains('layout-grid') && count >= 3) {
+        panesEl.classList.add('has-manual-tracks', 'has-row-resizer');
+        const topPct = Math.max(15, Math.min(85, ms.gridTopRowPct));
+        const leftPct = Math.max(15, Math.min(85, ms.gridColPct));
+        panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${topPct}fr) 3px minmax(${MIN_MANUAL_PANE_H}px, ${100 - topPct}fr)`;
+        panesEl.style.gridTemplateColumns = `minmax(${MIN_MANUAL_PANE_W}px, ${leftPct}fr) 3px minmax(${MIN_MANUAL_PANE_W}px, ${100 - leftPct}fr)`;
+        panes.forEach((p, idx) => {
+          if (idx === 0) { p.style.gridColumn = '1'; p.style.gridRow = '2'; }
+          else if (idx === 1) { p.style.gridColumn = '3'; p.style.gridRow = '2'; }
+          else if (idx === 2) { p.style.gridColumn = count === 3 ? '1 / -1' : '1'; p.style.gridRow = '4'; }
+          else if (idx === 3) { p.style.gridColumn = '3'; p.style.gridRow = '4'; }
+        });
+
+        const rowResizer = document.createElement('div');
+        rowResizer.className = 'pane-resizer is-row grid-row-resizer';
+        rowResizer.setAttribute('role', 'separator');
+        rowResizer.setAttribute('aria-label', '격자 위·아래 높이 조절');
+        rowResizer.title = '드래그해 격자 위·아래 높이를 조절합니다';
+        bindDragResizer(rowResizer, 'y', () => {
           const bar = panesEl.querySelector('.pane-head.is-consolidated-bar');
           const barH = bar ? bar.getBoundingClientRect().height : 36;
-          const totalH = Math.max(200, panesEl.getBoundingClientRect().height - barH - 7);
+          const totalH = Math.max(200, panesEl.getBoundingClientRect().height - barH - 3);
           return { totalH, startPct: Math.max(15, Math.min(85, ms.gridTopRowPct)) };
         }, (deltaY, ctx) => {
           const minPct = Math.min(45, (MIN_MANUAL_PANE_H / ctx.totalH) * 100);
           const nextPct = Math.max(minPct, Math.min(100 - minPct, ctx.startPct + (deltaY / ctx.totalH) * 100));
           ms.gridTopRowPct = Math.round(nextPct * 10) / 10;
-          panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${ms.gridTopRowPct}fr) 8px minmax(${MIN_MANUAL_PANE_H}px, ${100 - ms.gridTopRowPct}fr)`;
+          panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${ms.gridTopRowPct}fr) 3px minmax(${MIN_MANUAL_PANE_H}px, ${100 - ms.gridTopRowPct}fr)`;
         });
-        panesEl.appendChild(resizer);
+        panesEl.appendChild(rowResizer);
+
+        const colResizer = document.createElement('div');
+        colResizer.className = 'pane-resizer is-col grid-col-resizer';
+        colResizer.style.gridColumn = '2';
+        colResizer.style.gridRow = count >= 4 ? '2 / 5' : '2';
+        colResizer.setAttribute('role', 'separator');
+        colResizer.setAttribute('aria-label', '격자 좌·우 폭 조절');
+        colResizer.title = '드래그해 격자 좌·우 폭을 조절합니다';
+        bindDragResizer(colResizer, 'x', () => {
+          const totalW = Math.max(300, panesEl.getBoundingClientRect().width - 3);
+          return { totalW, startPct: Math.max(15, Math.min(85, ms.gridColPct)) };
+        }, (deltaX, ctx) => {
+          const minPct = Math.min(45, (MIN_MANUAL_PANE_W / ctx.totalW) * 100);
+          const nextPct = Math.max(minPct, Math.min(100 - minPct, ctx.startPct + (deltaX / ctx.totalW) * 100));
+          ms.gridColPct = Math.round(nextPct * 10) / 10;
+          panesEl.style.gridTemplateColumns = `minmax(${MIN_MANUAL_PANE_W}px, ${ms.gridColPct}fr) 3px minmax(${MIN_MANUAL_PANE_W}px, ${100 - ms.gridColPct}fr)`;
+        });
+        panesEl.appendChild(colResizer);
+        return;
       }
+
+      if (panesEl.classList.contains('layout-vertical') && count >= 2) {
+        panesEl.classList.add('has-manual-tracks');
+        const buildCols = () => {
+          const parts = [];
+          for (let i = 0; i < count; i++) {
+            const rv = Number.isFinite(ms.mainColRatios[i]) && ms.mainColRatios[i] > 0 ? ms.mainColRatios[i] : 1;
+            if (i > 0) parts.push('3px');
+            parts.push(`minmax(${MIN_MANUAL_PANE_W}px, ${rv}fr)`);
+          }
+          return parts.join(' ');
+        };
+        panesEl.style.gridTemplateRows = 'minmax(0, 1fr)';
+        panesEl.style.gridTemplateColumns = buildCols();
+        panes.forEach((p, i) => { p.style.gridColumn = String(i * 2 + 1); p.style.gridRow = '1'; });
+        for (let i = 1; i < count; i++) {
+          const leftIdx = i - 1;
+          const rightIdx = i;
+          const h = document.createElement('div');
+          h.className = 'pane-resizer is-col main-col-resizer';
+          h.style.gridColumn = String(i * 2);
+          h.style.gridRow = '1';
+          h.setAttribute('role', 'separator');
+          h.setAttribute('aria-label', `${leftIdx + 1}·${rightIdx + 1}번 번역본 폭 조절`);
+          h.title = '드래그해 번역본 폭을 조절합니다';
+          bindDragResizer(h, 'x', () => {
+            const aRect = panes[leftIdx].getBoundingClientRect();
+            const bRect = panes[rightIdx].getBoundingClientRect();
+            return { startA: aRect.width, startB: bRect.width };
+          }, (deltaX, ctx) => {
+            const total = Math.max(MIN_MANUAL_PANE_W * 2, ctx.startA + ctx.startB);
+            const nextA = Math.max(MIN_MANUAL_PANE_W, Math.min(total - MIN_MANUAL_PANE_W, ctx.startA + deltaX));
+            const nextB = total - nextA;
+            panes.forEach((p, k) => {
+              if (k === leftIdx) ms.mainColRatios[k] = Math.round(nextA * 10) / 10;
+              else if (k === rightIdx) ms.mainColRatios[k] = Math.round(nextB * 10) / 10;
+              else if (!Number.isFinite(ms.mainColRatios[k]) || ms.mainColRatios[k] <= 0) {
+                ms.mainColRatios[k] = Math.round(Math.max(MIN_MANUAL_PANE_W, p.getBoundingClientRect().width) * 10) / 10;
+              }
+            });
+            panesEl.style.gridTemplateColumns = buildCols();
+          });
+          panesEl.appendChild(h);
+        }
+        return;
+      }
+
+      if (panesEl.classList.contains('layout-horizontal') && count >= 2) {
+        panesEl.classList.add('has-manual-tracks');
+        const buildRows = () => {
+          const parts = [];
+          for (let i = 0; i < count; i++) {
+            const rv = Number.isFinite(ms.mainRowRatios[i]) && ms.mainRowRatios[i] > 0 ? ms.mainRowRatios[i] : 1;
+            if (i > 0) parts.push('3px');
+            parts.push(`minmax(${MIN_MANUAL_PANE_H}px, ${rv}fr)`);
+          }
+          return parts.join(' ');
+        };
+        panesEl.style.gridTemplateColumns = 'minmax(0, 1fr)';
+        panesEl.style.gridTemplateRows = buildRows();
+        panes.forEach((p, i) => { p.style.gridRow = String(i * 2 + 1); p.style.gridColumn = '1'; });
+        for (let i = 1; i < count; i++) {
+          const topIdx = i - 1;
+          const botIdx = i;
+          const h = document.createElement('div');
+          h.className = 'pane-resizer is-row main-row-resizer';
+          h.style.gridRow = String(i * 2);
+          h.style.gridColumn = '1';
+          h.setAttribute('role', 'separator');
+          h.setAttribute('aria-label', `${topIdx + 1}·${botIdx + 1}번 번역본 높이 조절`);
+          h.title = '드래그해 번역본 높이를 조절합니다';
+          bindDragResizer(h, 'y', () => {
+            const aRect = panes[topIdx].getBoundingClientRect();
+            const bRect = panes[botIdx].getBoundingClientRect();
+            return { startA: aRect.height, startB: bRect.height };
+          }, (deltaY, ctx) => {
+            const total = Math.max(MIN_MANUAL_PANE_H * 2, ctx.startA + ctx.startB);
+            const nextA = Math.max(MIN_MANUAL_PANE_H, Math.min(total - MIN_MANUAL_PANE_H, ctx.startA + deltaY));
+            const nextB = total - nextA;
+            panes.forEach((p, k) => {
+              if (k === topIdx) ms.mainRowRatios[k] = Math.round(nextA * 10) / 10;
+              else if (k === botIdx) ms.mainRowRatios[k] = Math.round(nextB * 10) / 10;
+              else if (!Number.isFinite(ms.mainRowRatios[k]) || ms.mainRowRatios[k] <= 0) {
+                ms.mainRowRatios[k] = Math.round(Math.max(MIN_MANUAL_PANE_H, p.getBoundingClientRect().height) * 10) / 10;
+              }
+            });
+            panesEl.style.gridTemplateRows = buildRows();
+          });
+          panesEl.appendChild(h);
+        }
+        return;
+      }
+
+      panesEl.style.gridTemplateColumns = '';
+      panesEl.style.gridTemplateRows = '';
+      panes.forEach(p => { p.style.gridColumn = ''; p.style.gridRow = ''; });
+    }
+
+    function applyGridManualRows(panesEl) {
+      applyMainPaneManualTracks(panesEl);
     }
 
     function ensureMainSideResizerBound() {
@@ -10649,8 +10833,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (byvEl) { byvEl.style.minHeight = ''; byvEl.style.minWidth = ''; }
         }
       }
-      if (panesEl && panesEl.classList.contains('layout-grid')) {
-        applyGridManualRows(panesEl);
+      if (panesEl) {
+        applyMainPaneManualTracks(panesEl);
       }
     }
 
@@ -11356,7 +11540,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return;
       }
 
-      const syncTargetV = _lastSideSyncVerse || state.selectedVerse;
+      const syncTargetV = state.selectedVerse || _lastSideSyncVerse;
       Array.from(chMap.keys()).sort((a, b) => a - b).forEach(vk => {
         const isActive = !activeCode && vk === syncTargetV;
         html += `<div class="side-verse-card${isActive ? ' side-verse-active' : ''}" data-side-verse="${vk}"><div style="font-size:var(--ui-sm);font-weight:700;color:${isActive ? 'var(--accent-text)' : 'var(--text-secondary)'};margin-bottom:2px;">${bObj.abbr} ${state.chapter}:${vk}</div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(chMap.get(vk))}</div></div>`;
@@ -11507,7 +11691,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       const activeCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
       const failedDcts = getFailedDctSources();
-      const syncTargetV = _lastSideSyncVerse || state.selectedVerse;
+      const syncTargetV = state.selectedVerse || _lastSideSyncVerse;
       updateEqualColumnLayout();
 
       wrapEl.innerHTML = '';
@@ -15041,7 +15225,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         syncSyncButton();
         saveSession();
         showToast(state.syncScroll ? '연동을 켰어요.' : '연동을 껐어요.');
-        if (state.syncScroll && state.sidePanelOpen) syncSidePanelToVerse(_lastSideSyncVerse || state.selectedVerse, true);
+        if (state.syncScroll && state.sidePanelOpen) syncSidePanelToVerse(state.selectedVerse || _lastSideSyncVerse, true);
       });
       $('selectLayout').addEventListener('change', e => { state.layout = e.target.value; renderView(); saveSession(); });
       $('selectCols').addEventListener('change', e => {
@@ -15092,15 +15276,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _chkAutoPane = $('chkAutoPaneSize');
       if (_chkAutoPane) {
         _chkAutoPane.addEventListener('change', e => {
-          state.settings.autoPaneSize = !!e.target.checked;
+          const isAuto = !!e.target.checked;
+          state.settings.autoPaneSize = isAuto;
+          if (isAuto) {
+            resetManualSizes();
+          }
           saveSettings();
-          document.body.classList.toggle('manual-pane-resize', !state.settings.autoPaneSize);
+          document.body.classList.toggle('manual-pane-resize', !isAuto);
           updateEqualColumnLayout();
           renderSidePanel();
           renderView();
-          showToast(state.settings.autoPaneSize
-            ? '창 크기 자동 맞춤을 켰어요.'
-            : '경계선을 드래그해 창 폭·높이를 조절할 수 있어요.');
+          showToast(isAuto
+            ? '창 크기 자동 맞춤을 켰어요. 모든 창 비율을 원래대로 되돌렸어요.'
+            : '경계선을 드래그해 번역본과 보조 창 크기를 조절할 수 있어요.');
         });
       }
 
