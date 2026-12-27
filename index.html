@@ -771,6 +771,76 @@
       overflow-y: auto;
     }
 
+    /* v111 Manual Pane Resize Handles (active only when autoPaneSize is OFF) */
+    .pane-resizer {
+      flex: 0 0 7px;
+      position: relative;
+      background: var(--bg-subtle);
+      touch-action: none;
+      user-select: none;
+      z-index: 12;
+      transition: background-color 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pane-resizer::after {
+      content: '';
+      border-radius: 999px;
+      background: var(--text-muted);
+      opacity: 0.45;
+      transition: opacity 0.12s ease, background-color 0.12s ease;
+    }
+    .pane-resizer:hover,
+    .pane-resizer.is-dragging {
+      background: var(--accent-soft);
+    }
+    .pane-resizer:hover::after,
+    .pane-resizer.is-dragging::after {
+      background: var(--accent);
+      opacity: 0.9;
+    }
+    .pane-resizer.is-col {
+      cursor: col-resize;
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+    .pane-resizer.is-col::after { width: 3px; height: 28px; }
+    .pane-resizer.is-row {
+      cursor: row-resize;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .pane-resizer.is-row::after { height: 3px; width: 36px; }
+    .pane-resizer.hidden { display: none !important; }
+    .grid-row-resizer {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      width: 100%;
+      height: 7px;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer {
+      gap: 0;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="0"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"] {
+      grid-row: 2;
+      border-bottom: 0;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="2"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="3"] {
+      grid-row: 4;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="3"] {
+      border-left: 2px solid var(--border-color);
+    }
+    body.is-resizing-panes,
+    body.is-resizing-panes * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+
     .pane {
       display: flex;
       flex-direction: column;
@@ -3433,6 +3503,10 @@
                 <span>형광펜 보기</span>
                 <input id="chkShowHighlights" type="checkbox" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
               </label>
+              <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="켜면 본문·주석·원어·사전 폭과 높이가 자동으로 균등 분할됩니다. 끄면 경계선을 드래그해 직접 조절할 수 있어요.">
+                <span>창 크기 자동 맞춤</span>
+                <input id="chkAutoPaneSize" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;" />
+              </label>
               <button type="button" id="btnMenuHighlightConfig" class="menu-item">🖍️ 형광펜 설정</button>
               <div class="menu-divider"></div>
               <div class="font-setting-box" id="fontSettingBox">
@@ -3514,6 +3588,7 @@
       <div class="reader-main">
         <div id="panesContainer" class="panes-container layout-vertical cols-1"></div>
         <div id="byverseContainer" class="byverse-wrap hidden"></div>
+        <div id="mainSideResizer" class="pane-resizer pane-resizer-main is-col hidden" role="separator" aria-label="본문과 보조 창 크기 조절" title="드래그해 본문과 보조 창 크기를 조절합니다"></div>
 
         <aside id="sidePanel" class="side-panel hidden">
           <div id="sidePanesWrap" class="side-panes-wrap dir-horizontal"></div>
@@ -7283,6 +7358,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (chkAlwaysNotes) chkAlwaysNotes.checked = !!state.settings.alwaysShowNotes;
       const chkShowHl = $('chkShowHighlights');
       if (chkShowHl) chkShowHl.checked = state.settings.showHighlights !== false;
+      const chkAuto = $('chkAutoPaneSize');
+      const _isAutoPane = state.settings.autoPaneSize !== false;
+      if (chkAuto) chkAuto.checked = _isAutoPane;
+      document.body.classList.toggle('manual-pane-resize', !_isAutoPane);
       if (typeof applyToolbarLayout === 'function') applyToolbarLayout();
       const isBold = !!state.settings.boldText;
       document.body.classList.toggle('bold-body', isBold);
@@ -10106,6 +10185,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         attachScrollSync(b, bodies);
       });
+      if (panesEl.classList.contains('layout-grid')) {
+        applyGridManualRows(panesEl);
+      } else {
+        panesEl.classList.remove('has-row-resizer');
+        panesEl.style.gridTemplateRows = '';
+      }
       if (syncingFromDriver) {
         const _relScroll = () => { syncingFromDriver = false; };
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(_relScroll);
@@ -10337,6 +10422,120 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return { mainFlex: m, sideFlex: s, totalCols: m + s };
     }
 
+    const MIN_MANUAL_PANE_W = 140;
+    const MIN_MANUAL_PANE_H = 90;
+
+    function isAutoPaneSize() {
+      return !(state.settings && state.settings.autoPaneSize === false);
+    }
+
+    function ensureManualSizes() {
+      if (!state.settings.manualSizes || typeof state.settings.manualSizes !== 'object') {
+        state.settings.manualSizes = {};
+      }
+      const ms = state.settings.manualSizes;
+      if (!Number.isFinite(ms.sideWidthPct)) ms.sideWidthPct = 50;
+      if (!Number.isFinite(ms.sideHeightPct)) ms.sideHeightPct = 42;
+      if (!Number.isFinite(ms.gridTopRowPct)) ms.gridTopRowPct = 50;
+      if (!Array.isArray(ms.sidePaneRatios)) ms.sidePaneRatios = [1, 1, 1];
+      if (!Array.isArray(ms.sidePaneVRatios)) ms.sidePaneVRatios = [1, 1, 1];
+      return ms;
+    }
+
+    function bindDragResizer(handleEl, axis, onStart, onMove, onEnd) {
+      if (!handleEl) return;
+      handleEl.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        const startPos = axis === 'x' ? e.clientX : e.clientY;
+        const ctx = onStart ? onStart(e) : {};
+        handleEl.classList.add('is-dragging');
+        document.body.classList.add('is-resizing-panes');
+        try { if (typeof handleEl.setPointerCapture === 'function') handleEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+        const handleMove = ev => {
+          const curPos = axis === 'x' ? ev.clientX : ev.clientY;
+          if (onMove) onMove(curPos - startPos, ctx, ev);
+        };
+        const handleUp = () => {
+          handleEl.classList.remove('is-dragging');
+          document.body.classList.remove('is-resizing-panes');
+          window.removeEventListener('pointermove', handleMove);
+          window.removeEventListener('pointerup', handleUp);
+          window.removeEventListener('pointercancel', handleUp);
+          if (onEnd) onEnd(ctx);
+          saveSettings();
+        };
+        window.addEventListener('pointermove', handleMove, { passive: true });
+        window.addEventListener('pointerup', handleUp);
+        window.addEventListener('pointercancel', handleUp);
+      });
+    }
+
+    function applyGridManualRows(panesEl) {
+      if (!panesEl || !panesEl.classList.contains('layout-grid')) return;
+      const ms = ensureManualSizes();
+      const auto = isAutoPaneSize();
+      const existingHandle = panesEl.querySelector('.grid-row-resizer');
+      if (auto) {
+        panesEl.classList.remove('has-row-resizer');
+        panesEl.style.gridTemplateRows = '';
+        if (existingHandle) existingHandle.remove();
+        return;
+      }
+      panesEl.classList.add('has-row-resizer');
+      const topPct = Math.max(15, Math.min(85, ms.gridTopRowPct));
+      panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${topPct}fr) 7px minmax(${MIN_MANUAL_PANE_H}px, ${100 - topPct}fr)`;
+      if (!existingHandle) {
+        const resizer = document.createElement('div');
+        resizer.className = 'pane-resizer is-row grid-row-resizer';
+        resizer.setAttribute('role', 'separator');
+        resizer.setAttribute('aria-label', '격자 위·아래 높이 조절');
+        resizer.title = '드래그해 격자 위·아래 높이를 조절합니다';
+        bindDragResizer(resizer, 'y', () => {
+          const bar = panesEl.querySelector('.pane-head.is-consolidated-bar');
+          const barH = bar ? bar.getBoundingClientRect().height : 36;
+          const totalH = Math.max(200, panesEl.getBoundingClientRect().height - barH - 7);
+          return { totalH, startPct: Math.max(15, Math.min(85, ms.gridTopRowPct)) };
+        }, (deltaY, ctx) => {
+          const minPct = Math.min(45, (MIN_MANUAL_PANE_H / ctx.totalH) * 100);
+          const nextPct = Math.max(minPct, Math.min(100 - minPct, ctx.startPct + (deltaY / ctx.totalH) * 100));
+          ms.gridTopRowPct = Math.round(nextPct * 10) / 10;
+          panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${ms.gridTopRowPct}fr) 7px minmax(${MIN_MANUAL_PANE_H}px, ${100 - ms.gridTopRowPct}fr)`;
+        });
+        panesEl.appendChild(resizer);
+      }
+    }
+
+    function ensureMainSideResizerBound() {
+      const resizer = $('mainSideResizer');
+      if (!resizer || resizer.getAttribute('data-bound') === '1') return;
+      resizer.setAttribute('data-bound', '1');
+      bindDragResizer(resizer, 'x', () => {
+        const rm = document.querySelector('.reader-main');
+        const isBottom = document.body.classList.contains('side-pos-bottom');
+        const ms = ensureManualSizes();
+        const rect = rm ? rm.getBoundingClientRect() : { width: 1000, height: 700 };
+        return { isBottom, totalW: Math.max(300, rect.width - 7), totalH: Math.max(200, rect.height - 7), startW: ms.sideWidthPct, startH: ms.sideHeightPct };
+      }, (deltaX, ctx, ev) => {
+        const ms = ensureManualSizes();
+        if (ctx.isBottom) {
+          const rm = document.querySelector('.reader-main');
+          const rRect = rm ? rm.getBoundingClientRect() : { bottom: window.innerHeight };
+          const rawSideH = rRect.bottom - ev.clientY;
+          const clampedSideH = Math.max(MIN_MANUAL_PANE_H, Math.min(ctx.totalH - MIN_MANUAL_PANE_H, rawSideH));
+          ms.sideHeightPct = Math.round((clampedSideH / ctx.totalH) * 1000) / 10;
+        } else {
+          const rm = document.querySelector('.reader-main');
+          const rRect = rm ? rm.getBoundingClientRect() : { right: window.innerWidth };
+          const rawSideW = rRect.right - ev.clientX;
+          const clampedSideW = Math.max(MIN_MANUAL_PANE_W, Math.min(ctx.totalW - MIN_MANUAL_PANE_W, rawSideW));
+          ms.sideWidthPct = Math.round((clampedSideW / ctx.totalW) * 1000) / 10;
+        }
+        updateEqualColumnLayout();
+      });
+    }
+
     function updateEqualColumnLayout() {
       const panesEl = $('panesContainer');
       const byvEl = $('byverseContainer');
@@ -10367,16 +10566,70 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         byvEl.style.flexShrink = '1';
         byvEl.style.flexBasis = '0px';
       }
+      const autoMode = isAutoPaneSize();
+      const mainResizer = $('mainSideResizer');
+      if (mainResizer) {
+        ensureMainSideResizerBound();
+        mainResizer.classList.toggle('hidden', autoMode || !isSideOpen);
+        mainResizer.classList.toggle('is-col', !isStackedBottom);
+        mainResizer.classList.toggle('is-row', isStackedBottom);
+      }
+      if (panesEl) {
+        if (autoMode || !isStackedBottom) {
+          panesEl.style.height = '';
+        }
+      }
+      if (byvEl) {
+        if (autoMode || !isStackedBottom) {
+          byvEl.style.height = '';
+        }
+      }
       if (sideEl) {
-        if (isStackedBottom) {
+        if (!autoMode && isSideOpen) {
+          const ms = ensureManualSizes();
+          if (isStackedBottom) {
+            const hPct = Math.max(15, Math.min(80, ms.sideHeightPct));
+            sideEl.style.flexGrow = '0';
+            sideEl.style.flexShrink = '0';
+            sideEl.style.flexBasis = `${hPct}%`;
+            sideEl.style.height = `${hPct}%`;
+            sideEl.style.minHeight = `${MIN_MANUAL_PANE_H}px`;
+            sideEl.style.minWidth = '';
+            if (panesEl) { panesEl.style.flexGrow = '1'; panesEl.style.flexBasis = '0px'; panesEl.style.minHeight = `${MIN_MANUAL_PANE_H}px`; }
+            if (byvEl) { byvEl.style.flexGrow = '1'; byvEl.style.flexBasis = '0px'; byvEl.style.minHeight = `${MIN_MANUAL_PANE_H}px`; }
+          } else {
+            const wPct = Math.max(15, Math.min(85, ms.sideWidthPct));
+            sideEl.style.flexGrow = '0';
+            sideEl.style.flexShrink = '0';
+            sideEl.style.flexBasis = `${wPct}%`;
+            sideEl.style.height = '';
+            sideEl.style.minWidth = `${MIN_MANUAL_PANE_W}px`;
+            sideEl.style.minHeight = '';
+            if (panesEl) { panesEl.style.flexGrow = '1'; panesEl.style.flexBasis = '0px'; panesEl.style.minWidth = `${MIN_MANUAL_PANE_W}px`; panesEl.style.minHeight = ''; }
+            if (byvEl) { byvEl.style.flexGrow = '1'; byvEl.style.flexBasis = '0px'; byvEl.style.minWidth = `${MIN_MANUAL_PANE_W}px`; byvEl.style.minHeight = ''; }
+          }
+        } else if (isStackedBottom) {
           sideEl.style.flexGrow = '';
           sideEl.style.flexShrink = '';
           sideEl.style.flexBasis = '';
+          sideEl.style.height = '';
+          sideEl.style.minHeight = '';
+          sideEl.style.minWidth = '';
+          if (panesEl) { panesEl.style.minHeight = ''; panesEl.style.minWidth = ''; }
+          if (byvEl) { byvEl.style.minHeight = ''; byvEl.style.minWidth = ''; }
         } else {
           sideEl.style.flexGrow = String(ratios.sideFlex || 1);
           sideEl.style.flexShrink = '1';
           sideEl.style.flexBasis = '0px';
+          sideEl.style.height = '';
+          sideEl.style.minHeight = '';
+          sideEl.style.minWidth = '';
+          if (panesEl) { panesEl.style.minHeight = ''; panesEl.style.minWidth = ''; }
+          if (byvEl) { byvEl.style.minHeight = ''; byvEl.style.minWidth = ''; }
         }
+      }
+      if (panesEl && panesEl.classList.contains('layout-grid')) {
+        applyGridManualRows(panesEl);
       }
     }
 
@@ -11319,6 +11572,52 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         body.setAttribute('data-pane-body-idx', String(idx));
 
         card.append(head, body);
+        if (idx > 0 && !isAutoPaneSize()) {
+          const spRes = document.createElement('div');
+          spRes.className = 'pane-resizer side-pane-resizer ' + (isHoriz ? 'is-col' : 'is-row');
+          spRes.setAttribute('role', 'separator');
+          spRes.setAttribute('aria-label', isHoriz ? '보조 창 좌·우 폭 조절' : '보조 창 위·아래 높이 조절');
+          const leftIdx = idx - 1;
+          const rightIdx = idx;
+          bindDragResizer(spRes, isHoriz ? 'x' : 'y', () => {
+            const cards = Array.from(wrapEl.querySelectorAll('.side-pane-card'));
+            const aEl = cards[leftIdx];
+            const bEl = cards[rightIdx];
+            const aRect = aEl ? aEl.getBoundingClientRect() : { width: 200, height: 200 };
+            const bRect = bEl ? bEl.getBoundingClientRect() : { width: 200, height: 200 };
+            return {
+              aEl, bEl,
+              startA: isHoriz ? aRect.width : aRect.height,
+              startB: isHoriz ? bRect.width : bRect.height
+            };
+          }, (delta, ctx) => {
+            const minSz = isHoriz ? MIN_MANUAL_PANE_W : MIN_MANUAL_PANE_H;
+            const total = Math.max(minSz * 2, ctx.startA + ctx.startB);
+            const nextA = Math.max(minSz, Math.min(total - minSz, ctx.startA + delta));
+            const nextB = total - nextA;
+            const ms = ensureManualSizes();
+            const arr = isHoriz ? ms.sidePaneRatios : ms.sidePaneVRatios;
+            arr[leftIdx] = Math.round(nextA * 10) / 10;
+            arr[rightIdx] = Math.round(nextB * 10) / 10;
+            if (ctx.aEl) { ctx.aEl.style.flexGrow = String(arr[leftIdx]); ctx.aEl.style.flexBasis = '0px'; }
+            if (ctx.bEl) { ctx.bEl.style.flexGrow = String(arr[rightIdx]); ctx.bEl.style.flexBasis = '0px'; }
+          });
+          wrapEl.appendChild(spRes);
+        }
+        if (!isAutoPaneSize()) {
+          const ms = ensureManualSizes();
+          const arr = isHoriz ? ms.sidePaneRatios : ms.sidePaneVRatios;
+          const rVal = Number.isFinite(arr[idx]) && arr[idx] > 0 ? arr[idx] : 1;
+          card.style.flexGrow = String(rVal);
+          card.style.flexBasis = '0px';
+          if (isHoriz) card.style.minWidth = `${MIN_MANUAL_PANE_W}px`;
+          else card.style.minHeight = `${MIN_MANUAL_PANE_H}px`;
+        } else {
+          card.style.flexGrow = '';
+          card.style.flexBasis = '';
+          card.style.minWidth = '';
+          card.style.minHeight = '';
+        }
         wrapEl.appendChild(card);
 
         const list = getSideSourcesForKind(pane.kind);
@@ -14768,6 +15067,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const b = $(id);
         if (b) b.addEventListener('click', () => { toggleSidePaneKind(kind); b.blur(); });
       });
+
+      const _chkAutoPane = $('chkAutoPaneSize');
+      if (_chkAutoPane) {
+        _chkAutoPane.addEventListener('change', e => {
+          state.settings.autoPaneSize = !!e.target.checked;
+          saveSettings();
+          document.body.classList.toggle('manual-pane-resize', !state.settings.autoPaneSize);
+          updateEqualColumnLayout();
+          renderSidePanel();
+          renderView();
+          showToast(state.settings.autoPaneSize
+            ? '창 크기 자동 맞춤을 켰어요.'
+            : '경계선을 드래그해 창 폭·높이를 조절할 수 있어요.');
+        });
+      }
 
       const _chkShowHl = $('chkShowHighlights');
       if (_chkShowHl) {
