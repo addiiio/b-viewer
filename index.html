@@ -896,6 +896,147 @@
       flex-shrink: 0;
       white-space: nowrap;
     }
+    /* v123 Favorites & Recent History Modal */
+    .favrec-current-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      margin-bottom: 12px;
+    }
+    .favrec-current-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .favrec-ref-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: clamp(12px, 1vw, 13.5px);
+      white-space: nowrap;
+    }
+    .favrec-label-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: clamp(12.5px, 1vw, 13.5px);
+      font-family: inherit;
+    }
+    .favrec-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .favrec-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .favrec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: min(46vh, 360px);
+      overflow-y: auto;
+    }
+    .favrec-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .favrec-item:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+    .favrec-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .favrec-item-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .favrec-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .favrec-item-ref {
+      font-weight: 800;
+      font-size: clamp(12.5px, 1vw, 14px);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .favrec-item-label {
+      font-size: clamp(11.5px, 0.95vw, 12.5px);
+      color: var(--accent);
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .favrec-item-preview {
+      font-size: clamp(11.5px, 0.95vw, 12.5px);
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .favrec-item-del {
+      flex: 0 0 auto;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .favrec-item-del:hover {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+    .favrec-empty {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: clamp(12.5px, 1vw, 13.5px);
+      border: 1px dashed var(--border-color);
+      border-radius: 8px;
+    }
+    .more-side-toggle-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
     /* v118 Help Modal */
     .help-tabs {
       display: flex;
@@ -3620,6 +3761,11 @@
                 <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전</button>
               </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
+              <button type="button" id="btnMenuFavoritesRecent" class="menu-item">⭐ 즐겨찾기 · 최근 기록</button>
+              <div class="more-side-toggle-row" role="group" aria-label="방문 기록 뒤로/앞으로 이동">
+                <button type="button" id="btnMenuNavBack" class="more-side-toggle-btn" title="이전 구절로 이동 (Alt+←)" disabled>← 뒤로</button>
+                <button type="button" id="btnMenuNavForward" class="more-side-toggle-btn" title="다음 구절로 이동 (Alt+→)" disabled>앞으로 →</button>
+              </div>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
           <button type="button" id="btnMenuHelp" class="menu-item">❓ 도움말 (사용 방법)</button>
@@ -4199,7 +4345,7 @@
         <section class="help-panel active" data-help-panel="start">
           <h3 class="help-sec-title">시작하기 및 앱 설치</h3>
           <ul class="help-list">
-            <li><strong>PC에서 열기 (폴더 열기)</strong>: <span class="help-kbd">더보기 → 파일 · 데이터 설정</span>에서 <strong>다른 폴더 열기</strong>를 눌러 기존 프로그램의 데이터 폴더(<span class="help-kbd">.bdb</span>·<span class="help-kbd">.cdb</span>·<span class="help-kbd">.sdb</span>·<span class="help-kbd">.dct</span>)를 그대로 선택하면 됩니다.</li>
+            <li><strong>PC에서 열기 (폴더 열기)</strong>: <span class="help-kbd">더보기 → 파일 · 데이터 설정</span>에서 <strong>다른 폴더 열기</strong>를 눌러 기존 프로그램의 데이터 폴더를 그대로 선택하면 됩니다.</li>
             <li><strong>태블릿 · 모바일에서 열기 (ZIP 파일 열기)</strong>: 기존 데이터 폴더를 <strong>무압축 ZIP 파일</strong>로 묶어 두고, <strong>ZIP 파일 열기</strong>로 선택해 사용하세요. <em>(압축을 걸지 않고 묶어야 빠르게 열리고 오류 없이 불러옵니다.)</em></li>
             <li><strong>공유받은 메모 받기</strong>: 다른 사람에게 받은 메모 공유 파일(<span class="help-kbd">.zip</span>)은 압축을 풀지 말고, <strong>그대로 앱 화면에 끌어다 놓으면</strong> 바로 가져올 수 있습니다.</li>
             <li><strong>불러온 파일 확인 · 비우기</strong>: 같은 메뉴에서 현재 불러온 파일 정보를 확인하거나, 기기에 저장된 파일을 비우고 새로 불러올 수 있습니다.</li>
@@ -4214,6 +4360,8 @@
             <li><strong>권 · 장 선택</strong>: 상단 위치 버튼을 눌러 구약/신약, 권, 장을 빠르게 고르거나 양옆 화살표 버튼으로 이전·다음 장으로 이동합니다.</li>
             <li><strong>절 선택</strong>: 본문 절을 클릭하면 현재 절로 표시되며, <strong>연동</strong>이 켜져 있으면 옆 주석·원어 창이 함께 맞춰집니다(본문 스크롤 위치는 그대로 유지됩니다).</li>
             <li><strong>방향키 이동</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 이동하고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 이동합니다.</li>
+            <li><strong>뒤로 · 앞으로</strong>: <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키 또는 <span class="help-kbd">더보기 → 뒤로 · 앞으로</span> 버튼으로 방금 지나온 구절을 오갈 수 있습니다.</li>
+            <li><strong>즐겨찾기 · 최근 기록</strong>: <span class="help-kbd">더보기 → 즐겨찾기 · 최근 기록</span>에서 현재 구절을 즐겨찾기에 추가·해제하거나 최근 본 구절 목록으로 바로 이동할 수 있습니다.</li>
           </ul>
         </section>
 
@@ -4263,6 +4411,7 @@
           <ul class="help-list">
             <li><span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> : 한 절씩 위·아래 이동 (보조 창 연동)</li>
             <li><span class="help-kbd">←</span> / <span class="help-kbd">→</span> : 이전 장 / 다음 장 이동</li>
+            <li><span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> : 최근 본 구절 뒤로 / 앞으로 이동</li>
             <li><span class="help-kbd">Ctrl+F</span> / <span class="help-kbd">Cmd+F</span> / <span class="help-kbd">Ctrl+K</span> : 찾기 열기</li>
             <li><span class="help-kbd">Ctrl+M</span> (Mac: <span class="help-kbd">Control+M</span>) : 선택 절 메모 열기</li>
             <li><span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span> : 형광펜 실행 취소 / 복원</li>
@@ -4281,6 +4430,47 @@
       </div>
       <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalHelp">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalFavoritesRecent" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalFavoritesRecentTitle">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <div id="modalFavoritesRecentTitle" class="modal-title">⭐ 즐겨찾기 · 최근 기록</div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalFavoritesRecent" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:72vh;">
+        <div class="help-tabs" role="tablist" aria-label="즐겨찾기 및 최근 기록 탭">
+          <button type="button" class="help-tab active" data-favrec-tab="favorites" role="tab" aria-selected="true">즐겨찾기</button>
+          <button type="button" class="help-tab" data-favrec-tab="recent" role="tab" aria-selected="false">최근 본 구절</button>
+        </div>
+        <section class="help-panel active" data-favrec-panel="favorites">
+          <div class="favrec-current-card">
+            <div class="favrec-current-top">
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                <span style="font-size:clamp(12px,1vw,13px);color:var(--text-secondary);">현재 구절</span>
+                <span id="favCurrentRefBadge" class="favrec-ref-badge">-</span>
+              </div>
+              <button type="button" id="btnToggleCurrentFav" class="btn btn-primary btn-sm">즐겨찾기 추가</button>
+            </div>
+            <input id="inpFavLabel" type="text" class="favrec-label-input" maxlength="40" placeholder="짧은 메모나 이름 (선택, 최대 40자)" />
+          </div>
+          <div id="favList" class="favrec-list"></div>
+        </section>
+        <section class="help-panel" data-favrec-panel="recent">
+          <div class="favrec-toolbar">
+            <div class="favrec-nav-group">
+              <button type="button" id="btnFavRecBack" class="btn btn-soft btn-sm" disabled>← 뒤로</button>
+              <button type="button" id="btnFavRecForward" class="btn btn-soft btn-sm" disabled>앞으로 →</button>
+            </div>
+            <button type="button" id="btnClearRecent" class="btn btn-ghost btn-xs">전체 비우기</button>
+          </div>
+          <div id="recentList" class="favrec-list"></div>
+        </section>
+      </div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalFavoritesRecent">닫기</button>
       </div>
     </div>
   </div>
@@ -4649,6 +4839,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const NOTES_IDB_BACKUP_KEY = 'notesBackup';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
     const STORAGE_KEY_NAMES = 'b_viewer_custom_names_v1';
+    const STORAGE_KEY_FAVORITES = 'b_viewer_favorites_v1';
+    const STORAGE_KEY_RECENT_HISTORY = 'b_viewer_recent_history_v1';
+    const NAV_HISTORY_MAX = 40;
+    let _navHistory = [];
+    let _navHistoryIndex = -1;
+    let _navIsHistoryJump = false;
+    let _recentPassages = [];
+    let _favoritesList = [];
+
     const SQLJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
 
     const state = {
@@ -12431,14 +12630,390 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     // ------------------------------------------------------------------
     // Navigation & Scoped Search
     // ------------------------------------------------------------------
+    function _getVersePreviewText(bookId, ch, v) {
+      try {
+        if (state.book === bookId && state.chapter === ch) {
+          const el = document.querySelector(`.verse-row[data-verse="${v}"] .verse-text, [data-verse="${v}"] .verse-text`);
+          if (el && el.textContent) {
+            return el.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
+          }
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function _formatPassageRef(bookId, ch, v) {
+      const bObj = BOOK_MAP_BY_ID.get(bookId);
+      if (!bObj) return '';
+      return `${bObj.abbr} ${ch}:${v}`;
+    }
+
+    function _loadFavRecStorage() {
+      try {
+        const rawFav = localStorage.getItem(STORAGE_KEY_FAVORITES);
+        if (rawFav) {
+          const parsed = JSON.parse(rawFav);
+          if (Array.isArray(parsed)) {
+            _favoritesList = parsed.filter(it => it && BOOK_MAP_BY_ID.has(it.book) && it.ch >= 1 && it.v >= 1);
+          }
+        }
+      } catch (_) { _favoritesList = []; }
+      try {
+        const rawRec = localStorage.getItem(STORAGE_KEY_RECENT_HISTORY);
+        if (rawRec) {
+          const parsed = JSON.parse(rawRec);
+          if (Array.isArray(parsed)) {
+            _recentPassages = parsed
+              .filter(it => it && BOOK_MAP_BY_ID.has(it.book) && it.ch >= 1 && it.v >= 1)
+              .slice(0, NAV_HISTORY_MAX);
+          }
+        }
+      } catch (_) { _recentPassages = []; }
+    }
+
+    function _saveFavoritesStorage() {
+      try { localStorage.setItem(STORAGE_KEY_FAVORITES, JSON.stringify(_favoritesList)); } catch (_) {}
+    }
+
+    function _saveRecentStorage() {
+      try { localStorage.setItem(STORAGE_KEY_RECENT_HISTORY, JSON.stringify(_recentPassages.slice(0, NAV_HISTORY_MAX))); } catch (_) {}
+    }
+
+    function _pushRecentEntry(bookId, ch, v, preview) {
+      if (!BOOK_MAP_BY_ID.has(bookId)) return;
+      const entry = {
+        book: bookId,
+        ch: ch,
+        v: v,
+        preview: String(preview || '').slice(0, 80),
+        ts: Date.now()
+      };
+      _recentPassages = _recentPassages.filter(it => !(it.book === bookId && it.ch === ch && it.v === v));
+      _recentPassages.unshift(entry);
+      if (_recentPassages.length > NAV_HISTORY_MAX) _recentPassages.length = NAV_HISTORY_MAX;
+      _saveRecentStorage();
+    }
+
+    function _recordNavHistoryTransition(prevLoc, nextLoc) {
+      if (_navIsHistoryJump) return;
+      if (!nextLoc || !BOOK_MAP_BY_ID.has(nextLoc.book)) return;
+      const sameAsPrev = prevLoc && prevLoc.book === nextLoc.book && prevLoc.ch === nextLoc.ch && prevLoc.v === nextLoc.v;
+      if (sameAsPrev) return;
+
+      if (_navHistory.length === 0 && prevLoc && BOOK_MAP_BY_ID.has(prevLoc.book)) {
+        _navHistory.push({
+          book: prevLoc.book,
+          ch: prevLoc.ch,
+          v: prevLoc.v,
+          preview: _getVersePreviewText(prevLoc.book, prevLoc.ch, prevLoc.v),
+          ts: Date.now()
+        });
+        _navHistoryIndex = 0;
+        _pushRecentEntry(prevLoc.book, prevLoc.ch, prevLoc.v, _navHistory[0].preview);
+      }
+
+      if (_navHistoryIndex < _navHistory.length - 1) {
+        _navHistory = _navHistory.slice(0, _navHistoryIndex + 1);
+      }
+      const cur = _navHistory[_navHistoryIndex];
+      if (!cur || cur.book !== nextLoc.book || cur.ch !== nextLoc.ch || cur.v !== nextLoc.v) {
+        _navHistory.push({
+          book: nextLoc.book,
+          ch: nextLoc.ch,
+          v: nextLoc.v,
+          preview: '',
+          ts: Date.now()
+        });
+        if (_navHistory.length > NAV_HISTORY_MAX) {
+          _navHistory.shift();
+        }
+        _navHistoryIndex = _navHistory.length - 1;
+      }
+      _pushRecentEntry(nextLoc.book, nextLoc.ch, nextLoc.v, '');
+      updateNavHistoryButtons();
+    }
+
+    function updateNavHistoryButtons() {
+      const canBack = _navHistoryIndex > 0;
+      const canFwd = _navHistoryIndex >= 0 && _navHistoryIndex < _navHistory.length - 1;
+      ['btnMenuNavBack', 'btnFavRecBack'].forEach(id => {
+        const el = $(id);
+        if (el) el.disabled = !canBack;
+      });
+      ['btnMenuNavForward', 'btnFavRecForward'].forEach(id => {
+        const el = $(id);
+        if (el) el.disabled = !canFwd;
+      });
+    }
+
+    function navigateHistoryStep(delta) {
+      if (!delta) return false;
+      const targetIdx = _navHistoryIndex + delta;
+      if (targetIdx < 0 || targetIdx >= _navHistory.length) return false;
+      const target = _navHistory[targetIdx];
+      if (!target || !BOOK_MAP_BY_ID.has(target.book)) return false;
+      _navHistoryIndex = targetIdx;
+      _navIsHistoryJump = true;
+      try {
+        navigateTo(target.book, target.ch, target.v);
+      } finally {
+        _navIsHistoryJump = false;
+      }
+      updateNavHistoryButtons();
+      renderFavoritesRecentModal();
+      return true;
+    }
+
+    function _updateCurrentHistoryPreviewLater(bookId, ch, v) {
+      setTimeout(() => {
+        const txt = _getVersePreviewText(bookId, ch, v);
+        if (!txt) return;
+        let changed = false;
+        const hItem = _navHistory[_navHistoryIndex];
+        if (hItem && hItem.book === bookId && hItem.ch === ch && hItem.v === v && !hItem.preview) {
+          hItem.preview = txt;
+        }
+        const rItem = _recentPassages.find(it => it.book === bookId && it.ch === ch && it.v === v);
+        if (rItem && !rItem.preview) {
+          rItem.preview = txt;
+          changed = true;
+        }
+        if (changed) _saveRecentStorage();
+      }, 140);
+    }
+
+    function renderFavoritesRecentModal() {
+      const refBadge = $('favCurrentRefBadge');
+      const btnToggle = $('btnToggleCurrentFav');
+      const inpLabel = $('inpFavLabel');
+      const curRef = _formatPassageRef(state.book, state.chapter, state.selectedVerse);
+      if (refBadge) refBadge.textContent = curRef || '-';
+
+      const existingFav = _favoritesList.find(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
+      if (btnToggle) {
+        btnToggle.textContent = existingFav ? '즐겨찾기 해제' : '즐겨찾기 추가';
+        btnToggle.classList.toggle('btn-primary', !existingFav);
+        btnToggle.classList.toggle('btn-soft', !!existingFav);
+      }
+      if (inpLabel && document.activeElement !== inpLabel) {
+        inpLabel.value = existingFav ? (existingFav.label || '') : '';
+      }
+
+      const favListEl = $('favList');
+      if (favListEl) {
+        favListEl.innerHTML = '';
+        if (!_favoritesList.length) {
+          const empty = document.createElement('div');
+          empty.className = 'favrec-empty';
+          empty.textContent = '아직 저장한 즐겨찾기가 없습니다. 위에서 현재 구절을 추가해 보세요.';
+          favListEl.appendChild(empty);
+        } else {
+          _favoritesList.forEach(item => {
+            const row = document.createElement('div');
+            const isCur = item.book === state.book && item.ch === state.chapter && item.v === state.selectedVerse;
+            row.className = 'favrec-item' + (isCur ? ' active' : '');
+            const body = document.createElement('div');
+            body.className = 'favrec-item-body';
+            const head = document.createElement('div');
+            head.className = 'favrec-item-head';
+            const refSpan = document.createElement('span');
+            refSpan.className = 'favrec-item-ref';
+            refSpan.textContent = _formatPassageRef(item.book, item.ch, item.v);
+            head.appendChild(refSpan);
+            if (item.label) {
+              const lblSpan = document.createElement('span');
+              lblSpan.className = 'favrec-item-label';
+              lblSpan.textContent = item.label;
+              head.appendChild(lblSpan);
+            }
+            body.appendChild(head);
+            if (item.preview) {
+              const prev = document.createElement('div');
+              prev.className = 'favrec-item-preview';
+              prev.textContent = item.preview;
+              body.appendChild(prev);
+            }
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'favrec-item-del';
+            delBtn.title = '즐겨찾기 삭제';
+            delBtn.setAttribute('aria-label', '즐겨찾기 삭제');
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', e => {
+              e.stopPropagation();
+              _favoritesList = _favoritesList.filter(it => !(it.book === item.book && it.ch === item.ch && it.v === item.v));
+              _saveFavoritesStorage();
+              renderFavoritesRecentModal();
+            });
+            row.addEventListener('click', () => {
+              closeModal('modalFavoritesRecent');
+              navigateTo(item.book, item.ch, item.v);
+            });
+            row.appendChild(body);
+            row.appendChild(delBtn);
+            favListEl.appendChild(row);
+          });
+        }
+      }
+
+      const recListEl = $('recentList');
+      if (recListEl) {
+        recListEl.innerHTML = '';
+        if (!_recentPassages.length) {
+          const empty = document.createElement('div');
+          empty.className = 'favrec-empty';
+          empty.textContent = '최근 본 구절 기록이 아직 없습니다.';
+          recListEl.appendChild(empty);
+        } else {
+          _recentPassages.forEach(item => {
+            const row = document.createElement('div');
+            const isCur = item.book === state.book && item.ch === state.chapter && item.v === state.selectedVerse;
+            row.className = 'favrec-item' + (isCur ? ' active' : '');
+            const body = document.createElement('div');
+            body.className = 'favrec-item-body';
+            const head = document.createElement('div');
+            head.className = 'favrec-item-head';
+            const refSpan = document.createElement('span');
+            refSpan.className = 'favrec-item-ref';
+            refSpan.textContent = _formatPassageRef(item.book, item.ch, item.v);
+            head.appendChild(refSpan);
+            body.appendChild(head);
+            if (item.preview) {
+              const prev = document.createElement('div');
+              prev.className = 'favrec-item-preview';
+              prev.textContent = item.preview;
+              body.appendChild(prev);
+            }
+            row.addEventListener('click', () => {
+              closeModal('modalFavoritesRecent');
+              navigateTo(item.book, item.ch, item.v);
+            });
+            row.appendChild(body);
+            recListEl.appendChild(row);
+          });
+        }
+      }
+      updateNavHistoryButtons();
+    }
+
+    function openFavoritesRecentModal(initialTab) {
+      const m = $('moreMenu');
+      if (m) m.classList.add('hidden');
+      const targetTab = initialTab || 'favorites';
+      document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(btn => {
+        const active = btn.getAttribute('data-favrec-tab') === targetTab;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('#modalFavoritesRecent [data-favrec-panel]').forEach(panel => {
+        panel.classList.toggle('active', panel.getAttribute('data-favrec-panel') === targetTab);
+      });
+      renderFavoritesRecentModal();
+      openModal('modalFavoritesRecent');
+    }
+
+    function initFavoritesRecentUI() {
+      _loadFavRecStorage();
+      updateNavHistoryButtons();
+
+      const btnMenuFavRec = $('btnMenuFavoritesRecent');
+      if (btnMenuFavRec) {
+        btnMenuFavRec.addEventListener('click', () => openFavoritesRecentModal('favorites'));
+      }
+      const btnMenuBack = $('btnMenuNavBack');
+      if (btnMenuBack) {
+        btnMenuBack.addEventListener('click', () => {
+          const m = $('moreMenu');
+          if (m) m.classList.add('hidden');
+          navigateHistoryStep(-1);
+        });
+      }
+      const btnMenuFwd = $('btnMenuNavForward');
+      if (btnMenuFwd) {
+        btnMenuFwd.addEventListener('click', () => {
+          const m = $('moreMenu');
+          if (m) m.classList.add('hidden');
+          navigateHistoryStep(1);
+        });
+      }
+      const btnModalBack = $('btnFavRecBack');
+      if (btnModalBack) btnModalBack.addEventListener('click', () => navigateHistoryStep(-1));
+      const btnModalFwd = $('btnFavRecForward');
+      if (btnModalFwd) btnModalFwd.addEventListener('click', () => navigateHistoryStep(1));
+
+      const btnClearRec = $('btnClearRecent');
+      if (btnClearRec) {
+        btnClearRec.addEventListener('click', () => {
+          _recentPassages = [];
+          _saveRecentStorage();
+          renderFavoritesRecentModal();
+          showToast('최근 본 구절 기록을 비웠습니다.');
+        });
+      }
+
+      const btnToggleCur = $('btnToggleCurrentFav');
+      if (btnToggleCur) {
+        btnToggleCur.addEventListener('click', () => {
+          const existingIdx = _favoritesList.findIndex(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
+          if (existingIdx >= 0) {
+            _favoritesList.splice(existingIdx, 1);
+            showToast('즐겨찾기에서 해제했습니다.');
+          } else {
+            const lbl = (($('inpFavLabel') && $('inpFavLabel').value) || '').trim().slice(0, 40);
+            _favoritesList.unshift({
+              book: state.book,
+              ch: state.chapter,
+              v: state.selectedVerse,
+              label: lbl,
+              preview: _getVersePreviewText(state.book, state.chapter, state.selectedVerse),
+              ts: Date.now()
+            });
+            showToast('즐겨찾기에 추가했습니다.');
+          }
+          _saveFavoritesStorage();
+          renderFavoritesRecentModal();
+        });
+      }
+
+      const inpFavLabel = $('inpFavLabel');
+      if (inpFavLabel) {
+        inpFavLabel.addEventListener('input', () => {
+          const existing = _favoritesList.find(it => it.book === state.book && it.ch === state.chapter && it.v === state.selectedVerse);
+          if (existing) {
+            existing.label = inpFavLabel.value.trim().slice(0, 40);
+            _saveFavoritesStorage();
+          }
+        });
+      }
+
+      document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.getAttribute('data-favrec-tab');
+          document.querySelectorAll('#modalFavoritesRecent [data-favrec-tab]').forEach(b => {
+            const on = b === tabBtn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          document.querySelectorAll('#modalFavoritesRecent [data-favrec-panel]').forEach(p => {
+            p.classList.toggle('active', p.getAttribute('data-favrec-panel') === target);
+          });
+        });
+      });
+    }
+
     function navigateTo(bookId, ch, v = 1) {
       const bObj = BOOK_MAP_BY_ID.get(bookId); if (!bObj) return;
+      const prevLoc = (state.book && state.chapter) ? { book: state.book, ch: state.chapter, v: state.selectedVerse || 1 } : null;
+      const nextCh = Math.max(1, Math.min(bObj.ch, ch));
+      const nextV = Math.max(1, v || 1);
+      _recordNavHistoryTransition(prevLoc, { book: bookId, ch: nextCh, v: nextV });
       state.book = bookId;
-      state.chapter = Math.max(1, Math.min(bObj.ch, ch));
-      state.selectedVerse = Math.max(1, v || 1);
+      state.chapter = nextCh;
+      state.selectedVerse = nextV;
       clearAllTempSnapPadding();
       renderToolbar(); renderView(); renderSidePanel(); saveSession();
       setTimeout(() => scrollAllToVerse(state.selectedVerse, true), 60);
+      _updateCurrentHistoryPreviewLater(bookId, nextCh, nextV);
     }
 
     function stepChapter(delta) {
@@ -15884,6 +16459,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           showToast('형광펜 설정을 기본값으로 되돌렸어요.');
         });
       }
+      initFavoritesRecentUI();
       const _btnHelp = $('btnMenuHelp');
       if (_btnHelp) {
         _btnHelp.addEventListener('click', () => {
@@ -16115,11 +16691,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
         const hasMenuOpen = (moreEl && !moreEl.classList.contains('hidden')) || (ctxEl && !ctxEl.classList.contains('hidden'));
+        if (!typing && !hasModalOpen && !hasMenuOpen && e.altKey && !e.ctrlKey && !e.metaKey && state.view === 'reader') {
+          if (e.key === 'ArrowLeft') { if (navigateHistoryStep(-1)) e.preventDefault(); return; }
+          if (e.key === 'ArrowRight') { if (navigateHistoryStep(1)) e.preventDefault(); return; }
+        }
         if (!typing && !hasModalOpen && !hasMenuOpen && !e.ctrlKey && !e.metaKey && !e.altKey && state.view === 'reader') {
           if (e.key === 'ArrowLeft') stepChapter(-1);
           else if (e.key === 'ArrowRight') stepChapter(1);
