@@ -4833,7 +4833,7 @@
         <section class="help-panel" data-help-panel="notes">
           <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유</h3>
           <ul class="help-list">
-            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그한 뒤 바로 우클릭해 부분 형광펜·복사 메뉴를 열 수 있습니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
+            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 부분 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
             <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜이 자동 저장되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 폴더를 연결하지 않아도 이 기기 안에서 임시로 사용할 수 있습니다.</li>
             <li><strong>공유 & 휴지통</strong>: <span class="help-kbd">.zip</span>으로 메모와 첨부 이미지를 내보내기·가져오기할 수 있으며, 삭제한 메모는 휴지통에 <strong>30일</strong> 동안 보관된 뒤 정리됩니다.</li>
@@ -7306,10 +7306,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // Determine the containing column / scroll area
       let scope = null;
-      const refEl = (anchorEl && typeof anchorEl.closest === 'function')
-        ? anchorEl
-        : (range.startContainer && range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer?.parentElement);
-      if (refEl && typeof refEl.closest === 'function') {
+      const rangeStartEl = range.startContainer && range.startContainer.nodeType === 1
+        ? range.startContainer
+        : range.startContainer?.parentElement;
+      const candidates = [anchorEl, rangeStartEl].filter(el => el && typeof el.closest === 'function');
+      for (const refEl of candidates) {
         const byvRow = refEl.closest('.byverse-row');
         if (byvRow) {
           const colIdx = byvRow.getAttribute('data-col-idx');
@@ -7317,11 +7318,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (byv) {
             const colBodies = Array.from(byv.querySelectorAll(`.byverse-row[data-col-idx="${colIdx}"] .verse-text`));
             scope = { bodies: colBodies };
+            break;
           }
         } else {
           const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane');
           if (paneBody) {
             scope = { bodies: Array.from(paneBody.querySelectorAll('.verse-text')) };
+            break;
           }
         }
       }
@@ -11022,19 +11025,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return snap;
     }
 
-    function openVerseContextMenu(e, doc, v, bObj, paneIdx = 0) {
+    let _suppressCtxCloseUntil = 0;
+    let _dragStartedInReader = false;
+    let _isPointerDownInReader = false;
+    let _lastTouchEndTs = 0;
+    let _touchSelPopupTimer = null;
+
+    function openVerseContextMenu(e, doc, v, bObj, paneIdx = 0, opts = {}) {
+      const fromDrag = !!(opts && opts.fromDrag);
       const targetEl = e && e.target;
       const targetNodeEl = targetEl && typeof targetEl.closest === 'function' ? targetEl : targetEl?.parentElement;
-      if (targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box'))) {
+      if (!fromDrag && targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box'))) {
         return;
       }
-      e.preventDefault();
-      e.stopPropagation();
+      if (!fromDrag && e) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+      }
       const menu = $('verseContextMenu');
       if (!menu) return;
 
       // Preserve drag selection even if browser collapsed it on right-click mousedown
-      let activeSnap = snapshotActiveVerseSelection();
+      let activeSnap = (opts && opts.snap) ? opts.snap : snapshotActiveVerseSelection();
       if (!activeSnap || activeSnap.colIdx !== paneIdx) {
         const cachedSnap = getFreshRightClickSelSnap(paneIdx);
         if (cachedSnap) {
@@ -11046,7 +11058,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const selText = samePaneSel ? activeSnap.text : '';
       const activeRange = samePaneSel ? activeSnap.range : null;
 
-      const anchorEl = (e.currentTarget && typeof e.currentTarget.closest === 'function')
+      const anchorEl = (e && e.currentTarget && typeof e.currentTarget.closest === 'function')
         ? e.currentTarget
         : (activeSnap && activeSnap.colEl) || targetNodeEl;
       const markEl = targetNodeEl ? targetNodeEl.closest('mark.verse-hl-mark') : null;
@@ -11058,7 +11070,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const crossSegs = (!clickedTextHl && samePaneSel)
         ? captureCrossVerseSelectionSegments(anchorEl, activeRange)
         : [];
-      const verseBodyContainer = (e.currentTarget && typeof e.currentTarget.querySelector === 'function')
+      const verseBodyContainer = (e && e.currentTarget && typeof e.currentTarget.querySelector === 'function')
         ? e.currentTarget.querySelector('.verse-text')
         : null;
       const selInfo = (!clickedTextHl && samePaneSel && !crossSegs.length && verseBodyContainer)
@@ -11225,17 +11237,66 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       menu.style.top = '0px';
       menu.classList.remove('hidden');
       const rect = menu.getBoundingClientRect ? menu.getBoundingClientRect() : { width: 190, height: 150 };
-      const pos = clampContextMenuPos(
-        e.clientX || 0, e.clientY || 0,
-        rect.width || 190, rect.height || 150,
-        window.innerWidth || 1280, window.innerHeight || 720
-      );
+      const menuW = rect.width || 190;
+      const menuH = rect.height || 150;
+      const vw = window.innerWidth || 1280;
+      const vh = window.innerHeight || 720;
+      let anchorX = (e && Number.isFinite(e.clientX)) ? e.clientX : 0;
+      let anchorY = (e && Number.isFinite(e.clientY)) ? e.clientY : 0;
+      if (fromDrag && activeRange && typeof activeRange.getBoundingClientRect === 'function') {
+        const clientRects = (typeof activeRange.getClientRects === 'function')
+          ? Array.from(activeRange.getClientRects()).filter(r => r && (r.width > 0 || r.height > 0))
+          : [];
+        const firstRect = clientRects.length ? clientRects[0] : activeRange.getBoundingClientRect();
+        const lastRect = clientRects.length ? clientRects[clientRects.length - 1] : firstRect;
+        if (lastRect && (lastRect.width > 0 || lastRect.height > 0)) {
+          anchorX = (e && Number.isFinite(e.clientX) && e.clientX > 0)
+            ? Math.min(e.clientX, Math.max(lastRect.left, lastRect.right - 16))
+            : lastRect.left;
+          const belowY = lastRect.bottom + 8;
+          const aboveY = firstRect.top - menuH - 8;
+          anchorY = (belowY + menuH <= vh - 8 || aboveY < 8) ? belowY : aboveY;
+        }
+      }
+      const pos = clampContextMenuPos(anchorX, anchorY, menuW, menuH, vw, vh);
       menu.style.left = pos.left + 'px';
       menu.style.top = pos.top + 'px';
+      if (fromDrag) {
+        _suppressCtxCloseUntil = Date.now() + 360;
+      }
       if (activeRange) {
         const liveSel = window.getSelection ? window.getSelection() : null;
         if (!liveSel || liveSel.isCollapsed) restoreVerseSelectionRange(activeRange);
       }
+    }
+
+    function resolveDocForSelectionSnap(snap) {
+      if (!snap || !snap.colEl) return null;
+      const docId = snap.colEl.getAttribute('data-doc-id') || '';
+      if (docId) {
+        const byId = (state.sources || []).find(s => s && s.id === docId);
+        if (byId) return byId;
+      }
+      const docs = getValidSources('bdb');
+      if (!docs.length) return null;
+      if (state.compareCount > 1 && Array.isArray(state.compareIds) && state.compareIds[snap.colIdx]) {
+        const bySlot = docs.find(d => d.id === state.compareIds[snap.colIdx]);
+        if (bySlot) return bySlot;
+      }
+      return docs.find(d => d.id === state.primaryDocId) || docs[0] || null;
+    }
+
+    function openVerseContextMenuFromDragSelection(ev = null) {
+      if (document.body.classList.contains('is-resizing-panes')) return false;
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return false;
+      const snap = snapshotActiveVerseSelection();
+      if (!snap || !snap.text) return false;
+      const doc = resolveDocForSelectionSnap(snap);
+      if (!doc) return false;
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const v = snap.startVerse > 0 ? snap.startVerse : (state.selectedVerse || 1);
+      openVerseContextMenu(ev, doc, v, bObj, snap.colIdx, { fromDrag: true, snap });
+      return true;
     }
 
     function clearSelectingCol() {
@@ -11301,6 +11362,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             const row = document.createElement('div');
             row.className = `byverse-row pane-${(idx % MAX_COMPARE_PANES) + 1}`;
             row.setAttribute('data-col-idx', String(idx));
+            row.setAttribute('data-doc-id', String(doc.id || ''));
             row.addEventListener('mousedown', e => {
               if (e.button === 0) byvEl.setAttribute('data-selecting-col', String(idx));
             });
@@ -11403,6 +11465,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const pane = document.createElement('div');
         pane.className = `pane pane-${(idx % MAX_COMPARE_PANES) + 1}`;
         pane.setAttribute('data-col-idx', String(idx));
+        pane.setAttribute('data-doc-id', String(doc.id || ''));
         pane.addEventListener('mousedown', e => {
           if (e.button === 0) panesEl.setAttribute('data-selecting-col', String(idx));
         });
@@ -16888,7 +16951,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
         if (!el || !el.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
-        if (!el || !el.closest('#verseContextMenu')) closeVerseContextMenu();
+        if ((!el || !el.closest('#verseContextMenu')) && Date.now() >= _suppressCtxCloseUntil) closeVerseContextMenu();
       });
       document.addEventListener('mousedown', e => {
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
@@ -16898,9 +16961,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           else _rightClickSelSnap = null;
           return;
         }
-        if (e.button === 0 && (!el || !el.closest('#verseContextMenu'))) {
-          _rightClickSelSnap = null;
-          closeVerseContextMenu();
+        if (e.button === 0) {
+          if (!el || !el.closest('#verseContextMenu')) {
+            _rightClickSelSnap = null;
+            _suppressCtxCloseUntil = 0;
+            closeVerseContextMenu();
+          }
+          const inReaderText = !!(el && el.closest('#panesContainer, #byverseContainer') &&
+            !el.closest('#verseContextMenu, .inline-note-box, .pane-head, .pane-resizer, button, select, input, textarea, [contenteditable="true"], .strong-code, .note-badge-btn'));
+          _dragStartedInReader = inReaderText;
+          _isPointerDownInReader = inReaderText;
         }
       }, true);
       const _ctxMenuEl = $('verseContextMenu');
@@ -16910,9 +16980,44 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           e.stopPropagation();
         });
       }
-      window.addEventListener('mouseup', clearSelectingCol);
-      window.addEventListener('dragend', clearSelectingCol);
-      window.addEventListener('blur', clearSelectingCol);
+      window.addEventListener('mouseup', e => {
+        clearSelectingCol();
+        const wasReaderDrag = _dragStartedInReader;
+        _dragStartedInReader = false;
+        _isPointerDownInReader = false;
+        if (wasReaderDrag && e && e.button === 0) {
+          if (!openVerseContextMenuFromDragSelection(e)) {
+            setTimeout(() => { openVerseContextMenuFromDragSelection(e); }, 20);
+          }
+        }
+      });
+      window.addEventListener('dragend', () => { _dragStartedInReader = false; _isPointerDownInReader = false; clearSelectingCol(); });
+      window.addEventListener('blur', () => { _dragStartedInReader = false; _isPointerDownInReader = false; clearSelectingCol(); });
+      document.addEventListener('touchstart', e => {
+        const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
+        if (!el || !el.closest('#verseContextMenu')) {
+          _isPointerDownInReader = !!(el && el.closest('#panesContainer, #byverseContainer'));
+        }
+      }, { passive: true });
+      document.addEventListener('touchend', () => {
+        _isPointerDownInReader = false;
+        _lastTouchEndTs = Date.now();
+        if (_touchSelPopupTimer) clearTimeout(_touchSelPopupTimer);
+        _touchSelPopupTimer = setTimeout(() => {
+          _touchSelPopupTimer = null;
+          openVerseContextMenuFromDragSelection(null);
+        }, 260);
+      }, { passive: true });
+      document.addEventListener('selectionchange', () => {
+        if (_isPointerDownInReader) return;
+        const isCoarse = (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) || (Date.now() - _lastTouchEndTs < 2500);
+        if (!isCoarse) return;
+        if (_touchSelPopupTimer) clearTimeout(_touchSelPopupTimer);
+        _touchSelPopupTimer = setTimeout(() => {
+          _touchSelPopupTimer = null;
+          if (!_isPointerDownInReader) openVerseContextMenuFromDragSelection(null);
+        }, 260);
+      });
       window.addEventListener('resize', closeVerseContextMenu);
       window.addEventListener('scroll', () => { closeVerseContextMenu(); hideNoteHoverPreviewImmediate(); }, true);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') hideNoteHoverPreviewImmediate(); });
