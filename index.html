@@ -1688,14 +1688,13 @@
     }
     .ctx-menu.hidden { display: none; }
     .ctx-menu.is-hl-only {
-      min-width: 0;
-      padding: 6px 7px;
+      min-width: 150px;
+      padding: 6px;
       border-radius: 12px;
     }
     .ctx-menu.is-hl-only .ctx-hl-section {
-      border-bottom: 0;
-      margin-bottom: 0;
-      padding: 0;
+      padding: 2px 2px 6px;
+      margin-bottom: 3px;
     }
     .verse-item.has-verse-hl,
     .byverse-card.has-verse-hl {
@@ -4843,7 +4842,7 @@
         <section class="help-panel" data-help-panel="notes">
           <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유</h3>
           <ul class="help-list">
-            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
+            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
             <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜이 자동 저장되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 폴더를 연결하지 않아도 이 기기 안에서 임시로 사용할 수 있습니다.</li>
             <li><strong>공유 & 휴지통</strong>: <span class="help-kbd">.zip</span>으로 메모와 첨부 이미지를 내보내기·가져오기할 수 있으며, 삭제한 메모는 휴지통에 <strong>30일</strong> 동안 보관된 뒤 정리됩니다.</li>
@@ -7510,9 +7509,77 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       state.deletedHighlightIds[hlId] = delAfter;
       pushHighlightHistory([{ type: 'text', id: hlId, before, after: null, delBefore, delAfter }]);
       saveBookmarks();
+      clearBrowserSelection();
       if (!unwrapTextHighlightMarksInPlace(hlId)) renderViewPreservingScroll();
       showToast('문구 형광펜을 지웠어요.');
       return true;
+    }
+
+    function removeTextHighlightsByIds(hlIds) {
+      if (!Array.isArray(hlIds) || !hlIds.length || !Array.isArray(state.textHighlights)) return 0;
+      const uniqueIds = Array.from(new Set(hlIds.filter(Boolean)));
+      if (!uniqueIds.length) return 0;
+      if (uniqueIds.length === 1) return removeTextHighlight(uniqueIds[0]) ? 1 : 0;
+      const now = new Date().toISOString();
+      if (!state.deletedHighlightIds) state.deletedHighlightIds = {};
+      const ops = [];
+      let allInPlace = true;
+      for (const hlId of uniqueIds) {
+        const idx = state.textHighlights.findIndex(h => h.id === hlId);
+        if (idx < 0) continue;
+        const before = cloneHlEntry(state.textHighlights[idx]);
+        const delBefore = state.deletedHighlightIds[hlId] || null;
+        state.textHighlights.splice(idx, 1);
+        state.deletedHighlightIds[hlId] = now;
+        ops.push({ type: 'text', id: hlId, before, after: null, delBefore, delAfter: now });
+        if (!unwrapTextHighlightMarksInPlace(hlId)) allInPlace = false;
+      }
+      if (!ops.length) return 0;
+      pushHighlightHistory(ops);
+      saveBookmarks();
+      clearBrowserSelection();
+      if (!allInPlace) renderViewPreservingScroll();
+      showToast(`문구 형광펜 ${ops.length}개를 지웠어요.`);
+      return ops.length;
+    }
+
+    function collectOverlappingTextHighlights(anchorEl, range) {
+      if (!range || !Array.isArray(state.textHighlights) || !state.textHighlights.length) return [];
+      const rangeStartEl = range.startContainer && range.startContainer.nodeType === 1
+        ? range.startContainer
+        : range.startContainer?.parentElement;
+      const candidates = [anchorEl, rangeStartEl].filter(el => el && typeof el.closest === 'function');
+      let marks = [];
+      for (const refEl of candidates) {
+        const byvRow = refEl.closest('.byverse-row');
+        if (byvRow) {
+          const colIdx = byvRow.getAttribute('data-col-idx');
+          const byv = $('byverseContainer');
+          if (byv) {
+            marks = Array.from(byv.querySelectorAll(`.byverse-row[data-col-idx="${colIdx}"] mark.verse-hl-mark[data-hl-id]`));
+            break;
+          }
+        } else {
+          const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane');
+          if (paneBody) {
+            marks = Array.from(paneBody.querySelectorAll('mark.verse-hl-mark[data-hl-id]'));
+            break;
+          }
+        }
+      }
+      const seen = new Set();
+      const hits = [];
+      for (const mk of marks) {
+        let hit = false;
+        try { hit = range.intersectsNode(mk); } catch (_) { hit = false; }
+        if (!hit) continue;
+        const id = mk.getAttribute('data-hl-id') || '';
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const entry = state.textHighlights.find(h => h.id === id);
+        if (entry) hits.push(entry);
+      }
+      return hits;
     }
 
     function buildNotesPayload(map = state.bookmarks, trash = state.notesTrash, deletedIds = state.notesDeletedIds, highlights = state.verseHighlights, deletedHighlights = state.deletedHighlightIds, highlightCfg = state.highlightConfig, textHighlights = state.textHighlights) {
@@ -11097,6 +11164,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ? captureSelectionHighlightInfo(verseBodyContainer, activeRange)
         : null;
       const hasDragSelection = crossSegs.length > 0 || !!selInfo;
+      const overlappingTextHls = (samePaneSel && activeRange)
+        ? collectOverlappingTextHighlights(anchorEl, activeRange)
+        : [];
 
       const effV = (crossSegs.length === 1 && crossSegs[0].verse > 0)
         ? crossSegs[0].verse
@@ -11104,9 +11174,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const key = `${state.book}:${state.chapter}:${effV}`;
       const bm = state.bookmarks[key];
       const curHl = state.verseHighlights ? state.verseHighlights[key] : null;
+      const verseTextHls = (!hasDragSelection && !clickedTextHl && doc)
+        ? getTextHighlightsForVerse(getDocSourceKey(doc), state.book, state.chapter, effV)
+        : [];
       const enabledSlots = getEnabledHighlightSlots();
 
-      if (hlOnly && (!hasDragSelection || enabledSlots.length === 0)) {
+      if (hlOnly && !hasDragSelection && !selText) {
         return;
       }
 
@@ -11126,8 +11199,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         menu.appendChild(head);
       }
 
-      // Highlight section: shows only currently enabled slots (1~10)
-      if (enabledSlots.length > 0 || clickedTextHl || curHl) {
+      // Highlight section: shows enabled slots (1~10) + relevant delete button
+      const hasAnyDeleteHl = !!(clickedTextHl || overlappingTextHls.length > 0 || curHl || (!hlOnly && verseTextHls.length > 0));
+      if ((enabledSlots.length > 0 && (!hlOnly || hasDragSelection)) || hasAnyDeleteHl) {
         const hlSec = document.createElement('div');
         hlSec.className = 'ctx-hl-section';
         const hlTitle = document.createElement('div');
@@ -11145,7 +11219,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         hlSec.appendChild(hlTitle);
 
-        if (enabledSlots.length > 0) {
+        if (enabledSlots.length > 0 && (!hlOnly || hasDragSelection)) {
           const hlRow = document.createElement('div');
           hlRow.className = 'ctx-hl-row';
           enabledSlots.forEach(slot => {
@@ -11193,59 +11267,68 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           hlSec.appendChild(hlRow);
         }
 
-        if (!hlOnly && clickedTextHl) {
-          const clrText = document.createElement('button');
-          clrText.type = 'button';
-          clrText.className = 'ctx-hl-clear';
-          clrText.setAttribute('role', 'menuitem');
-          clrText.textContent = '문구 형광펜 지우기';
-          clrText.addEventListener('click', ev => {
+        const addClrHlBtn = (label, onRemove) => {
+          const clrBtn = document.createElement('button');
+          clrBtn.type = 'button';
+          clrBtn.className = 'ctx-hl-clear';
+          clrBtn.setAttribute('role', 'menuitem');
+          clrBtn.textContent = label;
+          clrBtn.addEventListener('click', ev => {
             ev.stopPropagation();
             closeVerseContextMenu();
-            removeTextHighlight(clickedTextHl.id);
+            _rightClickSelSnap = null;
+            _dismissedSelKey = '';
+            onRemove();
           });
-          hlSec.appendChild(clrText);
-        } else if (!hlOnly && !hasDragSelection && curHl) {
-          const clr = document.createElement('button');
-          clr.type = 'button';
-          clr.className = 'ctx-hl-clear';
-          clr.setAttribute('role', 'menuitem');
-          clr.textContent = '형광펜 지우기';
-          clr.addEventListener('click', ev => {
-            ev.stopPropagation();
-            closeVerseContextMenu();
-            removeVerseHighlight(state.book, state.chapter, effV);
-          });
-          hlSec.appendChild(clr);
+          hlSec.appendChild(clrBtn);
+        };
+
+        if (clickedTextHl) {
+          addClrHlBtn('문구 형광펜 지우기', () => removeTextHighlight(clickedTextHl.id));
+        } else if (overlappingTextHls.length > 0) {
+          const lbl = overlappingTextHls.length > 1
+            ? `문구 형광펜 지우기 (${overlappingTextHls.length}개)`
+            : '문구 형광펜 지우기';
+          addClrHlBtn(lbl, () => removeTextHighlightsByIds(overlappingTextHls.map(h => h.id)));
+        } else if (curHl) {
+          addClrHlBtn('형광펜 지우기', () => removeVerseHighlight(state.book, state.chapter, effV));
+        } else if (!hlOnly && verseTextHls.length > 0) {
+          const lbl = verseTextHls.length > 1
+            ? `문구 형광펜 지우기 (${verseTextHls.length}개)`
+            : '문구 형광펜 지우기';
+          addClrHlBtn(lbl, () => removeTextHighlightsByIds(verseTextHls.map(h => h.id)));
         }
         menu.appendChild(hlSec);
       }
 
-      if (!hlOnly) {
-        const addBtn = (label, handler) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'ctx-item';
-          btn.setAttribute('role', 'menuitem');
-          btn.textContent = label;
-          btn.addEventListener('click', ev => {
-            ev.stopPropagation();
-            closeVerseContextMenu();
-            _rightClickSelSnap = null;
-            handler();
-          });
-          menu.appendChild(btn);
-        };
+      const addBtn = (label, handler) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ctx-item';
+        btn.setAttribute('role', 'menuitem');
+        btn.textContent = label;
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          closeVerseContextMenu();
+          _rightClickSelSnap = null;
+          _dismissedSelKey = '';
+          handler();
+        });
+        menu.appendChild(btn);
+      };
 
-        if (selText) {
-          addBtn('📋 선택한 텍스트 복사', () => {
-            copyText(selText, '선택한 내용을 복사했어요.');
-          });
+      if (selText) {
+        addBtn('📋 선택한 텍스트 복사', () => {
+          copyText(selText, '선택한 내용을 복사했어요.');
+        });
+        if (!hlOnly) {
           const sep = document.createElement('div');
           sep.className = 'ctx-sep';
           menu.appendChild(sep);
         }
+      }
 
+      if (!hlOnly) {
         addBtn('📄 이 절 복사', () => {
           const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(effV) || '');
           copyText(`(${bObj.abbr} ${state.chapter}:${effV}) ${txt}`, `${bObj.abbr} ${state.chapter}:${effV} 복사했어요.`);
