@@ -1687,6 +1687,16 @@
       gap: 2px;
     }
     .ctx-menu.hidden { display: none; }
+    .ctx-menu.is-hl-only {
+      min-width: 0;
+      padding: 6px 7px;
+      border-radius: 12px;
+    }
+    .ctx-menu.is-hl-only .ctx-hl-section {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding: 0;
+    }
     .verse-item.has-verse-hl,
     .byverse-card.has-verse-hl {
       background: var(--hl-bg, transparent) !important;
@@ -4833,7 +4843,7 @@
         <section class="help-panel" data-help-panel="notes">
           <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유</h3>
           <ul class="help-list">
-            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 부분 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
+            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
             <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜이 자동 저장되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 폴더를 연결하지 않아도 이 기기 안에서 임시로 사용할 수 있습니다.</li>
             <li><strong>공유 & 휴지통</strong>: <span class="help-kbd">.zip</span>으로 메모와 첨부 이미지를 내보내기·가져오기할 수 있으며, 삭제한 메모는 휴지통에 <strong>30일</strong> 동안 보관된 뒤 정리됩니다.</li>
@@ -10959,7 +10969,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function closeVerseContextMenu() {
       const menu = $('verseContextMenu');
-      if (menu) menu.classList.add('hidden');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.classList.remove('is-hl-only');
+      }
     }
 
     function getSelectedTextTrimmed() {
@@ -11030,9 +11043,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     let _isPointerDownInReader = false;
     let _lastTouchEndTs = 0;
     let _touchSelPopupTimer = null;
+    let _dismissedSelKey = '';
+
+    function getSelectionSnapKey(snap) {
+      if (!snap) return '';
+      return `${snap.book}|${snap.chapter}|${snap.colIdx}|${snap.startVerse}|${snap.text}`;
+    }
 
     function openVerseContextMenu(e, doc, v, bObj, paneIdx = 0, opts = {}) {
       const fromDrag = !!(opts && opts.fromDrag);
+      const hlOnly = !!(opts && opts.hlOnly);
       const targetEl = e && e.target;
       const targetNodeEl = targetEl && typeof targetEl.closest === 'function' ? targetEl : targetEl?.parentElement;
       if (!fromDrag && targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box'))) {
@@ -11086,14 +11106,25 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const curHl = state.verseHighlights ? state.verseHighlights[key] : null;
       const enabledSlots = getEnabledHighlightSlots();
 
+      if (hlOnly && (!hasDragSelection || enabledSlots.length === 0)) {
+        return;
+      }
+
+      if (!fromDrag && activeSnap) {
+        _dismissedSelKey = getSelectionSnapKey(activeSnap);
+      }
+
       menu.innerHTML = '';
-      const head = document.createElement('div');
-      head.className = 'ctx-menu-head';
-      const refRangeText = crossSegs.length > 1
-        ? `${bObj.abbr} ${state.chapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
-        : `${bObj.abbr} ${state.chapter}:${effV}`;
-      head.textContent = refRangeText + (doc?.displayName ? ` · ${doc.displayName}` : '');
-      menu.appendChild(head);
+      menu.classList.toggle('is-hl-only', hlOnly);
+      if (!hlOnly) {
+        const head = document.createElement('div');
+        head.className = 'ctx-menu-head';
+        const refRangeText = crossSegs.length > 1
+          ? `${bObj.abbr} ${state.chapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
+          : `${bObj.abbr} ${state.chapter}:${effV}`;
+        head.textContent = refRangeText + (doc?.displayName ? ` · ${doc.displayName}` : '');
+        menu.appendChild(head);
+      }
 
       // Highlight section: shows only currently enabled slots (1~10)
       if (enabledSlots.length > 0 || clickedTextHl || curHl) {
@@ -11101,10 +11132,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         hlSec.className = 'ctx-hl-section';
         const hlTitle = document.createElement('div');
         hlTitle.className = 'ctx-hl-title';
-        if (clickedTextHl) hlTitle.textContent = '문구 형광펜';
-        else if (crossSegs.length > 1) hlTitle.textContent = `선택 문구 형광펜 (${crossSegs.length}절)`;
-        else if (hasDragSelection) hlTitle.textContent = '선택 문구 형광펜';
-        else hlTitle.textContent = '형광펜 (절 전체 · 공통)';
+        if (hlOnly) {
+          hlTitle.textContent = crossSegs.length > 1 ? `형광펜 (${crossSegs.length}절)` : '형광펜';
+        } else if (clickedTextHl) {
+          hlTitle.textContent = '문구 형광펜';
+        } else if (crossSegs.length > 1) {
+          hlTitle.textContent = `선택 문구 형광펜 (${crossSegs.length}절)`;
+        } else if (hasDragSelection) {
+          hlTitle.textContent = '선택 문구 형광펜';
+        } else {
+          hlTitle.textContent = '형광펜 (절 전체 · 공통)';
+        }
         hlSec.appendChild(hlTitle);
 
         if (enabledSlots.length > 0) {
@@ -11133,6 +11171,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               ev.stopPropagation();
               closeVerseContextMenu();
               _rightClickSelSnap = null;
+              _dismissedSelKey = '';
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
               } else if (crossSegs.length > 0) {
@@ -11154,7 +11193,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           hlSec.appendChild(hlRow);
         }
 
-        if (clickedTextHl) {
+        if (!hlOnly && clickedTextHl) {
           const clrText = document.createElement('button');
           clrText.type = 'button';
           clrText.className = 'ctx-hl-clear';
@@ -11166,7 +11205,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             removeTextHighlight(clickedTextHl.id);
           });
           hlSec.appendChild(clrText);
-        } else if (!hasDragSelection && curHl) {
+        } else if (!hlOnly && !hasDragSelection && curHl) {
           const clr = document.createElement('button');
           clr.type = 'button';
           clr.className = 'ctx-hl-clear';
@@ -11182,63 +11221,65 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         menu.appendChild(hlSec);
       }
 
-      const addBtn = (label, handler) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'ctx-item';
-        btn.setAttribute('role', 'menuitem');
-        btn.textContent = label;
-        btn.addEventListener('click', ev => {
-          ev.stopPropagation();
-          closeVerseContextMenu();
-          _rightClickSelSnap = null;
-          handler();
-        });
-        menu.appendChild(btn);
-      };
+      if (!hlOnly) {
+        const addBtn = (label, handler) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ctx-item';
+          btn.setAttribute('role', 'menuitem');
+          btn.textContent = label;
+          btn.addEventListener('click', ev => {
+            ev.stopPropagation();
+            closeVerseContextMenu();
+            _rightClickSelSnap = null;
+            handler();
+          });
+          menu.appendChild(btn);
+        };
 
-      if (selText) {
-        addBtn('📋 선택한 텍스트 복사', () => {
-          copyText(selText, '선택한 내용을 복사했어요.');
-        });
-        const sep = document.createElement('div');
-        sep.className = 'ctx-sep';
-        menu.appendChild(sep);
-      }
+        if (selText) {
+          addBtn('📋 선택한 텍스트 복사', () => {
+            copyText(selText, '선택한 내용을 복사했어요.');
+          });
+          const sep = document.createElement('div');
+          sep.className = 'ctx-sep';
+          menu.appendChild(sep);
+        }
 
-      addBtn('📄 이 절 복사', () => {
-        const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(effV) || '');
-        copyText(`(${bObj.abbr} ${state.chapter}:${effV}) ${txt}`, `${bObj.abbr} ${state.chapter}:${effV} 복사했어요.`);
-      });
+        addBtn('📄 이 절 복사', () => {
+          const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(effV) || '');
+          copyText(`(${bObj.abbr} ${state.chapter}:${effV}) ${txt}`, `${bObj.abbr} ${state.chapter}:${effV} 복사했어요.`);
+        });
 
-      addBtn(bm?.bookmarked ? '🔖 저장 해제' : '🔖 저장', () => {
-        const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: state.book, chapter: state.chapter, verse: effV, bookmarked: false, memos: [], updatedAt: '' };
-        cur.bookmarked = !cur.bookmarked;
-        cur.updatedAt = new Date().toISOString();
-        if (!cur.bookmarked && !cur.memos.length) delete state.bookmarks[key];
-        else state.bookmarks[key] = cur;
-        saveBookmarks(); renderView(); showToast(cur.bookmarked ? '저장했어요.' : '해제했어요.');
-      });
+        addBtn(bm?.bookmarked ? '🔖 저장 해제' : '🔖 저장', () => {
+          const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: state.book, chapter: state.chapter, verse: effV, bookmarked: false, memos: [], updatedAt: '' };
+          cur.bookmarked = !cur.bookmarked;
+          cur.updatedAt = new Date().toISOString();
+          if (!cur.bookmarked && !cur.memos.length) delete state.bookmarks[key];
+          else state.bookmarks[key] = cur;
+          saveBookmarks(); renderView(); showToast(cur.bookmarked ? '저장했어요.' : '해제했어요.');
+        });
 
-      if (hasNoteContent(bm)) {
-        addBtn('📝 메모 보기', () => {
-          openInlineNote(state.book, state.chapter, effV, { editIfEmpty: false, paneIdx });
-        });
-        addBtn('➕ 메모 추가', () => {
-          openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
-        });
-      } else {
-        addBtn('📝 메모 쓰기', () => {
-          openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
-        });
+        if (hasNoteContent(bm)) {
+          addBtn('📝 메모 보기', () => {
+            openInlineNote(state.book, state.chapter, effV, { editIfEmpty: false, paneIdx });
+          });
+          addBtn('➕ 메모 추가', () => {
+            openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
+          });
+        } else {
+          addBtn('📝 메모 쓰기', () => {
+            openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
+          });
+        }
       }
 
       menu.style.left = '0px';
       menu.style.top = '0px';
       menu.classList.remove('hidden');
       const rect = menu.getBoundingClientRect ? menu.getBoundingClientRect() : { width: 190, height: 150 };
-      const menuW = rect.width || 190;
-      const menuH = rect.height || 150;
+      const menuW = rect.width || (hlOnly ? 120 : 190);
+      const menuH = rect.height || (hlOnly ? 56 : 150);
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
       let anchorX = (e && Number.isFinite(e.clientX)) ? e.clientX : 0;
@@ -11250,9 +11291,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const firstRect = clientRects.length ? clientRects[0] : activeRange.getBoundingClientRect();
         const lastRect = clientRects.length ? clientRects[clientRects.length - 1] : firstRect;
         if (lastRect && (lastRect.width > 0 || lastRect.height > 0)) {
-          anchorX = (e && Number.isFinite(e.clientX) && e.clientX > 0)
-            ? Math.min(e.clientX, Math.max(lastRect.left, lastRect.right - 16))
-            : lastRect.left;
+          anchorX = Math.min(firstRect.left, lastRect.left);
           const belowY = lastRect.bottom + 8;
           const aboveY = firstRect.top - menuH - 8;
           anchorY = (belowY + menuH <= vh - 8 || aboveY < 8) ? belowY : aboveY;
@@ -11286,16 +11325,22 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return docs.find(d => d.id === state.primaryDocId) || docs[0] || null;
     }
 
-    function openVerseContextMenuFromDragSelection(ev = null) {
+    function openVerseContextMenuFromDragSelection(ev = null, allowFromSelChange = false) {
       if (document.body.classList.contains('is-resizing-panes')) return false;
       if (document.querySelector('.modal-backdrop:not(.hidden)')) return false;
+      const menu = $('verseContextMenu');
+      if (allowFromSelChange && menu && !menu.classList.contains('hidden') && !menu.classList.contains('is-hl-only')) {
+        return false;
+      }
       const snap = snapshotActiveVerseSelection();
       if (!snap || !snap.text) return false;
+      const sig = getSelectionSnapKey(snap);
+      if (allowFromSelChange && sig && sig === _dismissedSelKey) return false;
       const doc = resolveDocForSelectionSnap(snap);
       if (!doc) return false;
       const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
       const v = snap.startVerse > 0 ? snap.startVerse : (state.selectedVerse || 1);
-      openVerseContextMenu(ev, doc, v, bObj, snap.colIdx, { fromDrag: true, snap });
+      openVerseContextMenu(ev, doc, v, bObj, snap.colIdx, { fromDrag: true, hlOnly: true, snap });
       return true;
     }
 
@@ -16953,6 +16998,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!el || !el.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
         if ((!el || !el.closest('#verseContextMenu')) && Date.now() >= _suppressCtxCloseUntil) closeVerseContextMenu();
       });
+      const _isReaderDragStartEl = el => !!(el && el.closest('#panesContainer, #byverseContainer') &&
+        !el.closest('#verseContextMenu, .inline-note-box, .pane-head, .pane-resizer, button, select, input, textarea, [contenteditable="true"], .strong-code, .note-badge-btn'));
+      const _triggerDragHlMenuSoon = ev => {
+        if (!openVerseContextMenuFromDragSelection(ev, false)) {
+          setTimeout(() => { openVerseContextMenuFromDragSelection(ev, false); }, 25);
+        }
+      };
+      document.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
+        if (!el || !el.closest('#verseContextMenu')) {
+          _dismissedSelKey = '';
+        }
+        const inReaderText = _isReaderDragStartEl(el);
+        _dragStartedInReader = inReaderText;
+        _isPointerDownInReader = inReaderText;
+      }, true);
       document.addEventListener('mousedown', e => {
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
         if (e.button === 2) {
@@ -16965,10 +17027,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (!el || !el.closest('#verseContextMenu')) {
             _rightClickSelSnap = null;
             _suppressCtxCloseUntil = 0;
+            _dismissedSelKey = '';
             closeVerseContextMenu();
           }
-          const inReaderText = !!(el && el.closest('#panesContainer, #byverseContainer') &&
-            !el.closest('#verseContextMenu, .inline-note-box, .pane-head, .pane-resizer, button, select, input, textarea, [contenteditable="true"], .strong-code, .note-badge-btn'));
+          const inReaderText = _isReaderDragStartEl(el);
           _dragStartedInReader = inReaderText;
           _isPointerDownInReader = inReaderText;
         }
@@ -16980,15 +17042,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           e.stopPropagation();
         });
       }
+      window.addEventListener('pointerup', e => {
+        if (e && e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        clearSelectingCol();
+        const wasReaderDrag = _dragStartedInReader;
+        _dragStartedInReader = false;
+        _isPointerDownInReader = false;
+        if (wasReaderDrag) {
+          _triggerDragHlMenuSoon(e);
+        }
+      });
+      window.addEventListener('pointercancel', () => { _dragStartedInReader = false; _isPointerDownInReader = false; clearSelectingCol(); });
       window.addEventListener('mouseup', e => {
         clearSelectingCol();
         const wasReaderDrag = _dragStartedInReader;
         _dragStartedInReader = false;
         _isPointerDownInReader = false;
         if (wasReaderDrag && e && e.button === 0) {
-          if (!openVerseContextMenuFromDragSelection(e)) {
-            setTimeout(() => { openVerseContextMenuFromDragSelection(e); }, 20);
-          }
+          _triggerDragHlMenuSoon(e);
         }
       });
       window.addEventListener('dragend', () => { _dragStartedInReader = false; _isPointerDownInReader = false; clearSelectingCol(); });
@@ -16996,7 +17067,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.addEventListener('touchstart', e => {
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
         if (!el || !el.closest('#verseContextMenu')) {
-          _isPointerDownInReader = !!(el && el.closest('#panesContainer, #byverseContainer'));
+          _dismissedSelKey = '';
+          _isPointerDownInReader = _isReaderDragStartEl(el);
         }
       }, { passive: true });
       document.addEventListener('touchend', () => {
@@ -17005,18 +17077,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (_touchSelPopupTimer) clearTimeout(_touchSelPopupTimer);
         _touchSelPopupTimer = setTimeout(() => {
           _touchSelPopupTimer = null;
-          openVerseContextMenuFromDragSelection(null);
-        }, 260);
+          openVerseContextMenuFromDragSelection(null, true);
+        }, 220);
       }, { passive: true });
       document.addEventListener('selectionchange', () => {
         if (_isPointerDownInReader) return;
-        const isCoarse = (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) || (Date.now() - _lastTouchEndTs < 2500);
-        if (!isCoarse) return;
         if (_touchSelPopupTimer) clearTimeout(_touchSelPopupTimer);
+        const delay = (Date.now() - _lastTouchEndTs < 2500) ? 220 : 140;
         _touchSelPopupTimer = setTimeout(() => {
           _touchSelPopupTimer = null;
-          if (!_isPointerDownInReader) openVerseContextMenuFromDragSelection(null);
-        }, 260);
+          if (!_isPointerDownInReader) openVerseContextMenuFromDragSelection(null, true);
+        }, delay);
       });
       window.addEventListener('resize', closeVerseContextMenu);
       window.addEventListener('scroll', () => { closeVerseContextMenu(); hideNoteHoverPreviewImmediate(); }, true);
@@ -17771,7 +17842,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
