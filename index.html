@@ -11111,6 +11111,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     let _lastTouchEndTs = 0;
     let _touchSelPopupTimer = null;
     let _dismissedSelKey = '';
+    let _lastDragEndPos = null;
 
     function getSelectionSnapKey(snap) {
       if (!snap) return '';
@@ -11361,8 +11362,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       menu.style.top = '0px';
       menu.classList.remove('hidden');
       const rect = menu.getBoundingClientRect ? menu.getBoundingClientRect() : { width: 190, height: 150 };
-      const menuW = rect.width || (hlOnly ? 120 : 190);
-      const menuH = rect.height || (hlOnly ? 56 : 150);
+      const menuW = rect.width || (hlOnly ? 150 : 190);
+      const menuH = rect.height || (hlOnly ? 80 : 150);
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 720;
       let anchorX = (e && Number.isFinite(e.clientX)) ? e.clientX : 0;
@@ -11373,10 +11374,26 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           : [];
         const firstRect = clientRects.length ? clientRects[0] : activeRange.getBoundingClientRect();
         const lastRect = clientRects.length ? clientRects[clientRects.length - 1] : firstRect;
-        if (lastRect && (lastRect.width > 0 || lastRect.height > 0)) {
-          anchorX = Math.min(firstRect.left, lastRect.left);
-          const belowY = lastRect.bottom + 8;
-          const aboveY = firstRect.top - menuH - 8;
+        let isBackward = false;
+        try {
+          const liveSel = window.getSelection ? window.getSelection() : null;
+          if (liveSel && liveSel.anchorNode && liveSel.focusNode) {
+            if (liveSel.anchorNode === liveSel.focusNode) {
+              isBackward = liveSel.anchorOffset > liveSel.focusOffset;
+            } else {
+              const cmp = liveSel.anchorNode.compareDocumentPosition(liveSel.focusNode);
+              if (cmp & Node.DOCUMENT_POSITION_PRECEDING) isBackward = true;
+            }
+          }
+        } catch (_) {}
+        const endRect = isBackward ? firstRect : lastRect;
+        const freshEndPos = (_lastDragEndPos && (Date.now() - _lastDragEndPos.ts) < 1200) ? _lastDragEndPos : null;
+        const hasEvtPos = !!(e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX > 0 || e.clientY > 0));
+        const endX = hasEvtPos ? e.clientX : (freshEndPos ? freshEndPos.x : null);
+        if (endRect && (endRect.width > 0 || endRect.height > 0)) {
+          anchorX = Number.isFinite(endX) ? endX : (isBackward ? endRect.left : endRect.right);
+          const belowY = endRect.bottom + 8;
+          const aboveY = endRect.top - menuH - 8;
           anchorY = (belowY + menuH <= vh - 8 || aboveY < 8) ? belowY : aboveY;
         }
       }
@@ -17132,6 +17149,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _dragStartedInReader = false;
         _isPointerDownInReader = false;
         if (wasReaderDrag) {
+          if (e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+            _lastDragEndPos = { x: e.clientX, y: e.clientY, ts: Date.now() };
+          }
           _triggerDragHlMenuSoon(e);
         }
       });
@@ -17142,6 +17162,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _dragStartedInReader = false;
         _isPointerDownInReader = false;
         if (wasReaderDrag && e && e.button === 0) {
+          if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY)) {
+            _lastDragEndPos = { x: e.clientX, y: e.clientY, ts: Date.now() };
+          }
           _triggerDragHlMenuSoon(e);
         }
       });
@@ -17154,9 +17177,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           _isPointerDownInReader = _isReaderDragStartEl(el);
         }
       }, { passive: true });
-      document.addEventListener('touchend', () => {
+      document.addEventListener('touchend', e => {
         _isPointerDownInReader = false;
         _lastTouchEndTs = Date.now();
+        const t = e && e.changedTouches && e.changedTouches[0];
+        if (t && Number.isFinite(t.clientX) && Number.isFinite(t.clientY)) {
+          _lastDragEndPos = { x: t.clientX, y: t.clientY, ts: Date.now() };
+        }
         if (_touchSelPopupTimer) clearTimeout(_touchSelPopupTimer);
         _touchSelPopupTimer = setTimeout(() => {
           _touchSelPopupTimer = null;
