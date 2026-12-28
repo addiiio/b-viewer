@@ -44,6 +44,8 @@
       --pane-2: #f0f7fc;
       --pane-3: #fdf9ee;
       --pane-4: #f6f3fc;
+      --pane-5: #fdf3f4;
+      --pane-6: #eef8f7;
       --verse-font-size: 16px;
       --verse-font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
       --tb-font: 13.5px;
@@ -86,6 +88,8 @@
       --pane-2: #f3f1ea;
       --pane-3: #fbf4e4;
       --pane-4: #f5eff0;
+      --pane-5: #f8f0e7;
+      --pane-6: #f1f3e9;
     }
 
     [data-theme="dark"] {
@@ -119,6 +123,8 @@
       --pane-2: #1e1e1e;
       --pane-3: #181818;
       --pane-4: #1f1f1f;
+      --pane-5: #1b1b1b;
+      --pane-6: #202020;
     }
     [data-theme="sage"] {
       color-scheme: light;
@@ -142,6 +148,8 @@
       --pane-2: #edf4ee;
       --pane-3: #f5f9f4;
       --pane-4: #eef4f0;
+      --pane-5: #f3f7f0;
+      --pane-6: #ebf3ee;
     }
 
     [data-theme="slate"] {
@@ -166,6 +174,8 @@
       --pane-2: #edf1f6;
       --pane-3: #f4f7fb;
       --pane-4: #ecf0f5;
+      --pane-5: #f0f4f8;
+      --pane-6: #eaeff5;
     }
 
     [data-theme="forest"] {
@@ -199,6 +209,8 @@
       --pane-2: #18221b;
       --pane-3: #131b16;
       --pane-4: #19241c;
+      --pane-5: #16201a;
+      --pane-6: #1a251d;
     }
 
     [data-theme="espresso"] {
@@ -232,6 +244,8 @@
       --pane-2: #251b15;
       --pane-3: #1f1611;
       --pane-4: #261c16;
+      --pane-5: #221913;
+      --pane-6: #271d17;
     }
 
     [data-theme="forest"] ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -883,6 +897,8 @@
     .panes-container.layout-vertical.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .panes-container.layout-vertical.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .panes-container.layout-vertical.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .panes-container.layout-vertical.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .panes-container.layout-vertical.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
     /* v82 Horizontal stacked multi-pane: consolidated top dropdown bar + clean border-only lower panes */
     .pane-head.is-consolidated-bar {
@@ -940,8 +956,10 @@
     .panes-container.layout-horizontal.rows-2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
     .panes-container.layout-horizontal.rows-3 { grid-template-rows: repeat(3, minmax(0, 1fr)); }
     .panes-container.layout-horizontal.rows-4 { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+    .panes-container.layout-horizontal.rows-5 { grid-template-rows: repeat(5, minmax(0, 1fr)); }
+    .panes-container.layout-horizontal.rows-6 { grid-template-rows: repeat(6, minmax(0, 1fr)); }
 
-    /* v110 2x2 Grid Multi-Translation Layout (3: top 2 + bottom full width, 4: 2x2) */
+    /* v110/v130 Grid Multi-Translation Layout (3: 2+1, 4: 2x2, 5: 3+2, 6: 3x2) */
     .panes-container.layout-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -951,6 +969,10 @@
       overflow: hidden;
       min-width: 0;
       min-height: 0;
+    }
+    .panes-container.layout-grid.grid-5,
+    .panes-container.layout-grid.grid-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
     .panes-container.layout-grid > .pane-head.is-consolidated-bar {
       grid-column: 1 / -1;
@@ -968,6 +990,9 @@
     }
     .panes-container.layout-grid.grid-3 > .pane[data-col-idx="2"] {
       grid-column: 1 / -1;
+    }
+    .panes-container.layout-grid.grid-5 > .pane[data-col-idx="4"] {
+      grid-column: 2 / -1;
     }
     .panes-container.layout-grid > .pane > .pane-body {
       min-width: 0;
@@ -1042,18 +1067,34 @@
     body.manual-pane-resize .panes-container.layout-grid.has-row-resizer {
       gap: 0 !important;
     }
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="0"],
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"] {
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="0"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="1"] {
       grid-row: 2;
       border-bottom: 0;
     }
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="2"],
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="3"] {
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="2"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="3"] {
       grid-row: 4;
     }
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="1"],
-    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer > .pane[data-col-idx="3"] {
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="1"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer:not(.grid-5):not(.grid-6) > .pane[data-col-idx="3"] {
       border-left: 0;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-5 > .pane[data-col-idx="0"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-5 > .pane[data-col-idx="1"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-5 > .pane[data-col-idx="2"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="0"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="1"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="2"] {
+      grid-row: 2;
+      border-bottom: 0;
+    }
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-5 > .pane[data-col-idx="3"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-5 > .pane[data-col-idx="4"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="3"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="4"],
+    body.manual-pane-resize .panes-container.layout-grid.has-row-resizer.grid-6 > .pane[data-col-idx="5"] {
+      grid-row: 4;
     }
     body.is-resizing-panes,
     body.is-resizing-panes * {
@@ -1073,6 +1114,8 @@
     .pane-2 { background: var(--pane-2); }
     .pane-3 { background: var(--pane-3); }
     .pane-4 { background: var(--pane-4); }
+    .pane-5 { background: var(--pane-5); }
+    .pane-6 { background: var(--pane-6); }
 
     .pane-head {
       flex: 0 0 auto;
@@ -1473,6 +1516,8 @@
     [data-theme="dark"] .pane-2 { background: #1e1e1e; }
     [data-theme="dark"] .pane-3 { background: #181818; }
     [data-theme="dark"] .pane-4 { background: #1f1f1f; }
+    [data-theme="dark"] .pane-5 { background: #1b1b1b; }
+    [data-theme="dark"] .pane-6 { background: #202020; }
     [data-theme="dark"] .pane { border-right-color: #2e2e2e; }
     [data-theme="dark"] .modal-card,
     [data-theme="dark"] .menu-popover {
@@ -1562,10 +1607,14 @@
     #panesContainer[data-selecting-col="1"] .pane:not([data-col-idx="1"]),
     #panesContainer[data-selecting-col="2"] .pane:not([data-col-idx="2"]),
     #panesContainer[data-selecting-col="3"] .pane:not([data-col-idx="3"]),
+    #panesContainer[data-selecting-col="4"] .pane:not([data-col-idx="4"]),
+    #panesContainer[data-selecting-col="5"] .pane:not([data-col-idx="5"]),
     #byverseContainer[data-selecting-col="0"] .byverse-row:not([data-col-idx="0"]),
     #byverseContainer[data-selecting-col="1"] .byverse-row:not([data-col-idx="1"]),
     #byverseContainer[data-selecting-col="2"] .byverse-row:not([data-col-idx="2"]),
-    #byverseContainer[data-selecting-col="3"] .byverse-row:not([data-col-idx="3"]) {
+    #byverseContainer[data-selecting-col="3"] .byverse-row:not([data-col-idx="3"]),
+    #byverseContainer[data-selecting-col="4"] .byverse-row:not([data-col-idx="4"]),
+    #byverseContainer[data-selecting-col="5"] .byverse-row:not([data-col-idx="5"]) {
       user-select: none;
       -webkit-user-select: none;
     }
@@ -2703,12 +2752,29 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
     .strong-headword .orig-he {
       font-size: 1.9em;
       line-height: 1.45;
       vertical-align: middle;
+    }
+    .strong-body.dict-body {
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      line-height: 1.72;
+    }
+    .strong-body.dict-body .strong-headword {
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border-color));
+    }
+    .strong-body.dict-body .dict-para {
+      margin: 0 0 0.62em 0;
+    }
+    .strong-body.dict-body .dict-para:last-child {
+      margin-bottom: 0;
     }
 
     .verse-line,
@@ -3645,7 +3711,7 @@
     .theme-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; padding: 3px 2px; }
     .custom-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 520px) { .custom-theme-grid { grid-template-columns: 1fr; } }
-    /* v99: Per-translation (1~4) custom colors (only in custom theme & multi-pane view) */
+    /* v99/v130: Per-translation (1~6) custom colors (only in custom theme & multi-pane view) */
     html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-1,
     html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-1 {
       background: var(--pane-1-custom-bg, var(--pane-1));
@@ -3662,6 +3728,14 @@
     html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-4 {
       background: var(--pane-4-custom-bg, var(--pane-4));
     }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-5,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-5 {
+      background: var(--pane-5-custom-bg, var(--pane-5));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-6,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-6 {
+      background: var(--pane-6-custom-bg, var(--pane-6));
+    }
     html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-1 .pane-body,
     html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-1 .byverse-text {
       color: var(--pane-1-custom-text, var(--text-primary));
@@ -3677,6 +3751,14 @@
     html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-4 .pane-body,
     html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-4 .byverse-text {
       color: var(--pane-4-custom-text, var(--text-primary));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-5 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-5 .byverse-text {
+      color: var(--pane-5-custom-text, var(--text-primary));
+    }
+    html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane-6 .pane-body,
+    html[data-theme="custom"] .byverse-wrap.has-multi-panes .byverse-row.pane-6 .byverse-text {
+      color: var(--pane-6-custom-text, var(--text-primary));
     }
     /* Keep verse highlights, footnotes, and strong codes readable inside custom-colored panes */
     html[data-theme="custom"] .panes-container:not(.cols-1):not(.rows-1) .pane .pane-body .strong-code,
@@ -4060,6 +4142,8 @@
           <option value="2">2</option>
           <option value="3">3</option>
           <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
         </select>
 
         <span class="tb-sep"></span>
@@ -4628,6 +4712,22 @@
                 <button type="button" id="btnCtPaneReset4" class="btn btn-ghost btn-xs" data-ct-pane-reset="4">공통색</button>
               </span>
             </div>
+            <div class="ct-pane-row" data-ct-pane-row="5">
+              <span class="ct-pane-title">5번 번역본 <span id="ctPaneBadge5" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg5" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText5" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset5" class="btn btn-ghost btn-xs" data-ct-pane-reset="5">공통색</button>
+              </span>
+            </div>
+            <div class="ct-pane-row" data-ct-pane-row="6">
+              <span class="ct-pane-title">6번 번역본 <span id="ctPaneBadge6" class="ct-pane-badge">공통색</span></span>
+              <span class="ct-pane-controls">
+                <label class="ct-pane-pick"><span>배경색</span><input id="ctPaneBg6" type="color" value="#f4f6f9" /></label>
+                <label class="ct-pane-pick"><span>글자색</span><input id="ctPaneText6" type="color" value="#1c2430" /></label>
+                <button type="button" id="btnCtPaneReset6" class="btn btn-ghost btn-xs" data-ct-pane-reset="6">공통색</button>
+              </span>
+            </div>
             <div class="ct-pane-hint">원하는 칸만 개별 배경색·글자색을 지정할 수 있어요. 번역본 1개만 보거나 일반 테마에서는 공통 테마색이 유지돼요.</div>
           </div>
         </details>
@@ -4712,11 +4812,11 @@
         <section class="help-panel" data-help-panel="layout">
           <h3 class="help-sec-title">다중 창 · 배치 · 크기 조절</h3>
           <ul class="help-list">
-            <li><strong>배치 전환</strong>: 상단 배치 선택에서 <strong>세로</strong>(좌·우 나란히), <strong>가로</strong>(위·아래 쌓기), <strong>격자(2×2)</strong>(3~4개 번역본), <strong>절별</strong> 보기를 전환할 수 있습니다.</li>
-            <li><strong>번역본 1~4번</strong>: 번역본 개수(1~4개)를 선택하면 마지막에 골라둔 파일이 자동으로 기억됩니다.</li>
+            <li><strong>배치 전환</strong>: 상단 배치 선택에서 <strong>세로</strong>(좌·우 나란히), <strong>가로</strong>(위·아래 쌓기), <strong>격자(2×2·3×2)</strong>(3~4개는 2×2, 5~6개는 3×2), <strong>절별</strong> 보기를 전환할 수 있습니다.</li>
+            <li><strong>번역본 1~6번</strong>: 번역본 개수(1~6개)를 선택하면 마지막에 골라둔 파일이 자동으로 기억됩니다.</li>
             <li><strong>보조 창(주석 · 원어 · 사전)</strong>: 종류별로 최대 1개씩 동시에 띄울 수 있으며, 헤더의 <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꾸고 <span class="help-kbd">×</span> 버튼으로 닫습니다.</li>
-            <li><strong>창 크기 자동 맞춤</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>이 <strong>켜져 있으면</strong> 모든 창이 균등 폭으로 자동 정리됩니다. <strong>끄면</strong> 번역본 1~4번과 보조 창 사이의 얇은 경계선을 드래그해 원하는 폭·높이로 맞출 수 있고, 다시 켜면 원래 균등 비율로 되돌아갑니다.</li>
-            <li><strong>화면 프리셋</strong>: <span class="help-kbd">더보기 → 화면 프리셋</span>에서 배치·번역본·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 최대 5개까지 저장해 두고 클릭 한 번으로 전환할 수 있습니다.</li>
+            <li><strong>창 크기 자동 맞춤</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>이 <strong>켜져 있으면</strong> 모든 창이 균등 폭으로 자동 정리됩니다. <strong>끄면</strong> 번역본 1~6번과 보조 창 사이의 얇은 경계선을 드래그해 원하는 폭·높이로 맞출 수 있고, 다시 켜면 원래 균등 비율로 되돌아갑니다.</li>
+            <li><strong>화면 프리셋</strong>: <span class="help-kbd">더보기 → 화면 프리셋</span>에서 배치·번역본(최대 6개)·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 최대 5개까지 저장해 두고 클릭 한 번으로 전환할 수 있습니다.</li>
           </ul>
           <div class="help-tip">수동으로 맞춘 창 크기 비율과 자동 맞춤 설정은 기기에 자동 저장되어 새로고침 후에도 그대로 유지됩니다.</div>
         </section>
@@ -4733,7 +4833,7 @@
         <section class="help-panel" data-help-panel="notes">
           <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유</h3>
           <ul class="help-list">
-            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 문구를 드래그해 부분 형광펜을 칠합니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
+            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그한 뒤 바로 우클릭해 부분 형광펜·복사 메뉴를 열 수 있습니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
             <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜이 자동 저장되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 폴더를 연결하지 않아도 이 기기 안에서 임시로 사용할 수 있습니다.</li>
             <li><strong>공유 & 휴지통</strong>: <span class="help-kbd">.zip</span>으로 메모와 첨부 이미지를 내보내기·가져오기할 수 있으며, 삭제한 메모는 휴지통에 <strong>30일</strong> 동안 보관된 뒤 정리됩니다.</li>
@@ -4744,7 +4844,7 @@
         <section class="help-panel" data-help-panel="theme">
           <h3 class="help-sec-title">화면 · 글꼴 · 색상 · 툴바 설정</h3>
           <ul class="help-list">
-            <li><strong>테마</strong>: <strong>라이트</strong>, <strong>다크</strong>, <strong>따뜻한</strong>, <strong>세이지</strong>, <strong>슬레이트</strong>, <strong>포레스트</strong>, <strong>에스프레소</strong>, <strong>커스텀</strong> 8종 테마를 선택할 수 있으며, 번역본 창 1~4번마다 개별 배경/글자색을 지정할 수 있습니다.</li>
+            <li><strong>테마</strong>: <strong>라이트</strong>, <strong>다크</strong>, <strong>따뜻한</strong>, <strong>세이지</strong>, <strong>슬레이트</strong>, <strong>포레스트</strong>, <strong>에스프레소</strong>, <strong>커스텀</strong> 8종 테마를 선택할 수 있으며, 번역본 창 1~6번마다 개별 배경/글자색을 지정할 수 있습니다.</li>
             <li><strong>글씨 크기 · 줄간격 · 굵기</strong>: 상단 <span class="help-kbd">가-</span> / <span class="help-kbd">가+</span>, <span class="help-kbd">B</span>(볼드), 줄간격 버튼으로 읽기 편하게 조절합니다.</li>
             <li><strong>본문 글꼴 변경</strong>: Chrome/Edge에서는 PC에 설치된 글꼴 선택을 지원하며, Safari 등 일부 브라우저에서는 기본 제공 글꼴 프리셋으로 동작합니다.</li>
             <li><strong>툴바 · 더보기 설정</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 쓰는 버튼만 상단 툴바에 올리고 나머지는 더보기 안으로 정리할 수 있습니다.</li>
@@ -5168,7 +5268,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       espresso: '에스프레소',
       custom: '커스텀'
     };
-    const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4','--pane-1-custom-bg','--pane-2-custom-bg','--pane-3-custom-bg','--pane-4-custom-bg','--pane-1-custom-text','--pane-2-custom-text','--pane-3-custom-text','--pane-4-custom-text'];
+    const MAX_COMPARE_PANES = 6;
+    const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4','--pane-5','--pane-6','--pane-1-custom-bg','--pane-2-custom-bg','--pane-3-custom-bg','--pane-4-custom-bg','--pane-5-custom-bg','--pane-6-custom-bg','--pane-1-custom-text','--pane-2-custom-text','--pane-3-custom-text','--pane-4-custom-text','--pane-5-custom-text','--pane-6-custom-text'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
     const STORAGE_KEY_NOTES_DELETED = 'b_viewer_notes_deleted_ids_v1';
     const STORAGE_KEY_HIGHLIGHTS = 'b_viewer_verse_highlights_v1';
@@ -5233,7 +5334,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', toolbarLayout: {}, sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -5315,13 +5416,33 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const rs = localStorage.getItem(STORAGE_KEY_SETTINGS);
         if (rs) {
           const p = JSON.parse(rs);
-          if (['light', 'sepia', 'dark', 'custom'].includes(p.theme)) state.settings.theme = p.theme;
+          const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
+          if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
           if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
+          if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
+          if (typeof p.showHighlights === 'boolean') state.settings.showHighlights = p.showHighlights;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
           if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
           if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
+          if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
+            const cleanTb = {};
+            for (const [k, v] of Object.entries(p.toolbarLayout)) {
+              if (v === 'toolbar' || v === 'more') cleanTb[k] = v;
+            }
+            state.settings.toolbarLayout = cleanTb;
+          }
+          if (p.lastCompareSlots && typeof p.lastCompareSlots === 'object') {
+            const cleanSlots = {};
+            for (const [k, v] of Object.entries(p.lastCompareSlots)) {
+              const idx = parseInt(k, 10);
+              if (Number.isFinite(idx) && idx >= 0 && idx < MAX_COMPARE_PANES && typeof v === 'string' && v.trim()) {
+                cleanSlots[String(idx)] = v;
+              }
+            }
+            state.settings.lastCompareSlots = cleanSlots;
+          }
           if (p.sidePanelPrefs && typeof p.sidePanelPrefs === 'object') {
             const sp = p.sidePanelPrefs;
             const cur = state.settings.sidePanelPrefs;
@@ -5334,6 +5455,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (typeof sp.lastSdb1 === 'string') cur.lastSdb1 = sp.lastSdb1;
             if (typeof sp.lastCdb2 === 'string') cur.lastCdb2 = sp.lastCdb2;
             if (typeof sp.lastSdb2 === 'string') cur.lastSdb2 = sp.lastSdb2;
+            if (Array.isArray(sp.panes)) cur.panes = sp.panes;
+            if (sp.lastByKind && typeof sp.lastByKind === 'object') cur.lastByKind = { ...sp.lastByKind };
+            if (typeof sp.activeStrongCode === 'string') cur.activeStrongCode = sp.activeStrongCode;
             state.sideTab = cur.tab1;
             state.sideTab2 = cur.tab2;
             state.sideSplit = cur.split;
@@ -5356,10 +5480,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               sideHeightPct: Number.isFinite(Number(m.sideHeightPct)) ? Math.max(15, Math.min(80, Number(m.sideHeightPct))) : 42,
               gridTopRowPct: Number.isFinite(Number(m.gridTopRowPct)) ? Math.max(15, Math.min(85, Number(m.gridTopRowPct))) : 50,
               gridColPct: Number.isFinite(Number(m.gridColPct)) ? Math.max(15, Math.min(85, Number(m.gridColPct))) : 50,
+              gridCol3Ratios: normArr(m.gridCol3Ratios, 3),
               sidePaneRatios: normArr(m.sidePaneRatios, 3),
               sidePaneVRatios: normArr(m.sidePaneVRatios, 3),
-              mainColRatios: normArr(m.mainColRatios, 4),
-              mainRowRatios: normArr(m.mainRowRatios, 4)
+              mainColRatios: normArr(m.mainColRatios, MAX_COMPARE_PANES),
+              mainRowRatios: normArr(m.mainRowRatios, MAX_COMPARE_PANES)
             };
           }
         }
@@ -5403,7 +5528,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             }
             if (cp.panes && typeof cp.panes === 'object') {
               const cleanPanes = {};
-              for (const n of ['1', '2', '3', '4']) {
+              for (const n of ['1', '2', '3', '4', '5', '6']) {
                 const pv = cp.panes[n];
                 if (pv && typeof pv === 'object') {
                   const item = {};
@@ -6567,8 +6692,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function captureAllScrollPositions() {
       const byv = $('byverseContainer');
-      const panes = Array.from(document.querySelectorAll('.pane-scroll')).map(el => el.scrollTop);
-      const sides = Array.from(document.querySelectorAll('.side-pane-content')).map(el => el.scrollTop);
+      const panes = Array.from(document.querySelectorAll('.pane-body')).map(el => el.scrollTop);
+      const sides = Array.from(document.querySelectorAll('.side-pane-body, .side-pane-content')).map(el => el.scrollTop);
       return {
         byvTop: byv ? byv.scrollTop : null,
         panes,
@@ -6583,13 +6708,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (byv && Math.abs(byv.scrollTop - saved.byvTop) > 0.5) byv.scrollTop = saved.byvTop;
       }
       if (Array.isArray(saved.panes)) {
-        const panes = document.querySelectorAll('.pane-scroll');
+        const panes = document.querySelectorAll('.pane-body');
         saved.panes.forEach((top, i) => {
           if (panes[i] && Math.abs(panes[i].scrollTop - top) > 0.5) panes[i].scrollTop = top;
         });
       }
       if (Array.isArray(saved.sides)) {
-        const sides = document.querySelectorAll('.side-pane-content');
+        const sides = document.querySelectorAll('.side-pane-body, .side-pane-content');
         saved.sides.forEach((top, i) => {
           if (sides[i] && Math.abs(sides[i].scrollTop - top) > 0.5) sides[i].scrollTop = top;
         });
@@ -7104,13 +7229,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return applied;
     }
 
-    function captureSelectionHighlightInfo(containerEl) {
-      if (!containerEl || typeof window.getSelection !== 'function') return null;
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
-      const range = sel.getRangeAt(0);
+    function captureSelectionHighlightInfo(containerEl, overrideRange = null) {
+      if (!containerEl) return null;
+      let range = overrideRange;
+      if (!range) {
+        if (typeof window.getSelection !== 'function') return null;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+        range = sel.getRangeAt(0);
+      }
+      if (!range || range.collapsed) return null;
       if (!containerEl.contains(range.commonAncestorContainer)) return null;
-      const selectedText = sel.toString();
+      const selectedText = range.toString();
       if (!selectedText || !selectedText.trim()) return null;
 
       // Compute flat offset within containerEl to find exact occurrence index
@@ -7162,18 +7292,25 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return occurrence;
     }
 
-    function captureCrossVerseSelectionSegments(anchorEl) {
-      if (typeof window.getSelection !== 'function') return [];
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed || !sel.rangeCount) return [];
-      const rawText = sel.toString();
+    function captureCrossVerseSelectionSegments(anchorEl, overrideRange = null) {
+      let range = overrideRange;
+      if (!range) {
+        if (typeof window.getSelection !== 'function') return [];
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return [];
+        range = sel.getRangeAt(0);
+      }
+      if (!range || range.collapsed) return [];
+      const rawText = range.toString();
       if (!rawText || !rawText.trim()) return [];
-      const range = sel.getRangeAt(0);
 
       // Determine the containing column / scroll area
       let scope = null;
-      if (anchorEl && typeof anchorEl.closest === 'function') {
-        const byvRow = anchorEl.closest('.byverse-row');
+      const refEl = (anchorEl && typeof anchorEl.closest === 'function')
+        ? anchorEl
+        : (range.startContainer && range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer?.parentElement);
+      if (refEl && typeof refEl.closest === 'function') {
+        const byvRow = refEl.closest('.byverse-row');
         if (byvRow) {
           const colIdx = byvRow.getAttribute('data-col-idx');
           const byv = $('byverseContainer');
@@ -7182,9 +7319,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             scope = { bodies: colBodies };
           }
         } else {
-          const paneScroll = anchorEl.closest('.pane-scroll');
-          if (paneScroll) {
-            scope = { bodies: Array.from(paneScroll.querySelectorAll('.verse-text')) };
+          const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane');
+          if (paneBody) {
+            scope = { bodies: Array.from(paneBody.querySelectorAll('.verse-text')) };
           }
         }
       }
@@ -8474,8 +8611,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       st.setProperty('--pane-2', shiftHex(c.bg, dark ? 6 : -5));
       st.setProperty('--pane-3', shiftHex(c.bg, dark ? -4 : 5));
       st.setProperty('--pane-4', shiftHex(c.bg, dark ? 10 : -8));
+      st.setProperty('--pane-5', shiftHex(c.bg, dark ? 4 : -3));
+      st.setProperty('--pane-6', shiftHex(c.bg, dark ? 13 : -10));
       const panes = (c.panes && typeof c.panes === 'object') ? c.panes : {};
-      for (const n of ['1', '2', '3', '4']) {
+      for (const n of ['1', '2', '3', '4', '5', '6']) {
         const pv = panes[n];
         if (pv && /^#[0-9a-fA-F]{6}$/.test(String(pv.bg || ''))) {
           st.setProperty(`--pane-${n}-custom-bg`, pv.bg.toLowerCase());
@@ -8499,7 +8638,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (hx) hx.textContent = c[k];
       });
       const panes = (c.panes && typeof c.panes === 'object') ? c.panes : {};
-      for (const n of ['1', '2', '3', '4']) {
+      for (const n of ['1', '2', '3', '4', '5', '6']) {
         const pv = panes[n] || {};
         const bgInp = $('ctPaneBg' + n);
         const txInp = $('ctPaneText' + n);
@@ -8539,9 +8678,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         .trim();
     }
 
-    function cleanVerseMarkup(raw) {
+    function cleanVerseMarkup(raw, opts = {}) {
       if (!raw) return '';
+      const preserveNewlines = !!(opts && opts.preserveNewlines);
       let s = String(raw);
+      if (preserveNewlines) {
+        s = s.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/[\u2028\u2029]/g, '\n');
+      }
       // 1) Decode HTML entities (handles double-escaped &lt;sup&gt; up to 2 passes)
       if (/&(?:lt|gt|amp|quot|apos|nbsp|#\d+|#x[0-9a-fA-F]+);/i.test(s)) {
         for (let i = 0; i < 2; i++) {
@@ -8552,9 +8695,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // 2) Strip RTF header groups & leftover control words if present (e.g. 개역난외주/legacy .bdb)
       if (/\\(?:rtf|fonttbl|colortbl|stylesheet|pard?|line|tab|fs\d+|cf\d+|cb\d+|f\d+|lang\d+|b0?|i0?|ul(?:none)?|plain)\b/i.test(s)) {
         s = s.replace(/\{\\(?:colortbl|fonttbl|stylesheet|info)\b[\s\S]*?\}/gi, '');
-        s = s.replace(/\\(?:par|line|tab)\b ?/gi, ' ');
+        if (preserveNewlines) {
+          s = s.replace(/\\par\b ?/gi, '\n\n');
+          s = s.replace(/\\line\b ?/gi, '\n');
+          s = s.replace(/\\tab\b ?/gi, ' ');
+        } else {
+          s = s.replace(/\\(?:par|line|tab)\b ?/gi, ' ');
+        }
         s = s.replace(/\\(?:rtf\d*|ansi|ansicpg\d+|deff\d+|nouicompat|pard|plain|fs\d+|cf\d+|cb\d+|f\d+|lang\d+|b0?|i0?|ul(?:none)?|super|sub|nosupersub|highlight\d+|li\d+|fi-?\d+|ri\d+|sa\d+|sb\d+|sl\d+|slmult\d+|ql|qr|qc|qj)\b ?/gi, '');
         s = s.replace(/[{}]/g, '');
+      } else if (preserveNewlines) {
+        s = s.replace(/\\(?:r\\n|n|r)(?![a-zA-Z])/g, '\n');
       }
       // 3) Strip HTML comments and non-content blocks
       s = s.replace(/<!--[\s\S]*?-->/g, '');
@@ -8577,15 +8728,36 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (/^(?:\[\s*[a-zA-Z0-9ㄱ-ㅎ]{1,2}\s*\]|[0-9①-⑳㉠-㉿*†‡§()\[\].,\-+]{1,6})$/.test(clean)) return clean;
         return '';
       });
-      // 5) Replace line/block tags with single space
-      s = s.replace(/<br\s*\/?>/gi, ' ');
-      s = s.replace(/<\/(?:p|div|li|tr)>/gi, ' ');
+      // 5) Replace line/block tags
+      if (preserveNewlines) {
+        s = s.replace(/<br\s*\/?>/gi, '\n');
+        s = s.replace(/<hr\b[^>]*\/?>/gi, '\n\n');
+        s = s.replace(/<li\b[^>]*>/gi, '\n• ');
+        s = s.replace(/<\/li>/gi, '\n');
+        s = s.replace(/<\/?(?:p|div|h[1-6]|tr|blockquote|section|article|ul|ol|table)\b[^>]*>/gi, '\n\n');
+      } else {
+        s = s.replace(/<br\s*\/?>/gi, ' ');
+        s = s.replace(/<\/(?:p|div|li|tr)>/gi, ' ');
+      }
       // 6) Strip all remaining valid HTML/XML tags (including <font>, <span>, <sub>, <a>, <b>, <i>, <u>)
       s = s.replace(/<\/?[a-zA-Z][a-zA-Z0-9:_-]*(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+))?)*\s*\/?>/g, '');
       // 7) Strip broken/truncated tag fragments missing '<' or '>' without touching Korean verse text
       s = s.replace(/\b(?:sup|sub|font|span|div|p|br|a)\s*(?:(?:class|style|href|color|face|size|title|id|name)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)\s*)*>/gi, '');
       s = s.replace(/<\/?\s*(?:sup|sub|font|span|div|p|br|b|i|u|a|em|strong)\b(?:\s+(?:class|style|href|color|face|size|title|id|name)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))*\s*\/?/gi, ' ');
       // 8) Normalize whitespace
+      if (preserveNewlines) {
+        return s
+          .split('\n')
+          .map(line => line
+            .replace(/[\u00a0\t]+/g, ' ')
+            .replace(/ {2,}/g, ' ')
+            .replace(/ +([,.;:!?])/g, '$1')
+            .trim()
+          )
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
       return s
         .replace(/[\u00a0\t]+/g, ' ')
         .replace(/ {2,}/g, ' ')
@@ -9491,7 +9663,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             continue;
           }
         }
-        if (curKey && line.trim()) curBuf.push(line.trim());
+        if (curKey) {
+          const trimmed = line.trim();
+          if (trimmed) curBuf.push(trimmed);
+          else if (curBuf.length > 0 && curBuf[curBuf.length - 1] !== '') curBuf.push('');
+        }
       }
       flush();
       return { ok: count > 0, data, strongMap, count, verseCount: count, headerTitle: '', error: count > 0 ? null : '사전 항목을 찾지 못했어요.' };
@@ -10012,11 +10188,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         { id: 'd2', name: 'easy.bdb', displayName: autoPrettyName('easy.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('쉬운'), verseCount: 22 },
         { id: 'd3', name: 'rnksv.bdb', displayName: autoPrettyName('rnksv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('새번역'), verseCount: 22 },
         { id: 'd4', name: 'niv.bdb', displayName: autoPrettyName('niv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('NIV'), verseCount: 22 },
+        { id: 'd5', name: 'esv.bdb', displayName: autoPrettyName('esv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('ESV'), verseCount: 22 },
+        { id: 'd6', name: 'klb.bdb', displayName: autoPrettyName('klb.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('현대인의'), verseCount: 22 },
         { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요.']])]])]]), verseCount: 1 },
         { id: 'ds', name: 'sample.sdb', displayName: '샘플 원어', ext: 'sdb', kind: 'sdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[원어 미리 보기] H0001 G0001 코드가 깔끔하게 표시돼요.']])]])]]), verseCount: 1 }
       ];
       state.compareCount = 2; state.layout = 'vertical';
-      state.compareIds = ['d1', 'd2', 'd3', 'd4'];
+      state.compareIds = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
       state.primaryDocId = 'd1'; state.book = 66; state.chapter = 11; state.selectedVerse = 1;
       syncAfterLoad(false);
     }
@@ -10055,10 +10233,60 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return parts.join('');
     }
 
-    function formatStrongEntryHtml(raw) {
-      const cleaned = formatVerseText(raw);
+    function formatStrongEntryHtml(raw, opts = {}) {
+      const isDict = !!(opts && opts.isDict);
+      const cleaned = isDict
+        ? replaceDisplayBodyWord(cleanVerseMarkup(raw, { preserveNewlines: true }))
+        : formatVerseText(raw);
       if (!cleaned) return '';
       if (looksLikeMorphAnalysis(cleaned)) { const mh = formatMorphAnalysisHtml(cleaned); if (mh) return mh; }
+      if (isDict) {
+        let txt = cleaned
+          .replace(/\s*¶\s*/g, '\n\n')
+          .replace(/([^\n])\s*([◆■▶◎※])/g, '$1\n$2');
+        if (!txt.includes('\n')) {
+          txt = txt
+            .replace(/([\s.;:,])(?<!\()(\d{1,2}[a-z]?\)\s)/g, '$1\n$2')
+            .replace(/([\s.;:,])([①-⑳]\s*)/g, '$1\n$2');
+          if (/\s1\.\s/.test(txt) && /\s2\.\s/.test(txt)) {
+            txt = txt.replace(/([\s.;:])(\d{1,2}\.\s)/g, '$1\n$2');
+          }
+        }
+        txt = txt
+          .split('\n')
+          .map(l => l.trim())
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        const rawLines = txt.split('\n');
+        let headHtml = '';
+        let bodyText = txt;
+        if (rawLines.length > 0) {
+          const firstHtml = wrapOriginalLang(highlightStrong(escapeHtml(rawLines[0])));
+          if (/<span class="strong-code">[HG]\d{1,5}<\/span>.*<span class="orig-(?:he|el)"/.test(firstHtml)) {
+            headHtml = `<div class="strong-headword">${firstHtml}</div>`;
+            bodyText = rawLines.slice(1).join('\n').replace(/^\n+/, '').trim();
+          }
+        }
+        if (!bodyText) return headHtml;
+        const blocks = bodyText.includes('\n\n')
+          ? bodyText.split(/\n{2,}/)
+          : bodyText.split('\n');
+        const paraHtml = blocks
+          .map(b => b.trim())
+          .filter(Boolean)
+          .map(block => {
+            const inner = block
+              .split('\n')
+              .map(line => wrapOriginalLang(highlightStrong(escapeHtml(line.trim()))))
+              .filter(Boolean)
+              .join('<br>');
+            return `<div class="dict-para">${inner}</div>`;
+          })
+          .join('');
+        return headHtml + paraHtml;
+      }
       const htmlOut = wrapOriginalLang(highlightStrong(escapeHtml(cleaned)));
       // Promote first line to .strong-headword when it starts with a Strong code + Hebrew/Greek word
       return htmlOut.replace(/^([^\n]*<span class="strong-code">[HG]\d{1,5}<\/span>[^\n]*<span class="orig-(?:he|el)"[^>]*>[^\n]*<\/span>[^\n]*)(?:\n|$)/, '<div class="strong-headword">$1</div>');
@@ -10321,7 +10549,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
 
     function saveCompareSlotPref(slotIdx, docId) {
-      if (slotIdx < 0 || slotIdx > 3 || !docId) return;
+      if (slotIdx < 0 || slotIdx >= MAX_COMPARE_PANES || !docId) return;
       const doc = (state.sources || []).find(d => d && d.id === docId);
       if (!doc) return;
       if (!state.settings.lastCompareSlots || typeof state.settings.lastCompareSlots !== 'object') {
@@ -10348,7 +10576,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function ensureCompareSlots() {
       const docs = getValidSources('bdb');
       if (!docs.length) { state.compareIds = []; return; }
-      const target = Math.max(1, Math.min(4, state.compareCount));
+      const target = Math.max(1, Math.min(MAX_COMPARE_PANES, state.compareCount));
       state.compareIds = state.compareIds.filter(id => docs.some(d => d.id === id));
       if (!state.compareIds.length) { const _defDoc = pickDefaultPrimaryDoc(docs) || docs[0]; state.compareIds.push(state.primaryDocId || _defDoc.id); }
       if (state.compareIds.length > target) {
@@ -10370,7 +10598,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (state.isDemo || !state.savedSession) return false;
       const ss = state.savedSession;
       const docs = getValidSources('bdb');
-      if (ss.compareCount >= 1 && ss.compareCount <= 4) state.compareCount = ss.compareCount;
+      if (ss.compareCount >= 1 && ss.compareCount <= MAX_COMPARE_PANES) state.compareCount = ss.compareCount;
       if (['vertical', 'horizontal', 'grid', 'byverse'].includes(ss.layout)) state.layout = ss.layout;
       if (typeof ss.syncScroll === 'boolean') state.syncScroll = ss.syncScroll;
       if (typeof ss.sidePanelOpen === 'boolean') state.sidePanelOpen = ss.sidePanelOpen;
@@ -10738,17 +10966,110 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } catch (_) { return ''; }
     }
 
+    let _rightClickSelSnap = null;
+
+    function snapshotActiveVerseSelection() {
+      try {
+        if (typeof window.getSelection !== 'function') return null;
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return null;
+        const text = String(sel.toString() || '').trim();
+        if (!text) return null;
+        const range = sel.getRangeAt(0);
+        const startEl = range.startContainer && range.startContainer.nodeType === 1
+          ? range.startContainer
+          : range.startContainer?.parentElement;
+        if (!startEl || typeof startEl.closest !== 'function') return null;
+        if (startEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box')) return null;
+        const colEl = startEl.closest('.byverse-row[data-col-idx], .pane[data-col-idx]');
+        if (!colEl) return null;
+        const colIdx = parseInt(colEl.getAttribute('data-col-idx') || '-1', 10);
+        if (!Number.isFinite(colIdx) || colIdx < 0) return null;
+        const verseEl = startEl.closest('[data-verse-num]');
+        const startVerse = verseEl ? parseInt(verseEl.getAttribute('data-verse-num') || '0', 10) : 0;
+        return {
+          text,
+          range: range.cloneRange(),
+          colIdx,
+          colEl,
+          startVerse: Number.isFinite(startVerse) ? startVerse : 0,
+          book: state.book,
+          chapter: state.chapter,
+          ts: Date.now()
+        };
+      } catch (_) { return null; }
+    }
+
+    function restoreVerseSelectionRange(range) {
+      if (!range || typeof window.getSelection !== 'function') return false;
+      try {
+        if (range.startContainer && range.startContainer.isConnected === false) return false;
+        const sel = window.getSelection();
+        if (!sel) return false;
+        sel.removeAllRanges();
+        sel.addRange(range.cloneRange());
+        return true;
+      } catch (_) { return false; }
+    }
+
+    function getFreshRightClickSelSnap(expectedColIdx = -1) {
+      const snap = _rightClickSelSnap;
+      if (!snap) return null;
+      if ((Date.now() - snap.ts) > 1000) return null;
+      if (snap.book !== state.book || snap.chapter !== state.chapter) return null;
+      if (expectedColIdx >= 0 && snap.colIdx !== expectedColIdx) return null;
+      if (!snap.range || (snap.range.startContainer && snap.range.startContainer.isConnected === false)) return null;
+      return snap;
+    }
+
     function openVerseContextMenu(e, doc, v, bObj, paneIdx = 0) {
       const targetEl = e && e.target;
-      if (targetEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetEl.tagName) || targetEl.isContentEditable || (typeof targetEl.closest === 'function' && targetEl.closest('input, textarea, [contenteditable="true"]')))) {
+      const targetNodeEl = targetEl && typeof targetEl.closest === 'function' ? targetEl : targetEl?.parentElement;
+      if (targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box'))) {
         return;
       }
       e.preventDefault();
       e.stopPropagation();
       const menu = $('verseContextMenu');
       if (!menu) return;
-      const selText = getSelectedTextTrimmed();
-      const key = `${state.book}:${state.chapter}:${v}`;
+
+      // Preserve drag selection even if browser collapsed it on right-click mousedown
+      let activeSnap = snapshotActiveVerseSelection();
+      if (!activeSnap || activeSnap.colIdx !== paneIdx) {
+        const cachedSnap = getFreshRightClickSelSnap(paneIdx);
+        if (cachedSnap) {
+          restoreVerseSelectionRange(cachedSnap.range);
+          activeSnap = cachedSnap;
+        }
+      }
+      const samePaneSel = !!(activeSnap && activeSnap.colIdx === paneIdx && activeSnap.text);
+      const selText = samePaneSel ? activeSnap.text : '';
+      const activeRange = samePaneSel ? activeSnap.range : null;
+
+      const anchorEl = (e.currentTarget && typeof e.currentTarget.closest === 'function')
+        ? e.currentTarget
+        : (activeSnap && activeSnap.colEl) || targetNodeEl;
+      const markEl = targetNodeEl ? targetNodeEl.closest('mark.verse-hl-mark') : null;
+      const clickedHlId = (!samePaneSel && markEl) ? markEl.getAttribute('data-hl-id') : '';
+      const clickedTextHl = clickedHlId && Array.isArray(state.textHighlights)
+        ? state.textHighlights.find(h => h.id === clickedHlId)
+        : null;
+
+      const crossSegs = (!clickedTextHl && samePaneSel)
+        ? captureCrossVerseSelectionSegments(anchorEl, activeRange)
+        : [];
+      const verseBodyContainer = (e.currentTarget && typeof e.currentTarget.querySelector === 'function')
+        ? e.currentTarget.querySelector('.verse-text')
+        : null;
+      const selInfo = (!clickedTextHl && samePaneSel && !crossSegs.length && verseBodyContainer)
+        ? captureSelectionHighlightInfo(verseBodyContainer, activeRange)
+        : null;
+      const hasDragSelection = crossSegs.length > 0 || !!selInfo;
+
+      const effV = (crossSegs.length === 1 && crossSegs[0].verse > 0)
+        ? crossSegs[0].verse
+        : ((samePaneSel && activeSnap.startVerse > 0 && (!v || v < 1)) ? activeSnap.startVerse : v);
+      const key = `${state.book}:${state.chapter}:${effV}`;
       const bm = state.bookmarks[key];
       const curHl = state.verseHighlights ? state.verseHighlights[key] : null;
       const enabledSlots = getEnabledHighlightSlots();
@@ -10756,24 +11077,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       menu.innerHTML = '';
       const head = document.createElement('div');
       head.className = 'ctx-menu-head';
-      head.textContent = `${bObj.abbr} ${state.chapter}:${v}` + (doc?.displayName ? ` · ${doc.displayName}` : '');
+      const refRangeText = crossSegs.length > 1
+        ? `${bObj.abbr} ${state.chapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
+        : `${bObj.abbr} ${state.chapter}:${effV}`;
+      head.textContent = refRangeText + (doc?.displayName ? ` · ${doc.displayName}` : '');
       menu.appendChild(head);
-
-      const markEl = (targetEl && typeof targetEl.closest === 'function') ? targetEl.closest('mark.verse-hl-mark') : null;
-      const clickedHlId = markEl ? markEl.getAttribute('data-hl-id') : '';
-      const clickedTextHl = clickedHlId && Array.isArray(state.textHighlights)
-        ? state.textHighlights.find(h => h.id === clickedHlId)
-        : null;
-      const verseBodyContainer = (e.currentTarget && typeof e.currentTarget.querySelector === 'function')
-        ? e.currentTarget.querySelector('.verse-text')
-        : null;
-      const crossSegs = (!clickedTextHl && selText)
-        ? captureCrossVerseSelectionSegments(e.currentTarget)
-        : [];
-      const selInfo = (!clickedTextHl && selText && !crossSegs.length && verseBodyContainer)
-        ? captureSelectionHighlightInfo(verseBodyContainer)
-        : null;
-      const hasDragSelection = crossSegs.length > 0 || !!selInfo;
 
       // Highlight section: shows only currently enabled slots (1~10)
       if (enabledSlots.length > 0 || clickedTextHl || curHl) {
@@ -10812,6 +11120,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             chip.addEventListener('click', ev => {
               ev.stopPropagation();
               closeVerseContextMenu();
+              _rightClickSelSnap = null;
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
               } else if (crossSegs.length > 0) {
@@ -10820,11 +11129,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 });
               } else if (selInfo) {
                 ensureNotesFolderReadyOrPrompt(() => {
-                  addTextHighlight(doc, state.book, state.chapter, v, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
+                  addTextHighlight(doc, state.book, state.chapter, effV, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
                 });
               } else {
                 ensureNotesFolderReadyOrPrompt(() => {
-                  setVerseHighlight(state.book, state.chapter, v, slot);
+                  setVerseHighlight(state.book, state.chapter, effV, slot);
                 });
               }
             });
@@ -10854,7 +11163,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           clr.addEventListener('click', ev => {
             ev.stopPropagation();
             closeVerseContextMenu();
-            removeVerseHighlight(state.book, state.chapter, v);
+            removeVerseHighlight(state.book, state.chapter, effV);
           });
           hlSec.appendChild(clr);
         }
@@ -10870,6 +11179,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btn.addEventListener('click', ev => {
           ev.stopPropagation();
           closeVerseContextMenu();
+          _rightClickSelSnap = null;
           handler();
         });
         menu.appendChild(btn);
@@ -10885,12 +11195,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
 
       addBtn('📄 이 절 복사', () => {
-        const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(v) || '');
-        copyText(`(${bObj.abbr} ${state.chapter}:${v}) ${txt}`, `${bObj.abbr} ${state.chapter}:${v} 복사했어요.`);
+        const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(effV) || '');
+        copyText(`(${bObj.abbr} ${state.chapter}:${effV}) ${txt}`, `${bObj.abbr} ${state.chapter}:${effV} 복사했어요.`);
       });
 
       addBtn(bm?.bookmarked ? '🔖 저장 해제' : '🔖 저장', () => {
-        const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: state.book, chapter: state.chapter, verse: v, bookmarked: false, memos: [], updatedAt: '' };
+        const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: state.book, chapter: state.chapter, verse: effV, bookmarked: false, memos: [], updatedAt: '' };
         cur.bookmarked = !cur.bookmarked;
         cur.updatedAt = new Date().toISOString();
         if (!cur.bookmarked && !cur.memos.length) delete state.bookmarks[key];
@@ -10900,14 +11210,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       if (hasNoteContent(bm)) {
         addBtn('📝 메모 보기', () => {
-          openInlineNote(state.book, state.chapter, v, { editIfEmpty: false, paneIdx });
+          openInlineNote(state.book, state.chapter, effV, { editIfEmpty: false, paneIdx });
         });
         addBtn('➕ 메모 추가', () => {
-          openAddInlineMemo(state.book, state.chapter, v, paneIdx);
+          openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
         });
       } else {
         addBtn('📝 메모 쓰기', () => {
-          openAddInlineMemo(state.book, state.chapter, v, paneIdx);
+          openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
         });
       }
 
@@ -10922,6 +11232,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       );
       menu.style.left = pos.left + 'px';
       menu.style.top = pos.top + 'px';
+      if (activeRange) {
+        const liveSel = window.getSelection ? window.getSelection() : null;
+        if (!liveSel || liveSel.isCollapsed) restoreVerseSelectionRange(activeRange);
+      }
     }
 
     function clearSelectingCol() {
@@ -10977,14 +11291,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (getSelectedTextTrimmed()) return;
             selectVerse(v, false);
           });
+          card.addEventListener('contextmenu', e => {
+            const snap = snapshotActiveVerseSelection() || getFreshRightClickSelSnap();
+            if (snap && snap.text && snap.colIdx >= 0 && active[snap.colIdx]) {
+              openVerseContextMenu(e, active[snap.colIdx], snap.startVerse || v, bObj, snap.colIdx);
+            }
+          });
           active.forEach((doc, idx) => {
             const row = document.createElement('div');
-            row.className = `byverse-row pane-${(idx % 4) + 1}`;
+            row.className = `byverse-row pane-${(idx % MAX_COMPARE_PANES) + 1}`;
             row.setAttribute('data-col-idx', String(idx));
             row.addEventListener('mousedown', e => {
               if (e.button === 0) byvEl.setAttribute('data-selecting-col', String(idx));
             });
-            row.addEventListener('contextmenu', e => openVerseContextMenu(e, doc, v, bObj));
+            row.addEventListener('contextmenu', e => openVerseContextMenu(e, doc, v, bObj, idx));
             const tag = document.createElement('div'); tag.className = 'byverse-tag truncate'; tag.textContent = doc.displayName;
             const txt = document.createElement('div'); txt.className = 'byverse-text';
             const bmKey = `${state.book}:${state.chapter}:${v}`;
@@ -11032,9 +11352,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return;
       }
 
-      // Split Pastel Panes (vertical side-by-side, horizontal stacked, OR 2x2 grid)
+      // Split Pastel Panes (vertical side-by-side, horizontal stacked, OR 2x2 / 3x2 grid)
       byvEl.classList.add('hidden'); panesEl.classList.remove('hidden'); panesEl.innerHTML = '';
-      const countN = Math.min(4, active.length);
+      const countN = Math.min(MAX_COMPARE_PANES, active.length);
       const isGridMulti = state.layout === 'grid' && countN >= 3;
       const isHorizMulti = state.layout === 'horizontal' && active.length > 1;
       const dirCls = isGridMulti
@@ -11042,7 +11362,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         : (state.layout === 'horizontal' ? `layout-horizontal rows-${countN}` : `layout-vertical cols-${countN}`);
       panesEl.className = `panes-container ${dirCls}`;
 
-      // For grid mode (3~4 translations), place ONE shared top selector bar spanning both columns
+      // For grid mode (3~6 translations), place ONE shared top selector bar spanning all columns
       if (isGridMulti) {
         const head = document.createElement('div'); head.className = 'pane-head is-consolidated-bar';
         const group = document.createElement('div'); group.className = 'pane-head-select-group';
@@ -11081,7 +11401,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bodies = [];
       active.forEach((doc, idx) => {
         const pane = document.createElement('div');
-        pane.className = `pane pane-${(idx % 4) + 1}`;
+        pane.className = `pane pane-${(idx % MAX_COMPARE_PANES) + 1}`;
         pane.setAttribute('data-col-idx', String(idx));
         pane.addEventListener('mousedown', e => {
           if (e.button === 0) panesEl.setAttribute('data-selecting-col', String(idx));
@@ -11145,6 +11465,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
 
         const body = document.createElement('div'); body.className = 'pane-body';
+        body.addEventListener('contextmenu', e => {
+          const snap = snapshotActiveVerseSelection() || getFreshRightClickSelSnap(idx);
+          if (snap && snap.colIdx === idx && snap.text) {
+            openVerseContextMenu(e, doc, snap.startVerse || state.selectedVerse || 1, bObj, idx);
+          }
+        });
         if (!verses.length) {
           body.innerHTML = `<div style="padding:36px;text-align:center;color:var(--text-muted);">${escapeHtml(bObj.name)} ${state.chapter}장 내용이 없어요.</div>`;
         } else {
@@ -11462,10 +11788,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         sideHeightPct: 42,
         gridTopRowPct: 50,
         gridColPct: 50,
+        gridCol3Ratios: [1, 1, 1],
         sidePaneRatios: [1, 1, 1],
         sidePaneVRatios: [1, 1, 1],
-        mainColRatios: [1, 1, 1, 1],
-        mainRowRatios: [1, 1, 1, 1]
+        mainColRatios: [1, 1, 1, 1, 1, 1],
+        mainRowRatios: [1, 1, 1, 1, 1, 1]
       };
     }
 
@@ -11479,14 +11806,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         state.settings.manualSizes = createDefaultManualSizes();
       }
       const ms = state.settings.manualSizes;
+      const padRatios = (arr, len) => {
+        const out = [];
+        for (let i = 0; i < len; i++) {
+          const v = Array.isArray(arr) ? Number(arr[i]) : NaN;
+          out.push(Number.isFinite(v) && v > 0 ? v : 1);
+        }
+        return out;
+      };
       if (!Number.isFinite(ms.sideWidthPct)) ms.sideWidthPct = 50;
       if (!Number.isFinite(ms.sideHeightPct)) ms.sideHeightPct = 42;
       if (!Number.isFinite(ms.gridTopRowPct)) ms.gridTopRowPct = 50;
       if (!Number.isFinite(ms.gridColPct)) ms.gridColPct = 50;
-      if (!Array.isArray(ms.sidePaneRatios) || ms.sidePaneRatios.length < 3) ms.sidePaneRatios = [1, 1, 1];
-      if (!Array.isArray(ms.sidePaneVRatios) || ms.sidePaneVRatios.length < 3) ms.sidePaneVRatios = [1, 1, 1];
-      if (!Array.isArray(ms.mainColRatios) || ms.mainColRatios.length < 4) ms.mainColRatios = [1, 1, 1, 1];
-      if (!Array.isArray(ms.mainRowRatios) || ms.mainRowRatios.length < 4) ms.mainRowRatios = [1, 1, 1, 1];
+      if (!Array.isArray(ms.gridCol3Ratios) || ms.gridCol3Ratios.length < 3) ms.gridCol3Ratios = padRatios(ms.gridCol3Ratios, 3);
+      if (!Array.isArray(ms.sidePaneRatios) || ms.sidePaneRatios.length < 3) ms.sidePaneRatios = padRatios(ms.sidePaneRatios, 3);
+      if (!Array.isArray(ms.sidePaneVRatios) || ms.sidePaneVRatios.length < 3) ms.sidePaneVRatios = padRatios(ms.sidePaneVRatios, 3);
+      if (!Array.isArray(ms.mainColRatios) || ms.mainColRatios.length < MAX_COMPARE_PANES) ms.mainColRatios = padRatios(ms.mainColRatios, MAX_COMPARE_PANES);
+      if (!Array.isArray(ms.mainRowRatios) || ms.mainRowRatios.length < MAX_COMPARE_PANES) ms.mainRowRatios = padRatios(ms.mainRowRatios, MAX_COMPARE_PANES);
       return ms;
     }
 
@@ -11546,15 +11882,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (panesEl.classList.contains('layout-grid') && count >= 3) {
         panesEl.classList.add('has-manual-tracks', 'has-row-resizer');
         const topPct = Math.max(15, Math.min(85, ms.gridTopRowPct));
-        const leftPct = Math.max(15, Math.min(85, ms.gridColPct));
         panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${topPct}fr) 3px minmax(${MIN_MANUAL_PANE_H}px, ${100 - topPct}fr)`;
-        panesEl.style.gridTemplateColumns = `minmax(${MIN_MANUAL_PANE_W}px, ${leftPct}fr) 3px minmax(${MIN_MANUAL_PANE_W}px, ${100 - leftPct}fr)`;
-        panes.forEach((p, idx) => {
-          if (idx === 0) { p.style.gridColumn = '1'; p.style.gridRow = '2'; }
-          else if (idx === 1) { p.style.gridColumn = '3'; p.style.gridRow = '2'; }
-          else if (idx === 2) { p.style.gridColumn = count === 3 ? '1 / -1' : '1'; p.style.gridRow = '4'; }
-          else if (idx === 3) { p.style.gridColumn = '3'; p.style.gridRow = '4'; }
-        });
 
         const rowResizer = document.createElement('div');
         rowResizer.className = 'pane-resizer is-row grid-row-resizer';
@@ -11571,6 +11899,68 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const nextPct = Math.max(minPct, Math.min(100 - minPct, ctx.startPct + (deltaY / ctx.totalH) * 100));
           ms.gridTopRowPct = Math.round(nextPct * 10) / 10;
           panesEl.style.gridTemplateRows = `auto minmax(${MIN_MANUAL_PANE_H}px, ${ms.gridTopRowPct}fr) 3px minmax(${MIN_MANUAL_PANE_H}px, ${100 - ms.gridTopRowPct}fr)`;
+        });
+
+        if (count >= 5) {
+          const buildGrid3Cols = () => {
+            const parts = [];
+            for (let i = 0; i < 3; i++) {
+              const rv = Number.isFinite(ms.gridCol3Ratios[i]) && ms.gridCol3Ratios[i] > 0 ? ms.gridCol3Ratios[i] : 1;
+              if (i > 0) parts.push('3px');
+              parts.push(`minmax(${MIN_MANUAL_PANE_W}px, ${rv}fr)`);
+            }
+            return parts.join(' ');
+          };
+          panesEl.style.gridTemplateColumns = buildGrid3Cols();
+          panes.forEach((p, idx) => {
+            if (idx === 0) { p.style.gridColumn = '1'; p.style.gridRow = '2'; }
+            else if (idx === 1) { p.style.gridColumn = '3'; p.style.gridRow = '2'; }
+            else if (idx === 2) { p.style.gridColumn = '5'; p.style.gridRow = '2'; }
+            else if (idx === 3) { p.style.gridColumn = '1'; p.style.gridRow = '4'; }
+            else if (idx === 4) { p.style.gridColumn = count === 5 ? '3 / 6' : '3'; p.style.gridRow = '4'; }
+            else if (idx === 5) { p.style.gridColumn = '5'; p.style.gridRow = '4'; }
+          });
+          panesEl.appendChild(rowResizer);
+
+          for (let ci = 0; ci < 2; ci++) {
+            const leftCol = ci;
+            const rightCol = ci + 1;
+            const cr = document.createElement('div');
+            cr.className = 'pane-resizer is-col grid-col-resizer';
+            cr.style.gridColumn = String(ci === 0 ? 2 : 4);
+            cr.style.gridRow = (ci === 1 && count === 5) ? '2' : '2 / 5';
+            cr.setAttribute('role', 'separator');
+            cr.setAttribute('aria-label', `격자 ${leftCol + 1}·${rightCol + 1}열 폭 조절`);
+            cr.title = '드래그해 격자 열 폭을 조절합니다';
+            bindDragResizer(cr, 'x', () => {
+              const w0 = Math.max(MIN_MANUAL_PANE_W, panes[0] ? panes[0].getBoundingClientRect().width : MIN_MANUAL_PANE_W);
+              const w1 = Math.max(MIN_MANUAL_PANE_W, panes[1] ? panes[1].getBoundingClientRect().width : MIN_MANUAL_PANE_W);
+              const w2 = Math.max(MIN_MANUAL_PANE_W, panes[2] ? panes[2].getBoundingClientRect().width : MIN_MANUAL_PANE_W);
+              return { widths: [w0, w1, w2] };
+            }, (deltaX, ctx) => {
+              const startA = ctx.widths[leftCol];
+              const startB = ctx.widths[rightCol];
+              const total = Math.max(MIN_MANUAL_PANE_W * 2, startA + startB);
+              const nextA = Math.max(MIN_MANUAL_PANE_W, Math.min(total - MIN_MANUAL_PANE_W, startA + deltaX));
+              const nextB = total - nextA;
+              const next = ctx.widths.slice();
+              next[leftCol] = Math.round(nextA * 10) / 10;
+              next[rightCol] = Math.round(nextB * 10) / 10;
+              ms.gridCol3Ratios = next.map(v => Math.round(v * 10) / 10);
+              panesEl.style.gridTemplateColumns = buildGrid3Cols();
+            });
+            panesEl.appendChild(cr);
+          }
+          return;
+        }
+
+        const leftPct = Math.max(15, Math.min(85, ms.gridColPct));
+        panesEl.style.gridTemplateColumns = `minmax(${MIN_MANUAL_PANE_W}px, ${leftPct}fr) 3px minmax(${MIN_MANUAL_PANE_W}px, ${100 - leftPct}fr)`;
+        panes.forEach((p, idx) => {
+          if (idx === 0) { p.style.gridColumn = '1'; p.style.gridRow = '2'; }
+          else if (idx === 1) { p.style.gridColumn = '3'; p.style.gridRow = '2'; }
+          else if (idx === 2) { p.style.gridColumn = count === 3 ? '1 / -1' : '1'; p.style.gridRow = '4'; }
+          else if (idx === 3) { p.style.gridColumn = '3'; p.style.gridRow = '4'; }
         });
         panesEl.appendChild(rowResizer);
 
@@ -11730,16 +12120,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const panesEl = $('panesContainer');
       const byvEl = $('byverseContainer');
       const mainIsByv = byvEl && !byvEl.classList.contains('hidden');
-      const countN = mainIsByv ? 1 : Math.max(1, Math.min(4, Number(state.compareCount) || 1));
-      const mainCols = mainIsByv ? 1 : ((state.layout === 'grid' && countN >= 3) ? 2 : (state.layout === 'vertical' ? countN : 1));
+      const countN = mainIsByv ? 1 : Math.max(1, Math.min(MAX_COMPARE_PANES, Number(state.compareCount) || 1));
+      const mainCols = mainIsByv
+        ? 1
+        : ((state.layout === 'grid' && countN >= 5)
+          ? 3
+          : ((state.layout === 'grid' && countN >= 3) ? 2 : (state.layout === 'vertical' ? countN : 1)));
       const openCount = Array.isArray(state.sidePanes) ? normalizeSidePanes(state.sidePanes).length : (state.sideSplit ? 2 : 1);
       const isSideOpen = !!state.sidePanelOpen && openCount > 0;
       const sideCols = isSideOpen ? ((state.sideSplitDir || 'horizontal') === 'horizontal' ? openCount : 1) : 0;
 
       if (reason === 'main') {
-        ms.mainColRatios = [1, 1, 1, 1];
-        ms.mainRowRatios = [1, 1, 1, 1];
+        ms.mainColRatios = [1, 1, 1, 1, 1, 1];
+        ms.mainRowRatios = [1, 1, 1, 1, 1, 1];
         ms.gridColPct = 50;
+        ms.gridCol3Ratios = [1, 1, 1];
         ms.gridTopRowPct = 50;
       } else if (reason === 'side') {
         ms.sidePaneRatios = [1, 1, 1];
@@ -11771,7 +12166,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       let mainCols = 1;
       if (!mainIsByv && panesEl) {
         if (panesEl.classList.contains('layout-grid')) {
-          mainCols = 2;
+          mainCols = (panesEl.classList.contains('grid-5') || panesEl.classList.contains('grid-6')) ? 3 : 2;
         } else if (panesEl.classList.contains('layout-vertical')) {
           const mCol = panesEl.className.match(/\bcols-(\d+)\b/);
           mainCols = mCol ? Math.max(1, parseInt(mCol[1], 10)) : 1;
@@ -12149,6 +12544,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       { id: 'sideSdb', label: '원어', defaultLoc: 'more', quickLabel: '원어' },
       { id: 'sideDct', label: '사전', defaultLoc: 'more', quickLabel: '사전' },
       { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', quickLabel: '메모' },
+      { id: 'layoutPresets', label: '화면 프리셋', defaultLoc: 'more', quickLabel: '프리셋' },
       { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
       { id: 'showHighlights', label: '형광펜 보기', defaultLoc: 'more', quickLabel: '형광펜' },
       { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
@@ -12207,14 +12603,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               : (item.id === 'lineHeight' ? `↕️ 줄간격 변경 (${state.settings.lineHeight})` : item.label);
             btn.addEventListener('click', () => {
               if (item.id === 'theme') {
-                const order = ['light', 'sepia', 'dark'];
+                const order = ['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'];
                 const next = order[(order.indexOf(state.settings.theme || 'light') + 1) % order.length];
                 state.settings.theme = next;
                 saveSettings();
                 applySettings();
                 applyToolbarLayout();
               } else if (item.id === 'lineHeight') {
-                const opts = [1.5, 1.7, 1.85, 2.0, 2.2];
+                const opts = [1.25, 1.5, 1.85, 2.15];
                 const cur = Number(state.settings.lineHeight) || 1.85;
                 const next = opts[(opts.findIndex(v => Math.abs(v - cur) < 0.05) + 1) % opts.length];
                 state.settings.lineHeight = next;
@@ -12252,7 +12648,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             else if (item.id === 'sideSdb') toggleSidePaneKind('sdb');
             else if (item.id === 'sideDct') toggleSidePaneKind('dct');
             else if (item.id === 'bookmarks') { const bm = $('btnMenuBookmarks'); if (bm) bm.click(); }
-            else if (item.id === 'alwaysNotes') {
+            else if (item.id === 'layoutPresets') {
+              const mm = $('moreMenu');
+              if (mm) mm.classList.add('hidden');
+              if (typeof renderLayoutPresetsModal === 'function') renderLayoutPresetsModal();
+              openModal('modalLayoutPresets');
+            } else if (item.id === 'alwaysNotes') {
               const chk = $('chkAlwaysShowNotes');
               if (chk) { chk.checked = !chk.checked; chk.dispatchEvent(new Event('change')); }
             } else if (item.id === 'showHighlights') {
@@ -12275,6 +12676,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (quickSlot) quickSlot.classList.toggle('hidden', quickCount === 0);
       if (moreSlot) moreSlot.classList.toggle('hidden', moreCount === 0);
       if (moreDiv) moreDiv.classList.toggle('hidden', moreCount === 0);
+      if (typeof updateToolbarOverflow === 'function') {
+        if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => updateToolbarOverflow(true));
+        else updateToolbarOverflow(true);
+      }
     }
 
     function renderToolbarConfigModal() {
@@ -12421,12 +12826,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function _renderStrongPinCardHtml(activeCode, targetDict, paneNum, dictList) {
       const found = findStrongEntryInSource(targetDict, activeCode);
       if (found) {
-        const _sk = `${(state.settings && state.settings.theme) || 'light'}|${'0'}|${found.text}`;
+        const _sk = `d130|${(state.settings && state.settings.theme) || 'light'}|${'0'}|${found.text}`;
         let bodyHtml = _lruCacheGet(_strongHtmlCache, _sk);
         if (bodyHtml === undefined) {
-          bodyHtml = _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(found.text), 1500);
+          bodyHtml = _lruCacheSet(_strongHtmlCache, _sk, formatStrongEntryHtml(found.text, { isDict: true }), 1500);
         }
-        return `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="whitespace-pre-line strong-body" style="font-size:var(--ui-body);">${bodyHtml}</div></div>`;
+        return `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="strong-body dict-body" style="font-size:var(--ui-body);">${bodyHtml}</div></div>`;
       }
       const otherHit = dictList.find(s => s.id !== targetDict.id && !!findStrongEntryInSource(s, activeCode));
       const switchBtn = otherHit
@@ -12551,8 +12956,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         selEl.appendChild(o);
       });
       const active = preferred || list[0];
-      const bodyCls = isCdb ? 'commentary-text' : 'whitespace-pre-line strong-body';
-      const renderSideBody = raw => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw);
+      const activeIsDict = !isCdb && isDictSource(active);
+      const bodyCls = isCdb ? 'commentary-text' : (activeIsDict ? 'strong-body dict-body' : 'whitespace-pre-line strong-body');
+      const renderSideBody = (raw, forceDict = false) => isCdb ? sanitizeCommentaryHtml(raw) : formatStrongEntryHtml(raw, { isDict: forceDict || activeIsDict });
 
       let html = '';
       const _showCodeHere = !isCdb && activeCode && (paneNum === 2 || isDictSource(active));
@@ -12560,7 +12966,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!dictList.length) {
           const missMsg = failedDcts.length
             ? failedDcts.map(f => escapeHtml(f.error || `${f.name} 파일은 발견했지만 형식을 읽지 못했어요.`)).join(' / ')
-            : '원어 사전 파일(.dct)이 아직 열려 있지 않아요.';
+            : '원어 사전 파일이 아직 열려 있지 않아요.';
           html += `<div class="side-strong-miss"><span>${missMsg}</span><span style="display:inline-flex;gap:4px;flex-shrink:0;"><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></span></div>`;
         } else {
           const targetDict = isDictSource(active)
@@ -12568,7 +12974,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             : (dictList.find(s => !!findStrongEntryInSource(s, activeCode)) || dictList[0]);
           const found = findStrongEntryInSource(targetDict, activeCode);
           if (found) {
-            html += `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="${bodyCls}" style="font-size:var(--ui-body);">${renderSideBody(found.text)}</div></div>`;
+            html += `<div class="side-strong-pin"><div class="side-strong-pin-head"><span style="font-size:var(--ui-sm);font-weight:700;color:var(--accent-text);">${escapeHtml(activeCode)} · ${escapeHtml(targetDict.displayName)}</span><button type="button" class="side-strong-clear" data-clear-strong="1">해제</button></div><div class="strong-body dict-body" style="font-size:var(--ui-body);">${renderSideBody(found.text, true)}</div></div>`;
           } else {
             const otherHit = dictList.find(s => s.id !== targetDict.id && !!findStrongEntryInSource(s, activeCode));
             const switchBtn = otherHit
@@ -13233,7 +13639,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         : panesNow.map(p => ({ kind: p.kind, sourceId: p.sourceId || null }));
 
       const srcById = new Map((state.sources || []).map(s => [s.id, s]));
-      const cIds = Array.isArray(state.compareIds) ? state.compareIds.slice(0, 4) : [];
+      const cIds = Array.isArray(state.compareIds) ? state.compareIds.slice(0, MAX_COMPARE_PANES) : [];
       const compareRefs = cIds.map(id => {
         const src = srcById.get(id);
         return {
@@ -13253,7 +13659,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         name: String(name || '').trim().slice(0, 28) || '프리셋',
         ts: Date.now(),
         layout: state.layout || 'vertical',
-        compareCount: Math.max(1, Math.min(4, Number(state.compareCount) || 1)),
+        compareCount: Math.max(1, Math.min(MAX_COMPARE_PANES, Number(state.compareCount) || 1)),
         compareIds: cIds,
         compareRefs: compareRefs,
         syncScroll: !!state.syncScroll,
@@ -13277,7 +13683,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function _formatPresetSummary(p) {
       if (!p) return '비어 있음 · 현재 화면 구성을 저장할 수 있습니다.';
-      const layoutLabel = p.layout === 'horizontal' ? '가로' : p.layout === 'grid' ? '격자(2×2)' : p.layout === 'byverse' ? '절별' : '세로';
+      const layoutLabel = p.layout === 'horizontal'
+        ? '가로'
+        : p.layout === 'grid'
+          ? ((p.compareCount || 1) >= 5 ? '격자(3×2)' : '격자(2×2)')
+          : p.layout === 'byverse' ? '절별' : '세로';
       const themeLabel = THEME_LABELS[p.theme === 'midnight' ? 'forest' : p.theme] || p.theme || '라이트';
       let sideLabel = '보조 창 닫힘';
       if (p.sidePanelOpen) {
@@ -13314,15 +13724,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // 2) Main layout & translation panes (with id/name/displayName fallback)
       if (p.layout) state.layout = p.layout;
-      if (p.compareCount >= 1 && p.compareCount <= 4) state.compareCount = p.compareCount;
+      if (p.compareCount >= 1 && p.compareCount <= MAX_COMPARE_PANES) state.compareCount = p.compareCount;
       if (Array.isArray(p.compareRefs) && p.compareRefs.length) {
         const resolved = p.compareRefs
           .map(r => _resolveSourceIdWithFallback(r.id, r.name, r.displayName))
           .filter(Boolean);
-        if (resolved.length) state.compareIds = resolved.slice(0, 4);
+        if (resolved.length) state.compareIds = resolved.slice(0, MAX_COMPARE_PANES);
       } else if (Array.isArray(p.compareIds)) {
         const validIds = p.compareIds.filter(_sourceExists);
-        if (validIds.length) state.compareIds = validIds;
+        if (validIds.length) state.compareIds = validIds.slice(0, MAX_COMPARE_PANES);
       }
       if (typeof p.syncScroll === 'boolean') state.syncScroll = p.syncScroll;
 
@@ -13387,6 +13797,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } else {
         if (p.manualSizes && typeof p.manualSizes === 'object') {
           state.settings.manualSizes = _deepCloneJson(p.manualSizes, createDefaultManualSizes());
+          if (typeof ensureManualSizes === 'function') ensureManualSizes();
         } else if (typeof ensureManualSizes === 'function') {
           ensureManualSizes();
         }
@@ -16481,8 +16892,24 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       document.addEventListener('mousedown', e => {
         const el = (e.target && typeof e.target.closest === 'function') ? e.target : e.target?.parentElement;
-        if (e.button === 0 && (!el || !el.closest('#verseContextMenu'))) closeVerseContextMenu();
-      });
+        if (e.button === 2) {
+          const snap = snapshotActiveVerseSelection();
+          if (snap) _rightClickSelSnap = snap;
+          else _rightClickSelSnap = null;
+          return;
+        }
+        if (e.button === 0 && (!el || !el.closest('#verseContextMenu'))) {
+          _rightClickSelSnap = null;
+          closeVerseContextMenu();
+        }
+      }, true);
+      const _ctxMenuEl = $('verseContextMenu');
+      if (_ctxMenuEl) {
+        _ctxMenuEl.addEventListener('mousedown', e => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      }
       window.addEventListener('mouseup', clearSelectingCol);
       window.addEventListener('dragend', clearSelectingCol);
       window.addEventListener('blur', clearSelectingCol);
@@ -16796,7 +17223,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           inp.addEventListener('change', onPick);
         }
       });
-      for (const n of ['1', '2', '3', '4']) {
+      for (const n of ['1', '2', '3', '4', '5', '6']) {
         [['bg', 'ctPaneBg' + n], ['text', 'ctPaneText' + n]].forEach(([field, inpId]) => {
           const inp = $(inpId);
           if (inp) {
