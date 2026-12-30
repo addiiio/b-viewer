@@ -4103,6 +4103,7 @@
       position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.62);
       display: flex; align-items: center; justify-content: center; padding: 14px;
     }
+    #modalNotesFolder, #modalNoteImageView, #modalDeleteConfirm { z-index: 1250; }
     .modal {
       background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 18px;
       box-shadow: var(--shadow-modal); width: 100%; max-width: 780px; max-height: 88vh;
@@ -5006,6 +5007,7 @@
       <div class="modal-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" id="btnVerseRefJump" class="btn btn-soft btn-sm">이 구절로 이동</button>
+          <button type="button" id="btnVerseRefMemo" class="btn btn-soft btn-sm">📝 메모</button>
           <button type="button" id="btnVerseRefCopy" class="btn btn-soft btn-sm">복사</button>
         </div>
         <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalVerseRefPopup">닫기</button>
@@ -7577,6 +7579,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ? range.startContainer
         : range.startContainer?.parentElement;
       const candidates = [anchorEl, rangeStartEl].filter(el => el && typeof el.closest === 'function');
+      let scopeBook = Number(state.book);
+      let scopeChapter = Number(state.chapter);
       for (const refEl of candidates) {
         const byvRow = refEl.closest('.byverse-row');
         if (byvRow) {
@@ -7588,6 +7592,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             break;
           }
         } else {
+          const refPopBody = refEl.closest('#modalVerseRefBody');
+          if (refPopBody) {
+            const rb = parseInt(refPopBody.getAttribute('data-ref-book') || '', 10);
+            const rc = parseInt(refPopBody.getAttribute('data-ref-ch') || '', 10);
+            if (Number.isFinite(rb) && rb >= 1) scopeBook = rb;
+            if (Number.isFinite(rc) && rc >= 1) scopeChapter = rc;
+            scope = { bodies: Array.from(refPopBody.querySelectorAll('.verse-text')) };
+            break;
+          }
           const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane');
           if (paneBody) {
             scope = { bodies: Array.from(paneBody.querySelectorAll('.verse-text')) };
@@ -7640,8 +7653,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         const occurrence = computeOffsetOccurrenceInContainer(bodyEl, occNode, occOffset, subText);
         segments.push({
-          book: Number(state.book),
-          chapter: Number(state.chapter),
+          book: scopeBook,
+          chapter: scopeChapter,
           verse,
           text: subText,
           occurrence,
@@ -7818,7 +7831,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             break;
           }
         } else {
-          const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane');
+          const paneBody = refEl.closest('.pane-body') || refEl.closest('.pane') || refEl.closest('#modalVerseRefBody');
           if (paneBody) {
             marks = Array.from(paneBody.querySelectorAll('mark.verse-hl-mark[data-hl-id]'));
             break;
@@ -11517,21 +11530,25 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           ? range.startContainer
           : range.startContainer?.parentElement;
         if (!startEl || typeof startEl.closest !== 'function') return null;
-        if (startEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box')) return null;
-        const colEl = startEl.closest('.byverse-row[data-col-idx], .pane[data-col-idx]');
+        if (startEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box, .note-inline-box')) return null;
+        const colEl = startEl.closest('.byverse-row[data-col-idx], .pane[data-col-idx], #modalVerseRefBody[data-col-idx]');
         if (!colEl) return null;
         const colIdx = parseInt(colEl.getAttribute('data-col-idx') || '-1', 10);
         if (!Number.isFinite(colIdx) || colIdx < 0) return null;
         const verseEl = startEl.closest('[data-verse-num]');
         const startVerse = verseEl ? parseInt(verseEl.getAttribute('data-verse-num') || '0', 10) : 0;
+        const isRefPopup = colEl.id === 'modalVerseRefBody';
+        const rb = isRefPopup ? parseInt(colEl.getAttribute('data-ref-book') || '', 10) : NaN;
+        const rc = isRefPopup ? parseInt(colEl.getAttribute('data-ref-ch') || '', 10) : NaN;
         return {
           text,
           range: range.cloneRange(),
           colIdx,
           colEl,
+          isRefPopup,
           startVerse: Number.isFinite(startVerse) ? startVerse : 0,
-          book: state.book,
-          chapter: state.chapter,
+          book: (Number.isFinite(rb) && rb >= 1) ? rb : state.book,
+          chapter: (Number.isFinite(rc) && rc >= 1) ? rc : state.chapter,
           ts: Date.now()
         };
       } catch (_) { return null; }
@@ -11549,11 +11566,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } catch (_) { return false; }
     }
 
-    function getFreshRightClickSelSnap(expectedColIdx = -1) {
+    function getFreshRightClickSelSnap(expectedColIdx = -1, expectedBook = null, expectedChapter = null) {
       const snap = _rightClickSelSnap;
       if (!snap) return null;
       if ((Date.now() - snap.ts) > 1000) return null;
-      if (snap.book !== state.book || snap.chapter !== state.chapter) return null;
+      const expB = expectedBook != null ? Number(expectedBook) : Number(state.book);
+      const expC = expectedChapter != null ? Number(expectedChapter) : Number(state.chapter);
+      if (Number(snap.book) !== expB || Number(snap.chapter) !== expC) return null;
       if (expectedColIdx >= 0 && snap.colIdx !== expectedColIdx) return null;
       if (!snap.range || (snap.range.startContainer && snap.range.startContainer.isConnected === false)) return null;
       return snap;
@@ -11575,9 +11594,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function openVerseContextMenu(e, doc, v, bObj, paneIdx = 0, opts = {}) {
       const fromDrag = !!(opts && opts.fromDrag);
       const hlOnly = !!(opts && opts.hlOnly);
+      const fromRefPopup = !!(opts && opts.fromRefPopup);
+      const targetBook = (opts && Number.isFinite(Number(opts.book)) && Number(opts.book) > 0) ? Number(opts.book) : Number(state.book);
+      const targetChapter = (opts && Number.isFinite(Number(opts.chapter)) && Number(opts.chapter) > 0) ? Number(opts.chapter) : Number(state.chapter);
       const targetEl = e && e.target;
       const targetNodeEl = targetEl && typeof targetEl.closest === 'function' ? targetEl : targetEl?.parentElement;
-      if (!fromDrag && targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box'))) {
+      if (!fromDrag && targetNodeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(targetNodeEl.tagName) || targetNodeEl.isContentEditable || targetNodeEl.closest('input, textarea, select, [contenteditable="true"], .inline-note-box, .note-inline-box'))) {
         return;
       }
       if (!fromDrag && e) {
@@ -11590,7 +11612,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       // Preserve drag selection even if browser collapsed it on right-click mousedown
       let activeSnap = (opts && opts.snap) ? opts.snap : snapshotActiveVerseSelection();
       if (!activeSnap || activeSnap.colIdx !== paneIdx) {
-        const cachedSnap = getFreshRightClickSelSnap(paneIdx);
+        const cachedSnap = getFreshRightClickSelSnap(paneIdx, targetBook, targetChapter);
         if (cachedSnap) {
           restoreVerseSelectionRange(cachedSnap.range);
           activeSnap = cachedSnap;
@@ -11626,11 +11648,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const effV = (crossSegs.length === 1 && crossSegs[0].verse > 0)
         ? crossSegs[0].verse
         : ((samePaneSel && activeSnap.startVerse > 0 && (!v || v < 1)) ? activeSnap.startVerse : v);
-      const key = `${state.book}:${state.chapter}:${effV}`;
+      const key = `${targetBook}:${targetChapter}:${effV}`;
       const bm = state.bookmarks[key];
       const curHl = state.verseHighlights ? state.verseHighlights[key] : null;
       const verseTextHls = (!hasDragSelection && !clickedTextHl && doc)
-        ? getTextHighlightsForVerse(getDocSourceKey(doc), state.book, state.chapter, effV)
+        ? getTextHighlightsForVerse(getDocSourceKey(doc), targetBook, targetChapter, effV)
         : [];
       const enabledSlots = getEnabledHighlightSlots();
 
@@ -11642,14 +11664,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _dismissedSelKey = getSelectionSnapKey(activeSnap);
       }
 
+      const syncPopupAfterAction = () => {
+        if (typeof refreshVerseRefPopupIfOpen === 'function') refreshVerseRefPopupIfOpen();
+      };
+
       menu.innerHTML = '';
       menu.classList.toggle('is-hl-only', hlOnly);
       if (!hlOnly) {
         const head = document.createElement('div');
         head.className = 'ctx-menu-head';
         const refRangeText = crossSegs.length > 1
-          ? `${bObj.abbr} ${state.chapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
-          : `${bObj.abbr} ${state.chapter}:${effV}`;
+          ? `${bObj.abbr} ${targetChapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
+          : `${bObj.abbr} ${targetChapter}:${effV}`;
         head.textContent = refRangeText + (doc?.displayName ? ` · ${doc.displayName}` : '');
         menu.appendChild(head);
       }
@@ -11703,17 +11729,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               _dismissedSelKey = '';
               if (clickedTextHl) {
                 updateTextHighlightColor(clickedTextHl.id, slot);
+                syncPopupAfterAction();
               } else if (crossSegs.length > 0) {
                 ensureNotesFolderReadyOrPrompt(() => {
                   addTextHighlightBatch(doc, crossSegs, slot);
+                  syncPopupAfterAction();
                 });
               } else if (selInfo) {
                 ensureNotesFolderReadyOrPrompt(() => {
-                  addTextHighlight(doc, state.book, state.chapter, effV, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
+                  addTextHighlight(doc, targetBook, targetChapter, effV, selInfo.text, selInfo.occurrence, slot, verseBodyContainer);
+                  syncPopupAfterAction();
                 });
               } else {
                 ensureNotesFolderReadyOrPrompt(() => {
-                  setVerseHighlight(state.book, state.chapter, effV, slot);
+                  setVerseHighlight(targetBook, targetChapter, effV, slot);
+                  syncPopupAfterAction();
                 });
               }
             });
@@ -11734,6 +11764,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             _rightClickSelSnap = null;
             _dismissedSelKey = '';
             onRemove();
+            syncPopupAfterAction();
           });
           hlSec.appendChild(clrBtn);
         };
@@ -11746,7 +11777,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             : '문구 형광펜 지우기';
           addClrHlBtn(lbl, () => removeTextHighlightsByIds(overlappingTextHls.map(h => h.id)));
         } else if (curHl) {
-          addClrHlBtn('형광펜 지우기', () => removeVerseHighlight(state.book, state.chapter, effV));
+          addClrHlBtn('형광펜 지우기', () => removeVerseHighlight(targetBook, targetChapter, effV));
         } else if (!hlOnly && verseTextHls.length > 0) {
           const lbl = verseTextHls.length > 1
             ? `문구 형광펜 지우기 (${verseTextHls.length}개)`
@@ -11785,29 +11816,50 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       if (!hlOnly) {
         addBtn('📄 이 절 복사', () => {
-          const txt = formatVerseText(doc.data.get(state.book)?.get(state.chapter)?.get(effV) || '');
-          copyText(`(${bObj.abbr} ${state.chapter}:${effV}) ${txt}`, `${bObj.abbr} ${state.chapter}:${effV} 복사했어요.`);
+          const txt = formatVerseText(doc.data.get(targetBook)?.get(targetChapter)?.get(effV) || '');
+          copyText(`(${bObj.abbr} ${targetChapter}:${effV}) ${txt}`, `${bObj.abbr} ${targetChapter}:${effV} 복사했어요.`);
         });
 
         addBtn(bm?.bookmarked ? '🔖 저장 해제' : '🔖 저장', () => {
-          const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: state.book, chapter: state.chapter, verse: effV, bookmarked: false, memos: [], updatedAt: '' };
+          const cur = normalizeNoteEntry(key, state.bookmarks[key]) || { book: targetBook, chapter: targetChapter, verse: effV, bookmarked: false, memos: [], updatedAt: '' };
           cur.bookmarked = !cur.bookmarked;
           cur.updatedAt = new Date().toISOString();
           if (!cur.bookmarked && !cur.memos.length) delete state.bookmarks[key];
           else state.bookmarks[key] = cur;
-          saveBookmarks(); renderView(); showToast(cur.bookmarked ? '저장했어요.' : '해제했어요.');
+          saveBookmarks(); renderView(); syncPopupAfterAction(); showToast(cur.bookmarked ? '저장했어요.' : '해제했어요.');
         });
 
         if (hasNoteContent(bm)) {
           addBtn('📝 메모 보기', () => {
-            openInlineNote(state.book, state.chapter, effV, { editIfEmpty: false, paneIdx });
+            if (fromRefPopup && _verseRefPopupState) {
+              _verseRefPopupState.openMemoVerses.add(key);
+              renderVerseRefPopup({ preserveScroll: true });
+            } else {
+              openInlineNote(targetBook, targetChapter, effV, { editIfEmpty: false, paneIdx });
+            }
           });
           addBtn('➕ 메모 추가', () => {
-            openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
+            if (fromRefPopup && _verseRefPopupState) {
+              _verseRefPopupState.openMemoVerses.add(key);
+              getEditingMemoSet(key).add(NEW_MEMO_ID);
+              renderVerseRefPopup({ preserveScroll: true });
+              const popEd = $('modalVerseRefBody')?.querySelector(`.note-inline-editor[data-note-key="${key}"]`);
+              if (popEd) setTimeout(() => { try { popEd.focus(); } catch (_) {} }, 20);
+            } else {
+              openAddInlineMemo(targetBook, targetChapter, effV, paneIdx);
+            }
           });
         } else {
           addBtn('📝 메모 쓰기', () => {
-            openAddInlineMemo(state.book, state.chapter, effV, paneIdx);
+            if (fromRefPopup && _verseRefPopupState) {
+              _verseRefPopupState.openMemoVerses.add(key);
+              getEditingMemoSet(key).add(NEW_MEMO_ID);
+              renderVerseRefPopup({ preserveScroll: true });
+              const popEd = $('modalVerseRefBody')?.querySelector(`.note-inline-editor[data-note-key="${key}"]`);
+              if (popEd) setTimeout(() => { try { popEd.focus(); } catch (_) {} }, 20);
+            } else {
+              openAddInlineMemo(targetBook, targetChapter, effV, paneIdx);
+            }
           });
         }
       }
@@ -11881,7 +11933,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function openVerseContextMenuFromDragSelection(ev = null, allowFromSelChange = false) {
       if (document.body.classList.contains('is-resizing-panes')) return false;
-      if (document.querySelector('.modal-backdrop:not(.hidden)')) return false;
+      const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+      if (openModals.some(m => m.id !== 'modalVerseRefPopup')) return false;
       const menu = $('verseContextMenu');
       if (allowFromSelChange && menu && !menu.classList.contains('hidden') && !menu.classList.contains('is-hl-only')) {
         return false;
@@ -11892,9 +11945,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (allowFromSelChange && sig && sig === _dismissedSelKey) return false;
       const doc = resolveDocForSelectionSnap(snap);
       if (!doc) return false;
-      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const bObj = BOOK_MAP_BY_ID.get(snap.book) || BOOKS[0];
       const v = snap.startVerse > 0 ? snap.startVerse : (state.selectedVerse || 1);
-      openVerseContextMenu(ev, doc, v, bObj, snap.colIdx, { fromDrag: true, hlOnly: true, snap });
+      openVerseContextMenu(ev, doc, v, bObj, snap.colIdx, { fromDrag: true, hlOnly: true, snap, book: snap.book, chapter: snap.chapter, fromRefPopup: !!snap.isRefPopup });
       return true;
     }
 
@@ -15795,12 +15848,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       bodyEl.innerHTML = '';
       if (!doc) {
+        bodyEl.removeAttribute('data-col-idx');
+        bodyEl.removeAttribute('data-doc-id');
         bodyEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">열린 본문 파일이 없어 구절을 표시할 수 없어요.</div>';
         return;
       }
 
+      bodyEl.setAttribute('data-col-idx', '99');
+      bodyEl.setAttribute('data-doc-id', String(doc.id || ''));
+      bodyEl.setAttribute('data-ref-book', String(bookId));
+      bodyEl.setAttribute('data-ref-ch', String(ch));
+
       const chMap = doc.data && doc.data.get(bookId)?.get(ch);
-      const slots = getEnabledHighlightSlots();
       const copyLines = [];
 
       for (let v = vStart; v <= vEnd; v++) {
@@ -15808,8 +15867,6 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const bmKey = `${bookId}:${ch}:${v}`;
         const bm = state.bookmarks[bmKey];
         const memos = getVerseMemos(bm);
-        const hasVerseHl = !!(state.verseHighlights && state.verseHighlights[bmKey]);
-        const hasTextHl = Array.isArray(state.textHighlights) && state.textHighlights.some(h => h && h.book === bookId && h.chapter === ch && h.verse === v && h.sourceKey === getDocSourceKey(doc));
 
         const block = document.createElement('div');
         block.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
@@ -15818,13 +15875,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         row.className = 'ref-popup-verse';
         row.setAttribute('data-verse-num', String(v));
         applyVerseHighlightToEl(row, bmKey);
+        row.addEventListener('contextmenu', e => openVerseContextMenu(e, doc, v, bObj, 99, { book: bookId, chapter: ch, fromRefPopup: true }));
 
         const vnum = document.createElement('span');
         vnum.className = 'ref-popup-vnum';
         vnum.textContent = String(v);
 
         const vtxt = document.createElement('span');
-        vtxt.className = 'ref-popup-vtxt';
+        vtxt.className = 'ref-popup-vtxt verse-text';
         vtxt.setAttribute('data-hl-source-key', getDocSourceKey(doc));
         if (raw) {
           const formattedPlain = formatVerseText(raw);
@@ -15840,100 +15898,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         row.append(vnum, vtxt);
         block.appendChild(row);
 
-        // Synced highlight & memo mini-bar per verse
-        const bar = document.createElement('div');
-        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 2px 4px 24px;';
-
-        const hlGroup = document.createElement('div');
-        hlGroup.style.cssText = 'display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;';
-        slots.forEach(slot => {
-          const sw = document.createElement('button');
-          sw.type = 'button';
-          sw.title = (slot.label ? `${slot.label} ` : '') + '형광펜 (드래그 후 누르면 문구 형광펜, 아니면 절 형광펜)';
-          sw.setAttribute('aria-label', `${v}절 형광펜`);
-          sw.style.cssText = `width:18px;height:18px;border-radius:999px;border:1.5px solid var(--border-color);background:${slot.color};cursor:pointer;padding:0;`;
-          sw.addEventListener('mousedown', ev => ev.preventDefault());
-          sw.addEventListener('click', () => {
-            // Check if user selected text inside this popup verse text
-            const sel = window.getSelection ? window.getSelection() : null;
-            let didTextHl = false;
-            if (sel && !sel.isCollapsed && sel.rangeCount > 0) {
-              const range = sel.getRangeAt(0);
-              if (vtxt.contains(range.commonAncestorContainer)) {
-                const pickedText = String(sel.toString() || '').trim();
-                if (pickedText) {
-                  const rawPlain = formatVerseText(raw || '');
-                  const preRange = document.createRange();
-                  try {
-                    preRange.selectNodeContents(vtxt);
-                    preRange.setEnd(range.startContainer, range.startOffset);
-                    const startPos = preRange.toString().length;
-                    let occ = 0;
-                    let scan = 0;
-                    while (scan < startPos) {
-                      const prev = rawPlain.indexOf(pickedText, scan);
-                      if (prev === -1 || prev >= startPos) break;
-                      occ++;
-                      scan = prev + Math.max(1, pickedText.length);
-                    }
-                    if (typeof addTextHighlight === 'function') {
-                      addTextHighlight(doc, bookId, ch, v, pickedText, occ, slot);
-                      try { sel.removeAllRanges(); } catch (_) {}
-                      didTextHl = true;
-                    }
-                  } catch (_) {}
-                }
-              }
-            }
-            if (!didTextHl) {
-              setVerseHighlight(bookId, ch, v, slot);
-            }
-            renderVerseRefPopup({ preserveScroll: true });
-          });
-          hlGroup.appendChild(sw);
-        });
-
-        if (hasVerseHl || hasTextHl) {
-          const clrBtn = document.createElement('button');
-          clrBtn.type = 'button';
-          clrBtn.className = 'btn btn-ghost btn-xs';
-          clrBtn.textContent = '지우기';
-          clrBtn.title = '이 절 형광펜 지우기';
-          clrBtn.addEventListener('click', () => {
-            if (hasVerseHl) removeVerseHighlight(bookId, ch, v);
-            if (hasTextHl && typeof removeTextHighlightsByIds === 'function') {
-              const ids = (state.textHighlights || [])
-                .filter(h => h && h.book === bookId && h.chapter === ch && h.verse === v && h.sourceKey === getDocSourceKey(doc))
-                .map(h => h.id);
-              if (ids.length) removeTextHighlightsByIds(ids);
-            }
-            renderVerseRefPopup({ preserveScroll: true });
-          });
-          hlGroup.appendChild(clrBtn);
-        }
-
-        const memoBtn = document.createElement('button');
-        memoBtn.type = 'button';
-        memoBtn.className = 'btn btn-soft btn-xs';
         const isMemoOpen = memos.length > 0 || openMemoVerses.has(bmKey);
-        memoBtn.textContent = memos.length > 0 ? `📝 메모 ${memos.length}` : '📝 메모 쓰기';
-        memoBtn.addEventListener('click', () => {
-          if (openMemoVerses.has(bmKey) && memos.length === 0) {
-            openMemoVerses.delete(bmKey);
-            const es = state.editingMemoIds.get(bmKey);
-            if (es) { es.delete(NEW_MEMO_ID); if (!es.size) state.editingMemoIds.delete(bmKey); }
-          } else {
-            openMemoVerses.add(bmKey);
-            if (memos.length === 0) getEditingMemoSet(bmKey).add(NEW_MEMO_ID);
-          }
-          renderVerseRefPopup({ preserveScroll: true });
-          const popEd = bodyEl.querySelector(`.note-inline-editor[data-note-key="${bmKey}"]`);
-          if (popEd) setTimeout(() => { try { popEd.focus(); } catch (_) {} }, 20);
-        });
-
-        bar.append(hlGroup, memoBtn);
-        block.appendChild(bar);
-
         if (isMemoOpen) {
           const noteWrap = document.createElement('div');
           noteWrap.style.cssText = 'padding-left:18px;margin-bottom:4px;';
@@ -15951,6 +15916,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
 
         bodyEl.appendChild(block);
+      }
+
+      const memoFooterBtn = $('btnVerseRefMemo');
+      if (memoFooterBtn) {
+        const firstKey = `${bookId}:${ch}:${vStart}`;
+        const firstMemos = getVerseMemos(state.bookmarks[firstKey]);
+        memoFooterBtn.textContent = firstMemos.length > 0 ? `📝 메모 추가 (${firstMemos.length})` : '📝 메모';
       }
 
       bodyEl.setAttribute('data-copy-text', copyLines.join('\n'));
@@ -18157,8 +18129,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!el || !el.closest('#moreMenuWrap')) $('moreMenu').classList.add('hidden');
         if ((!el || !el.closest('#verseContextMenu')) && Date.now() >= _suppressCtxCloseUntil) closeVerseContextMenu();
       });
-      const _isReaderDragStartEl = el => !!(el && el.closest('#panesContainer, #byverseContainer') &&
-        !el.closest('#verseContextMenu, .inline-note-box, .pane-head, .pane-resizer, button, select, input, textarea, [contenteditable="true"], .strong-code, .note-badge-btn'));
+      const _isReaderDragStartEl = el => !!(el && el.closest('#panesContainer, #byverseContainer, #modalVerseRefBody') &&
+        !el.closest('#verseContextMenu, .inline-note-box, .note-inline-box, .pane-head, .pane-resizer, button, select, input, textarea, [contenteditable="true"], .strong-code, .note-badge-btn'));
       const _triggerDragHlMenuSoon = ev => {
         if (!openVerseContextMenuFromDragSelection(ev, false)) {
           setTimeout(() => { openVerseContextMenuFromDragSelection(ev, false); }, 25);
@@ -18325,6 +18297,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const { bookId, ch, vStart } = _verseRefPopupState;
         closeModal('modalVerseRefPopup');
         navigateTo(bookId, ch, vStart);
+      });
+      const _btnRefMemo = $('btnVerseRefMemo');
+      if (_btnRefMemo) _btnRefMemo.addEventListener('click', () => {
+        if (!_verseRefPopupState) return;
+        const { bookId, ch, vStart, openMemoVerses } = _verseRefPopupState;
+        const bmKey = `${bookId}:${ch}:${vStart}`;
+        openMemoVerses.add(bmKey);
+        getEditingMemoSet(bmKey).add(NEW_MEMO_ID);
+        renderVerseRefPopup({ preserveScroll: true });
+        const popEd = $('modalVerseRefBody')?.querySelector(`.note-inline-editor[data-note-key="${bmKey}"]`);
+        if (popEd) setTimeout(() => { try { popEd.focus(); } catch (_) {} }, 20);
       });
       const _btnRefCopy = $('btnVerseRefCopy');
       if (_btnRefCopy) _btnRefCopy.addEventListener('click', () => {
