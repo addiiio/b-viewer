@@ -4323,8 +4323,8 @@
           <button type="button" id="btnNextChapter" class="btn btn-soft btn-sm" title="다음 장">▶</button>
         </div>
         <div class="tb-hist-group" role="group" aria-label="이전 및 다음 보던 구절">
-          <button type="button" id="btnToolbarNavBack" class="btn btn-soft btn-sm tb-hist-btn" title="이전 보던 구절 (Alt+←)" aria-label="이전 보던 구절" disabled>↩</button>
-          <button type="button" id="btnToolbarNavForward" class="btn btn-soft btn-sm tb-hist-btn" title="다음 구절 (Alt+→)" aria-label="다음 구절" disabled>↪</button>
+          <button type="button" id="btnToolbarNavBack" class="btn btn-soft btn-sm tb-hist-btn" title="이전 보던 구절 (Alt+← · 마우스 뒤로)" aria-label="이전 보던 구절" disabled>↩</button>
+          <button type="button" id="btnToolbarNavForward" class="btn btn-soft btn-sm tb-hist-btn" title="다음 구절 (Alt+→ · 마우스 앞으로)" aria-label="다음 구절" disabled>↪</button>
         </div>
 
 
@@ -5051,7 +5051,7 @@
             <li><strong>절 선택</strong>: 본문 절을 클릭하면 현재 절로 표시되며, <strong>연동</strong>이 켜져 있으면 옆 주석·원어 창이 함께 맞춰집니다(본문 스크롤 위치는 그대로 유지됩니다).</li>
             <li><strong>주석 안 구절 바로 보기</strong>: 주석 내용에 적힌 구절 표기(예: <span class="help-kbd">계: 12:12</span>, <span class="help-kbd">요 3:16</span>)를 클릭하면 <strong>개역개정 팝업</strong>으로 해당 구절을 바로 확인하고 이동하거나 복사할 수 있습니다.</li>
             <li><strong>방향키 이동</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 이동하고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 이동합니다.</li>
-            <li><strong>이전 · 다음 보던 구절</strong>: 상단 툴바의 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼 또는 <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키로 방금 지나온 구절을 오갈 수 있습니다.</li>
+            <li><strong>이전 · 다음 보던 구절</strong>: 상단 툴바의 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼, <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키, 또는 <strong>마우스 뒤로 · 앞으로 버튼</strong>으로 방금 지나온 구절을 오갈 수 있습니다.</li>
             <li><strong>최근 기록</strong>: <span class="help-kbd">더보기 → 최근 기록</span>에서 최근 본 구절 목록을 확인하고 클릭해 바로 이동할 수 있습니다.</li>
           </ul>
         </section>
@@ -14377,6 +14377,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       _saveRecentStorage();
     }
 
+    let _navHistorySeq = 0;
+    let _lastMouseSideNavTs = 0;
+
+    function _syncBrowserHistoryPush(token, replace = false) {
+      try {
+        if (!window.history || typeof window.history.pushState !== 'function') return;
+        const payload = { bvNav: 1, token };
+        if (replace && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(payload, '');
+        } else {
+          window.history.pushState(payload, '');
+        }
+      } catch (_) {}
+    }
+
     function _recordNavHistoryTransition(prevLoc, nextLoc) {
       if (_navIsHistoryJump) return;
       if (!nextLoc || !BOOK_MAP_BY_ID.has(nextLoc.book)) return;
@@ -14384,7 +14399,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (sameAsPrev) return;
 
       if (_navHistory.length === 0 && prevLoc && BOOK_MAP_BY_ID.has(prevLoc.book)) {
+        const tok0 = ++_navHistorySeq;
         _navHistory.push({
+          token: tok0,
           book: prevLoc.book,
           ch: prevLoc.ch,
           v: prevLoc.v,
@@ -14392,6 +14409,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           ts: Date.now()
         });
         _navHistoryIndex = 0;
+        _syncBrowserHistoryPush(tok0, true);
         _pushRecentEntry(prevLoc.book, prevLoc.ch, prevLoc.v, _navHistory[0].preview);
       }
 
@@ -14400,7 +14418,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       const cur = _navHistory[_navHistoryIndex];
       if (!cur || cur.book !== nextLoc.book || cur.ch !== nextLoc.ch || cur.v !== nextLoc.v) {
+        const tokNext = ++_navHistorySeq;
         _navHistory.push({
+          token: tokNext,
           book: nextLoc.book,
           ch: nextLoc.ch,
           v: nextLoc.v,
@@ -14411,6 +14431,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           _navHistory.shift();
         }
         _navHistoryIndex = _navHistory.length - 1;
+        _syncBrowserHistoryPush(tokNext, _navHistory.length === 1);
       }
       _pushRecentEntry(nextLoc.book, nextLoc.ch, nextLoc.v, '');
       updateNavHistoryButtons();
@@ -14429,9 +14450,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
     }
 
-    function navigateHistoryStep(delta) {
-      if (!delta) return false;
-      const targetIdx = _navHistoryIndex + delta;
+    function _navigateToHistoryIndex(targetIdx, opts = {}) {
       if (targetIdx < 0 || targetIdx >= _navHistory.length) return false;
       const target = _navHistory[targetIdx];
       if (!target || !BOOK_MAP_BY_ID.has(target.book)) return false;
@@ -14442,9 +14461,75 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } finally {
         _navIsHistoryJump = false;
       }
+      // Keep browser history pointer synced when triggered via UI button or Alt+Arrow (never during mouse/popstate to avoid double-back)
+      if (!opts.fromPopstate && !opts.fromMouse) {
+        try {
+          const st = window.history && window.history.state;
+          if (st && st.bvNav === 1 && Number.isFinite(st.token)) {
+            const curBrowserIdx = _navHistory.findIndex(h => h && h.token === st.token);
+            if (curBrowserIdx >= 0 && curBrowserIdx !== targetIdx) {
+              window.history.go(targetIdx - curBrowserIdx);
+            }
+          }
+        } catch (_) {}
+      }
       updateNavHistoryButtons();
       renderFavoritesRecentModal();
       return true;
+    }
+
+    function navigateHistoryStep(delta, opts = {}) {
+      if (!delta) return false;
+      const targetIdx = _navHistoryIndex + delta;
+      return _navigateToHistoryIndex(targetIdx, opts);
+    }
+
+    let _mouseBrowserHistoryBound = false;
+    function initMouseAndBrowserHistoryNav() {
+      if (_mouseBrowserHistoryBound) return;
+      _mouseBrowserHistoryBound = true;
+
+      const canHandleMouseNav = () => {
+        if (state.view !== 'reader') return false;
+        if (document.querySelector('.modal-backdrop:not(.hidden)')) return false;
+        return true;
+      };
+
+      const suppressSideMouseDefault = e => {
+        if (e.button !== 3 && e.button !== 4) return;
+        if (!canHandleMouseNav()) return;
+        if (_navHistory.length > 1) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      };
+
+      document.addEventListener('mousedown', suppressSideMouseDefault, true);
+      document.addEventListener('auxclick', suppressSideMouseDefault, true);
+      document.addEventListener('mouseup', e => {
+        if (e.button !== 3 && e.button !== 4) return;
+        if (!canHandleMouseNav()) return;
+        if (_navHistory.length <= 1) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const now = Date.now();
+        if (now - _lastMouseSideNavTs < 120) return;
+        _lastMouseSideNavTs = now;
+        const delta = e.button === 3 ? -1 : 1;
+        navigateHistoryStep(delta, { fromMouse: true });
+      }, true);
+
+      window.addEventListener('popstate', e => {
+        const st = e && e.state;
+        if (!st || st.bvNav !== 1 || !Number.isFinite(st.token)) return;
+        if (state.view !== 'reader') return;
+        const targetIdx = _navHistory.findIndex(h => h && h.token === st.token);
+        if (targetIdx < 0) return;
+        // Already at this passage (e.g. handled just before by mouseup or toolbar button) -> skip duplicate jump
+        if (targetIdx === _navHistoryIndex) return;
+        if (Date.now() - _lastMouseSideNavTs < 250) return;
+        _navigateToHistoryIndex(targetIdx, { fromPopstate: true });
+      });
     }
 
     function _updateCurrentHistoryPreviewLater(bookId, ch, v) {
@@ -14865,6 +14950,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function initFavoritesRecentUI() {
       _loadFavRecStorage();
       updateNavHistoryButtons();
+      initMouseAndBrowserHistoryNav();
 
       const btnTbBack = $('btnToolbarNavBack');
       if (btnTbBack) btnTbBack.addEventListener('click', () => navigateHistoryStep(-1));
