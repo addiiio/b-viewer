@@ -1563,7 +1563,7 @@
     }
     @media (max-width: 760px) {
       .reader-toolbar { gap: 3px; padding: 4px 6px; }
-      .tb-search-txt { display: none; }
+      .tb-search-txt, .tb-help-txt { display: none; }
       #selectLineHeight { min-width: 0; padding: 0 4px; }
       .reader-toolbar .ctrl-select { padding: 0 20px 0 6px; background-position: right 5px center; }
       .reader-toolbar .btn-sm { padding: 0 6px; }
@@ -3257,13 +3257,10 @@
     /* v75 Independent 1~3 Side Panes (주석 / 원어 / 사전) */
 
 
-    /* v76 Toolbar & More Menu Custom Layout */
+    /* v76/v137 Toolbar & More Menu Custom Layout + Order + Visibility Modal */
     .tb-moved-hidden { display: none !important; }
     .tb-custom-quick-slot {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
+      display: contents;
     }
     .tb-custom-quick-slot.hidden { display: none !important; }
     .tb-custom-quick-btn.is-active {
@@ -3286,11 +3283,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
+      gap: 8px;
+      padding: 7px 10px;
       border: 1px solid var(--border-color);
       border-radius: 8px;
       background: var(--bg-subtle);
+    }
+    .tb-cfg-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .tb-cfg-order-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .tb-cfg-move-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 10px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tb-cfg-move-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .tb-cfg-move-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
     }
     .tb-cfg-label {
       font-size: var(--ui-font);
@@ -3299,6 +3333,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .tb-cfg-lock {
       font-size: 11px;
@@ -3308,6 +3346,7 @@
       border: 1px solid var(--accent);
       color: var(--accent-text);
       font-weight: 700;
+      flex-shrink: 0;
     }
     .tb-cfg-seg {
       display: inline-flex;
@@ -3334,8 +3373,74 @@
       color: #fff;
       font-weight: 700;
     }
+    .vis-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-wrap: wrap;
+    }
+    .vis-summary {
+      font-size: var(--ui-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .vis-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, opacity 0.12s ease;
+    }
+    .vis-row:hover { border-color: var(--accent); }
+    .vis-row.is-hidden-item { opacity: 0.72; }
+    .vis-row-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .vis-row-main input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vis-row-title {
+      font-size: var(--ui-font);
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .vis-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .vis-status-pill.is-visible {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
     @media (max-width: 720px) {
-      .tb-custom-quick-slot { gap: 2px; }
       .tb-custom-quick-btn { padding: 4px 6px !important; font-size: 11.5px !important; }
     }
     .more-side-toggle-row {
@@ -3690,9 +3795,55 @@
     .more-overflow-items .size-ctrl button { height: 28px; padding: 0 7px; font-size: var(--ui-sm); min-width: 0; }
     .more-overflow-items .size-ctrl span { font-size: var(--ui-sm); padding: 0 5px; min-width: 0; display: inline !important; }
     .more-overflow-items .tb-txt-dark,
-    .more-overflow-items .tb-search-txt { display: inline !important; }
+    .more-overflow-items .tb-search-txt,
+    .more-overflow-items .tb-help-txt { display: inline !important; }
     .more-overflow-items .btn-bold-toggle { min-width: 30px; padding: 3px 8px; }
-    #moreMenuWrap { flex-shrink: 0; margin-left: auto; }
+    #moreMenuWrap { flex-shrink: 0; order: 9999; }
+    .cdb-ref-link {
+      display: inline;
+      padding: 0 3px;
+      margin: 0 1px;
+      border: 0;
+      border-bottom: 1px dashed var(--accent);
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font: inherit;
+      font-weight: 700;
+      line-height: inherit;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .cdb-ref-link:hover {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-color: transparent;
+    }
+    .ref-popup-verse {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      padding: 6px 2px;
+      font-size: var(--reading-font-size, 17px);
+      line-height: var(--reading-line-height, 1.85);
+      color: var(--text-primary);
+    }
+    .ref-popup-verse + .ref-popup-verse {
+      border-top: 1px dashed var(--border-color);
+    }
+    .ref-popup-vnum {
+      flex-shrink: 0;
+      font-size: 0.85em;
+      font-weight: 800;
+      color: var(--accent-text);
+      min-width: 1.6em;
+    }
+    .ref-popup-vtxt {
+      flex: 1 1 auto;
+      min-width: 0;
+      word-break: keep-all;
+    }
     #btnMoreMenu { position: relative; }
     #btnMoreMenu.has-overflow::after {
       content: ''; position: absolute; top: 3px; right: 3px;
@@ -4224,8 +4375,9 @@
             <option value="custom">커스텀</option>
           </select>
           <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+          <div id="tbCustomQuickSlot" class="tb-custom-quick-slot hidden"></div>
+          <button type="button" id="btnOpenHelpTop" class="btn btn-soft btn-sm" data-overflow-priority="11" title="도움말 (사용 방법)">❓<span class="tb-help-txt"> 도움말</span></button>
           <div id="moreMenuWrap" class="menu-wrap">
-            <div id="tbCustomQuickSlot" class="tb-custom-quick-slot hidden"></div>
             <button type="button" id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
               <div id="moreOverflowItems" class="more-overflow-items hidden"></div>
@@ -4234,6 +4386,7 @@
               <div id="moreCustomDivider" class="menu-divider hidden"></div>
               <button type="button" id="btnGoHome" class="menu-item">🏠 처음 화면</button>
               <button type="button" id="btnMenuInstallApp" class="menu-item btn-install-app hidden">📲 앱 설치</button>
+              <button type="button" id="btnMenuVisibility" class="menu-item">👁️ 번역본 보이기 · 숨기기</button>
               <button type="button" id="btnMenuRename" class="menu-item">🏷️ 번역본 이름 바꾸기</button>
               <button type="button" id="btnMenuSidePanel" class="menu-item">📚 주석 · 원어 같이 보기</button>
               <div class="more-side-toggle-row" role="group" aria-label="보조 창 열기/닫기">
@@ -4246,7 +4399,7 @@
               <button type="button" id="btnMenuLayoutPresets" class="menu-item">🎨 화면 프리셋</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
-          <button type="button" id="btnMenuHelp" class="menu-item">❓ 도움말 (사용 방법)</button>
+              <button type="button" id="btnMenuHelp" class="menu-item hidden">❓ 도움말 (사용 방법)</button>
               <div class="menu-divider"></div>
               <label class="menu-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" title="켜면 메모가 있는 절은 클릭하지 않아도 본문 아래에 자동으로 펼쳐져 보여요">
                 <span>메모 항상 보기</span>
@@ -4801,20 +4954,61 @@
   </div>
 
   <div id="modalToolbarConfig" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalToolbarConfigTitle">
-    <div class="modal" style="max-width:460px;">
+    <div class="modal" style="max-width:480px;">
       <div class="modal-head">
         <div id="modalToolbarConfigTitle" class="modal-title">툴바 · 더보기 설정</div>
         <button type="button" class="btn btn-ghost btn-xs" data-close-modal="modalToolbarConfig" aria-label="닫기">✕</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.45;">
-          자주 쓰는 버튼은 <strong>상단 툴바</strong>로 올리고, 덜 쓰는 버튼은 <strong>더보기</strong> 안으로 내려 깔끔하게 정리할 수 있어요. 바꾼 내용은 즉시 저장됩니다.
+          자주 쓰는 버튼은 <strong>상단 툴바</strong>로 올리고, 덜 쓰는 버튼은 <strong>더보기</strong>로 내릴 수 있어요. 왼쪽 <strong>▲ / ▼</strong> 버튼으로 표시 순서도 원하는 대로 바꿀 수 있으며 즉시 저장됩니다.
         </div>
         <div id="toolbarConfigList" class="tb-cfg-list"></div>
       </div>
       <div class="modal-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <button type="button" id="btnToolbarConfigReset" class="btn btn-soft btn-sm">기본값으로 되돌리기</button>
         <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalToolbarConfig">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalVisibility" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalVisibilityTitle">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-head">
+        <div id="modalVisibilityTitle" class="modal-title">번역본 보이기 · 숨기기</div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalVisibility" aria-label="닫기">×</button>
+      </div>
+      <div style="padding:9px 16px;font-size:var(--ui-sm);color:var(--text-muted);background:var(--bg-subtle);border-bottom:1px solid var(--border-color);line-height:1.5;">
+        드롭다운에 표시할 번역본만 켜 두세요. 숨긴 번역본은 앱을 열 때 후순위로 불러와 시작이 빨라지며, 숨기기를 해제하면 바로 다시 볼 수 있어요.
+      </div>
+      <div class="vis-controls">
+        <input id="inputVisibilityFilter" type="text" class="ctrl-input flex-1 min-w-0" placeholder="번역본 검색..." aria-label="번역본 검색" />
+        <span id="visibilitySummary" class="vis-summary">보임 0 / 0</span>
+        <button type="button" id="btnVisibilityShowAll" class="btn btn-soft btn-sm">모두 보이기</button>
+      </div>
+      <div id="visibilityList" class="modal-body" style="display:flex;flex-direction:column;gap:8px;max-height:54vh;overflow-y:auto;"></div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalVisibility">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalVerseRefPopup" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalVerseRefTitle">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <div id="modalVerseRefTitle" class="modal-title truncate">구절 보기</div>
+          <span id="modalVerseRefDocBadge" class="badge" style="flex-shrink:0;">개역개정</span>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalVerseRefPopup" aria-label="닫기">×</button>
+      </div>
+      <div id="modalVerseRefBody" class="modal-body" style="display:flex;flex-direction:column;gap:4px;max-height:58vh;overflow-y:auto;"></div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="btnVerseRefJump" class="btn btn-soft btn-sm">이 구절로 이동</button>
+          <button type="button" id="btnVerseRefCopy" class="btn btn-soft btn-sm">복사</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalVerseRefPopup">닫기</button>
       </div>
     </div>
   </div>
@@ -4845,7 +5039,7 @@
             <li><strong>불러온 파일 확인 · 비우기</strong>: 같은 메뉴에서 현재 불러온 파일 정보를 확인하거나, 기기에 저장된 파일을 비우고 새로 불러올 수 있습니다.</li>
             <li><strong>앱 설치 및 오프라인 사용</strong>: 인터넷이 연결된 상태에서 1회 <strong>앱 설치</strong>(또는 홈 화면 추가) 후 파일을 한 번 열어두면, 이후 오프라인에서도 바로 이어서 읽을 수 있습니다.</li>
           </ul>
-          <div class="help-tip">한 번 열어둔 파일은 기기에 자동 저장되므로, 다음 실행부터는 본문부터 빠르게 바로 열립니다.</div>
+          <div class="help-tip">한 번 열어둔 파일은 기기에 자동 저장되므로, 다음 실행부터는 보이는 번역본부터 빠르게 바로 열립니다.</div>
         </section>
 
         <section class="help-panel" data-help-panel="read">
@@ -4853,6 +5047,7 @@
           <ul class="help-list">
             <li><strong>권 · 장 선택</strong>: 상단 위치 버튼을 눌러 구약/신약, 권, 장을 빠르게 고르거나 양옆 화살표 버튼으로 이전·다음 장으로 이동합니다.</li>
             <li><strong>절 선택</strong>: 본문 절을 클릭하면 현재 절로 표시되며, <strong>연동</strong>이 켜져 있으면 옆 주석·원어 창이 함께 맞춰집니다(본문 스크롤 위치는 그대로 유지됩니다).</li>
+            <li><strong>주석 안 구절 바로 보기</strong>: 주석 내용에 적힌 구절 표기(예: <span class="help-kbd">계: 12:12</span>, <span class="help-kbd">요 3:16</span>)를 클릭하면 <strong>개역개정 팝업</strong>으로 해당 구절을 바로 확인하고 이동하거나 복사할 수 있습니다.</li>
             <li><strong>방향키 이동</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 이동하고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 이동합니다.</li>
             <li><strong>이전 · 다음 보던 구절</strong>: 상단 툴바의 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼 또는 <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> 키로 방금 지나온 구절을 오갈 수 있습니다.</li>
             <li><strong>최근 기록</strong>: <span class="help-kbd">더보기 → 최근 기록</span>에서 최근 본 구절 목록을 확인하고 클릭해 바로 이동할 수 있습니다.</li>
@@ -4864,7 +5059,9 @@
           <ul class="help-list">
             <li><strong>배치 전환</strong>: 상단 배치 선택에서 <strong>세로</strong>(좌·우 나란히), <strong>가로</strong>(위·아래 쌓기), <strong>격자(2×2·3×2)</strong>(3~4개는 2×2, 5~6개는 3×2), <strong>절별</strong> 보기를 전환할 수 있습니다.</li>
             <li><strong>번역본 1~6번</strong>: 번역본 개수(1~6개)를 선택하면 마지막에 골라둔 파일이 자동으로 기억됩니다.</li>
+            <li><strong>번역본 보이기 · 숨기기</strong>: <span class="help-kbd">더보기 → 번역본 보이기 · 숨기기</span>에서 자주 보는 번역본만 드롭다운에 남기고 나머지는 숨길 수 있습니다. 숨긴 번역본은 앱 시작 시 후순위로 불러와 로딩이 빨라지며, 숨기기를 해제하면 바로 다시 볼 수 있습니다.</li>
             <li><strong>보조 창(주석 · 원어 · 사전)</strong>: 주석은 창 상단의 <span class="help-kbd">+ 창 추가</span> 버튼으로 최대 2개까지, 원어·사전은 각각 1개씩 동시에 띄울 수 있으며, 헤더의 <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꾸고 <span class="help-kbd">×</span> 버튼으로 닫습니다.</li>
+            <li><strong>툴바 · 더보기 설정</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 도움말을 비롯한 각 버튼을 상단 툴바와 더보기 메뉴 사이로 옮기고, <strong>▲ / ▼</strong> 버튼으로 표시 순서도 원하는 대로 맞출 수 있습니다.</li>
             <li><strong>창 크기 자동 맞춤</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>이 <strong>켜져 있으면</strong> 모든 창이 균등 폭으로 자동 정리됩니다. <strong>끄면</strong> 번역본 1~6번과 보조 창 사이의 얇은 경계선을 드래그해 원하는 폭·높이로 맞출 수 있고, 다시 켜면 원래 균등 비율로 되돌아갑니다.</li>
             <li><strong>화면 프리셋</strong>: <span class="help-kbd">더보기 → 화면 프리셋</span>에서 배치·번역본(최대 6개)·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 최대 5개까지 저장해 두고 클릭 한 번으로 전환할 수 있습니다.</li>
           </ul>
@@ -5350,6 +5547,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const NOTES_IDB_BACKUP_KEY = 'notesBackup';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
     const STORAGE_KEY_NAMES = 'b_viewer_custom_names_v1';
+    const STORAGE_KEY_HIDDEN_TRANSLATIONS = 'b_viewer_hidden_translations_v1';
     const STORAGE_KEY_RECENT_HISTORY = 'b_viewer_recent_history_v1';
     const STORAGE_KEY_LAYOUT_PRESETS = 'b_viewer_layout_presets_v1';
     const LAYOUT_PRESET_SLOTS = 5;
@@ -5386,7 +5584,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', toolbarLayout: {}, sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', toolbarLayout: {}, toolbarOrder: [], sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -5416,6 +5614,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       editingMemoIds: new Map(),
       openNotePaneIdx: new Map(),
       customNames: {},
+      hiddenTranslations: {},
       savedSession: null,
       recentSearches: [],
       searchFilterBook: 0,
@@ -5484,6 +5683,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (v === 'toolbar' || v === 'more') cleanTb[k] = v;
             }
             state.settings.toolbarLayout = cleanTb;
+          }
+          if (Array.isArray(p.toolbarOrder)) {
+            state.settings.toolbarOrder = p.toolbarOrder.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
           }
           if (p.lastCompareSlots && typeof p.lastCompareSlots === 'object') {
             const cleanSlots = {};
@@ -5568,6 +5770,19 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       try {
         const rn = localStorage.getItem(STORAGE_KEY_NAMES);
         if (rn) state.customNames = JSON.parse(rn) || {};
+      } catch (_) {}
+      try {
+        const rht = localStorage.getItem(STORAGE_KEY_HIDDEN_TRANSLATIONS);
+        if (rht) {
+          const parsedHt = JSON.parse(rht);
+          if (parsedHt && typeof parsedHt === 'object') {
+            const cleanHt = {};
+            for (const [k, v] of Object.entries(parsedHt)) {
+              if (k && v) cleanHt[k] = true;
+            }
+            state.hiddenTranslations = cleanHt;
+          }
+        }
       } catch (_) {}
       try {
         const rc = localStorage.getItem(STORAGE_KEY_CUSTOM_THEME);
@@ -8381,6 +8596,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
     function saveCustomNames() { try { localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(state.customNames)); } catch (_) {} }
+    function saveHiddenTranslations() { try { localStorage.setItem(STORAGE_KEY_HIDDEN_TRANSLATIONS, JSON.stringify(state.hiddenTranslations || {})); } catch (_) {} }
+    function isTranslationHidden(nameOrSrc) {
+      const k = typeof nameOrSrc === 'string' ? nameOrSrc : (nameOrSrc && nameOrSrc.name);
+      return !!(k && state.hiddenTranslations && state.hiddenTranslations[k]);
+    }
+    function getVisibleBdbSources() {
+      const all = getValidSources('bdb');
+      if (!all.length) return [];
+      const vis = all.filter(s => !isTranslationHidden(s));
+      return vis.length ? vis : all;
+    }
 
     function applySettings() {
       if (state.settings.theme === 'midnight') state.settings.theme = 'forest';
@@ -8569,6 +8795,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const bb = $('btnSidePosBottom');
       if (br) { br.classList.toggle('active', eff === 'right'); br.setAttribute('aria-pressed', eff === 'right' ? 'true' : 'false'); }
       if (bb) { bb.classList.toggle('active', eff === 'bottom'); bb.setAttribute('aria-pressed', eff === 'bottom' ? 'true' : 'false'); }
+      document.querySelectorAll('.side-pos-btn[data-side-pos]').forEach(btn => {
+        const val = btn.getAttribute('data-side-pos');
+        const isAct = (val === 'right' && eff === 'right') || (val === 'bottom' && eff === 'bottom');
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
     }
 
     let _tbOverflowRecords = null;
@@ -9036,10 +9268,61 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return out;
     }
 
+    let _commentaryRefRe = null;
+    function _getCommentaryRefRegex() {
+      if (_commentaryRefRe) return _commentaryRefRe;
+      const tokens = new Set();
+      BOOKS.forEach(b => {
+        if (b.name) tokens.add(b.name);
+        if (b.abbr) tokens.add(b.abbr);
+      });
+      ['욜','애가','계시록','행전','요1','요2','요3','고1','고2','살1','살2','딤1','딤2','벧1','벧2','삼1','삼2','왕1','왕2','대1','대2'].forEach(a => tokens.add(a));
+      const sorted = Array.from(tokens)
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length)
+        .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      _commentaryRefRe = new RegExp(
+        `(?<![가-힣A-Za-z0-9])(${sorted.join('|')})\\s*[:.]?\\s*(\\d{1,3})(?:\\s*:\\s*(\\d{1,3})(?:\\s*[-~–]\\s*(\\d{1,3}))?|\\s*장\\s*(\\d{1,3})(?:\\s*[-~–]\\s*(\\d{1,3}))?\\s*절)`,
+        'g'
+      );
+      return _commentaryRefRe;
+    }
+
+    function linkifyCommentaryRefs(html) {
+      if (!html) return '';
+      const re = _getCommentaryRefRegex();
+      const parts = String(html).split(/(<[^>]+>)/g);
+      let skipDepth = 0;
+      for (let i = 0; i < parts.length; i++) {
+        const seg = parts[i];
+        if (!seg) continue;
+        if (i % 2 === 1) {
+          if (/^<(?:button|a)\b/i.test(seg)) skipDepth++;
+          else if (/^<\/(?:button|a)\b/i.test(seg) && skipDepth > 0) skipDepth--;
+          continue;
+        }
+        if (skipDepth > 0) continue;
+        re.lastIndex = 0;
+        parts[i] = seg.replace(re, (full, bookTok, chStr, v1a, v2a, v1b, v2b) => {
+          const bId = resolveBookId(bookTok);
+          if (!bId) return full;
+          const bObj = BOOK_MAP_BY_ID.get(bId);
+          const ch = parseInt(chStr, 10);
+          const vs = parseInt(v1a || v1b, 10);
+          let ve = parseInt(v2a || v2b || '', 10);
+          if (!bObj || !Number.isFinite(ch) || ch < 1 || ch > bObj.ch) return full;
+          if (!Number.isFinite(vs) || vs < 1 || vs > 176) return full;
+          if (!Number.isFinite(ve) || ve < vs || ve - vs > 30) ve = vs;
+          return `<button type="button" class="cdb-ref-link" data-ref-book="${bId}" data-ref-ch="${ch}" data-ref-vs="${vs}" data-ref-ve="${ve}" title="${escapeHtml(bObj.name)} ${ch}:${vs}${ve > vs ? '~' + ve : ''} 보기">${full}</button>`;
+        });
+      }
+      return parts.join('');
+    }
+
     function sanitizeCommentaryHtml(raw, opts = {}) {
       if (!raw) return '';
       const darkMode = typeof opts.darkMode === 'boolean' ? opts.darkMode : (typeof isDarkSurface === 'function' ? isDarkSurface() : (typeof state !== 'undefined' && state.settings?.theme === 'dark'));
-      const _cKey = `c115|${darkMode ? '1' : '0'}|${raw}`;
+      const _cKey = `c137|${darkMode ? '1' : '0'}|${raw}`;
       if (typeof _commentaryHtmlCache !== 'undefined' && typeof _lruCacheGet === 'function') {
         const _cHit = _lruCacheGet(_commentaryHtmlCache, _cKey);
         if (_cHit !== undefined) return _cHit;
@@ -9155,6 +9438,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       out = out.split('\n').map(line => line.replace(/[ \t]{2,}/g, ' ').trim()).join('\n');
       out = out.replace(/\n{3,}/g, '\n\n').trim();
+      out = linkifyCommentaryRefs(out);
       if (typeof _commentaryHtmlCache !== 'undefined' && typeof _lruCacheSet === 'function') {
         return _lruCacheSet(_commentaryHtmlCache, _cKey, out, _COMMENTARY_HTML_CACHE_MAX);
       }
@@ -9333,7 +9617,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           try {
             const tx = db.transaction('cachedFiles', 'readwrite');
             const store = tx.objectStore('cachedFiles');
-            store.clear();
+            if (!(_deferredKeysAll && _deferredKeysAll.size > 0)) store.clear();
             const now = Date.now();
             valid.forEach(s => {
               store.put({
@@ -9419,6 +9703,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     async function clearCachedFiles() {
+      _bgRestoreEpoch++;
+      if (_pendingDeferredBdbKeys) _pendingDeferredBdbKeys.clear();
+      if (_deferredKeysAll) _deferredKeysAll.clear();
       let db = null;
       try {
         db = await openHandleDB();
@@ -9463,6 +9750,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     let _bgRestoreEpoch = 0;
+    const _pendingDeferredBdbKeys = new Set();
+    const _deferredKeysAll = new Set();
 
     async function getCachedFileKeys(existingDb = null) {
       const ownDb = !existingDb;
@@ -9542,60 +9831,146 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return _src;
     }
 
-    function _scheduleDeferredRestore(keys, epoch, savedSideSnap) {
-      if (!keys.length) return;
+    async function ensureDeferredKeyLoadedNow(key) {
+      if (!key || typeof key !== 'string') return null;
+      const existing = (state.sources || []).find(s => s && s.name === key && s.status === 'ok');
+      if (existing) {
+        _pendingDeferredBdbKeys.delete(key);
+        _deferredKeysAll.delete(key);
+        return existing;
+      }
+      try {
+        const it = await getCachedFileByKey(key);
+        const _src = _hydrateCachedSource(it);
+        _pendingDeferredBdbKeys.delete(key);
+        _deferredKeysAll.delete(key);
+        if (_src) {
+          if (!state.sources.some(s => s && s.name === _src.name)) {
+            state.sources.push(_src);
+            deduplicateDisplayNames();
+            sortSourcesByPreference();
+          }
+          return state.sources.find(s => s && s.name === key) || _src;
+        }
+      } catch (err) {
+        console.warn('즉시 캐시 복원 실패:', key, err);
+      }
+      return null;
+    }
+
+    async function ensureDeferredKeysLoadedNow(keys) {
+      const list = Array.from(keys || []).filter(k => typeof k === 'string' && k);
+      let loaded = 0;
+      for (const k of list) {
+        const res = await ensureDeferredKeyLoadedNow(k);
+        if (res) loaded++;
+      }
+      return loaded;
+    }
+
+    function _scheduleDeferredRestore(sideKeys, hiddenBdbKeys, epoch, savedSideSnap) {
+      const sList = Array.isArray(sideKeys) ? sideKeys : [];
+      const hList = Array.isArray(hiddenBdbKeys) ? hiddenBdbKeys : [];
+      if (!sList.length && !hList.length) return;
       const runBatch = async () => {
         if (epoch !== _bgRestoreEpoch) return;
-        let addedAny = false;
-        for (const k of keys) {
+        // Stage 1: side files (commentary / original / dict) first so open side panes fill quickly
+        let addedSide = false;
+        for (const k of sList) {
           if (epoch !== _bgRestoreEpoch) return;
-          if (state.sources.some(s => s && s.name === k)) continue;
+          if (state.sources.some(s => s && s.name === k)) {
+            _deferredKeysAll.delete(k);
+            continue;
+          }
           try {
             const it = await getCachedFileByKey(k);
             if (epoch !== _bgRestoreEpoch) return;
             const _src = _hydrateCachedSource(it);
-            if (_src) {
+            _deferredKeysAll.delete(k);
+            if (_src && !state.sources.some(s => s && s.name === _src.name)) {
               state.sources.push(_src);
-              addedAny = true;
+              addedSide = true;
             }
           } catch (itemErr) {
+            _deferredKeysAll.delete(k);
             console.warn('백그라운드 캐시 복원 건너뜀:', k, itemErr);
           }
           await yieldFrame();
         }
-        if (!addedAny || epoch !== _bgRestoreEpoch) return;
-        deduplicateDisplayNames();
-        sortSourcesByPreference();
-        // Restore saved side-pane source selections that arrived in background without clobbering user actions
-        if (savedSideSnap && Array.isArray(savedSideSnap.sidePanes) && savedSideSnap.sidePanes.length && Array.isArray(state.sidePanes)) {
-          const usedRestoredIds = new Set(state.sidePanes.map(sp => sp && sp.sourceId).filter(Boolean));
-          state.sidePanes.forEach((p, idx) => {
-            if (!p) return;
-            const validList = getSideSourcesForKind(p.kind);
-            const hasCur = p.sourceId && validList.some(s => s.id === p.sourceId);
-            if (!hasCur) {
-              const atIdx = savedSideSnap.sidePanes[idx];
-              const savedEntry = (atIdx && atIdx.kind === p.kind)
-                ? atIdx
-                : (savedSideSnap.sidePanes.find(sp => sp && sp.kind === p.kind) || atIdx);
-              const matchName = savedEntry && (savedEntry.sourceKey || savedEntry.sourceName || savedEntry.displayName || savedEntry.name || '');
-              const matched = matchName
-                ? validList.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === matchName || s.name === matchName || s.displayName === matchName)
-                : null;
-              if (matched) {
-                p.sourceId = matched.id;
-                usedRestoredIds.add(matched.id);
-              } else if (validList.length) {
-                const fallback = validList.find(s => !usedRestoredIds.has(s.id)) || validList[0];
-                p.sourceId = fallback.id;
-                usedRestoredIds.add(fallback.id);
+        if (addedSide && epoch === _bgRestoreEpoch) {
+          deduplicateDisplayNames();
+          sortSourcesByPreference();
+          // Restore saved side-pane source selections that arrived in background without clobbering user actions
+          if (savedSideSnap && Array.isArray(savedSideSnap.sidePanes) && savedSideSnap.sidePanes.length && Array.isArray(state.sidePanes)) {
+            const usedRestoredIds = new Set(state.sidePanes.map(sp => sp && sp.sourceId).filter(Boolean));
+            state.sidePanes.forEach((p, idx) => {
+              if (!p) return;
+              const validList = getSideSourcesForKind(p.kind);
+              const hasCur = p.sourceId && validList.some(s => s.id === p.sourceId);
+              if (!hasCur) {
+                const atIdx = savedSideSnap.sidePanes[idx];
+                const savedEntry = (atIdx && atIdx.kind === p.kind)
+                  ? atIdx
+                  : (savedSideSnap.sidePanes.find(sp => sp && sp.kind === p.kind) || atIdx);
+                const matchName = savedEntry && (savedEntry.sourceKey || savedEntry.sourceName || savedEntry.displayName || savedEntry.name || '');
+                const matched = matchName
+                  ? validList.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === matchName || s.name === matchName || s.displayName === matchName)
+                  : null;
+                if (matched) {
+                  p.sourceId = matched.id;
+                  usedRestoredIds.add(matched.id);
+                } else if (validList.length) {
+                  const fallback = validList.find(s => !usedRestoredIds.has(s.id)) || validList[0];
+                  p.sourceId = fallback.id;
+                  usedRestoredIds.add(fallback.id);
+                }
               }
-            }
-          });
+            });
+          }
+          if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
+          if (state.sidePanelOpen) {
+            renderSidePanel({ force: true });
+          }
         }
-        if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
-        if (state.sidePanelOpen) {
-          renderSidePanel({ force: true });
+        // Stage 2: hidden translations last, at gentle background priority
+        let addedHidden = false;
+        for (const k of hList) {
+          if (epoch !== _bgRestoreEpoch) return;
+          if (state.sources.some(s => s && s.name === k)) {
+            _pendingDeferredBdbKeys.delete(k);
+            _deferredKeysAll.delete(k);
+            continue;
+          }
+          await new Promise(r => setTimeout(r, 45));
+          if (epoch !== _bgRestoreEpoch) return;
+          try {
+            const it = await getCachedFileByKey(k);
+            if (epoch !== _bgRestoreEpoch) return;
+            const _src = _hydrateCachedSource(it);
+            _pendingDeferredBdbKeys.delete(k);
+            _deferredKeysAll.delete(k);
+            if (_src && !state.sources.some(s => s && s.name === _src.name)) {
+              state.sources.push(_src);
+              addedHidden = true;
+            }
+          } catch (itemErr) {
+            _pendingDeferredBdbKeys.delete(k);
+            _deferredKeysAll.delete(k);
+            console.warn('후순위 번역본 복원 건너뜀:', k, itemErr);
+          }
+          await yieldFrame();
+        }
+        if (addedHidden && epoch === _bgRestoreEpoch) {
+          deduplicateDisplayNames();
+          sortSourcesByPreference();
+          const vm = $('modalVisibility');
+          if (vm && !vm.classList.contains('hidden') && typeof renderVisibilityModal === 'function') {
+            renderVisibilityModal({ preserveScroll: true });
+          }
+          const fm = $('modalFiles');
+          if (fm && !fm.classList.contains('hidden') && typeof renderFilesModal === 'function') {
+            renderFilesModal();
+          }
         }
       };
       if (typeof requestIdleCallback === 'function') {
@@ -9607,6 +9982,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     async function restoreFromCachedFiles(isAuto = false) {
       const epoch = ++_bgRestoreEpoch;
+      _pendingDeferredBdbKeys.clear();
+      _deferredKeysAll.clear();
       let sharedDb = null;
       showLoading(isAuto ? '불러오는 중...' : '불러오는 중...', '저장된 파일 확인 중...');
       try {
@@ -9640,16 +10017,31 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
 
         if (!allKeys.length) return false;
-        const primaryKeys = [];
-        const deferredKeys = [];
+        const visiblePrimaryKeys = [];
+        const hiddenPrimaryKeys = [];
+        const deferredSideKeys = [];
         for (const k of allKeys) {
           const ext = String(k || '').split('.').pop().toLowerCase();
-          if (ext === 'bdb') primaryKeys.push(k);
-          else deferredKeys.push(k);
+          if (guessKindFromExt(ext) === 'bdb') {
+            if (isTranslationHidden(k)) hiddenPrimaryKeys.push(k);
+            else visiblePrimaryKeys.push(k);
+          } else {
+            deferredSideKeys.push(k);
+          }
         }
-        const firstKeys = primaryKeys.length ? primaryKeys : allKeys;
-        const bgKeys = primaryKeys.length ? deferredKeys : [];
-        showLoading('불러오는 중...', bgKeys.length ? `본문 ${firstKeys.length}개 먼저 여는 중...` : `${firstKeys.length}개 파일 복원 중...`);
+        // Always ensure at least 1 translation is loaded immediately if any exist
+        if (!visiblePrimaryKeys.length && hiddenPrimaryKeys.length) {
+          visiblePrimaryKeys.push(hiddenPrimaryKeys.shift());
+        }
+        const firstKeys = visiblePrimaryKeys.length ? visiblePrimaryKeys : allKeys;
+        const sideBgKeys = visiblePrimaryKeys.length ? deferredSideKeys : [];
+        const hiddenBdbBgKeys = visiblePrimaryKeys.length ? hiddenPrimaryKeys : [];
+        hiddenBdbBgKeys.forEach(k => _pendingDeferredBdbKeys.add(k));
+        sideBgKeys.forEach(k => _deferredKeysAll.add(k));
+        hiddenBdbBgKeys.forEach(k => _deferredKeysAll.add(k));
+
+        const bgTotal = sideBgKeys.length + hiddenBdbBgKeys.length;
+        showLoading('불러오는 중...', bgTotal ? `보이는 번역본 ${firstKeys.length}개 먼저 여는 중...` : `${firstKeys.length}개 파일 복원 중...`);
         await yieldFrame();
         if (state.isDemo) { state.sources = []; state.isDemo = false; }
         const _restored = [];
@@ -9664,6 +10056,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         if (!_restored.length) {
           // Final safety net: fallback to getAll() before giving up
+          _pendingDeferredBdbKeys.clear();
+          _deferredKeysAll.clear();
           const fallbackItems = await getCachedFiles(sharedDb);
           for (const it of fallbackItems) {
             try {
@@ -9687,10 +10081,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         deduplicateDisplayNames();
         sortSourcesByPreference();
         syncAfterLoad(true);
-        const totalCnt = firstKeys.length + bgKeys.length;
+        const totalCnt = firstKeys.length + bgTotal;
         showToast(isAuto ? `저장된 ${totalCnt}개 파일을 빠르게 불러왔어요.` : `저장된 ${totalCnt}개 파일을 불러왔어요.`, 'ok');
-        if (bgKeys.length) {
-          _scheduleDeferredRestore(bgKeys, epoch, savedSideSnap);
+        if (bgTotal > 0) {
+          _scheduleDeferredRestore(sideBgKeys, hiddenBdbBgKeys, epoch, savedSideSnap);
         }
         return true;
       } catch (err) {
@@ -10325,7 +10719,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         { id: 'd4', name: 'niv.bdb', displayName: autoPrettyName('niv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('NIV'), verseCount: 22 },
         { id: 'd5', name: 'esv.bdb', displayName: autoPrettyName('esv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('ESV'), verseCount: 22 },
         { id: 'd6', name: 'klb.bdb', displayName: autoPrettyName('klb.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('현대인의'), verseCount: 22 },
-        { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요.'], [2, '[주석 미리 보기] 2절 해설 예시입니다.'], [3, '[주석 미리 보기] 3절 해설 예시입니다.']])]])]]), verseCount: 3 },
+        { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요. 참고 구절: 계: 11:2, 창 1:1-2'], [2, '[주석 미리 보기] 2절 해설 예시입니다. (창: 1:1)'], [3, '[주석 미리 보기] 3절 해설 예시입니다.']])]])]]), verseCount: 3 },
         { id: 'dc2', name: 'sample2.cdb', displayName: '샘플 주석 2', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 2 미리 보기] 두 번째 주석 창에서 다른 주석을 나란히 비교할 수 있어요.'], [2, '[주석 2 미리 보기] 2절 비교 해설 예시입니다.'], [3, '[주석 2 미리 보기] 3절 비교 해설 예시입니다.']])]])]]), verseCount: 3 },
         { id: 'ds', name: 'sample.sdb', displayName: '샘플 원어', ext: 'sdb', kind: 'sdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[원어 미리 보기] H0001 G0001 코드가 깔끔하게 표시돼요.']])]])]]), verseCount: 1 }
       ];
@@ -10710,11 +11104,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function ensureCompareSlots() {
-      const docs = getValidSources('bdb');
+      const docs = getVisibleBdbSources();
       if (!docs.length) { state.compareIds = []; return; }
       const target = Math.max(1, Math.min(MAX_COMPARE_PANES, state.compareCount));
       state.compareIds = state.compareIds.filter(id => docs.some(d => d.id === id));
-      if (!state.compareIds.length) { const _defDoc = pickDefaultPrimaryDoc(docs) || docs[0]; state.compareIds.push(state.primaryDocId || _defDoc.id); }
+      if (!state.compareIds.length) {
+        const _defDoc = pickDefaultPrimaryDoc(docs) || docs[0];
+        const _validPrimary = docs.some(d => d.id === state.primaryDocId) ? state.primaryDocId : null;
+        state.compareIds.push(_validPrimary || _defDoc.id);
+      }
       if (state.compareIds.length > target) {
         for (let i = 0; i < state.compareIds.length; i++) {
           saveCompareSlotPref(i, state.compareIds[i]);
@@ -10733,7 +11131,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function applySavedSession() {
       if (state.isDemo || !state.savedSession) return false;
       const ss = state.savedSession;
-      const docs = getValidSources('bdb');
+      const docs = getVisibleBdbSources();
       if (ss.compareCount >= 1 && ss.compareCount <= MAX_COMPARE_PANES) state.compareCount = ss.compareCount;
       if (['vertical', 'horizontal', 'grid', 'byverse'].includes(ss.layout)) state.layout = ss.layout;
       if (typeof ss.syncScroll === 'boolean') state.syncScroll = ss.syncScroll;
@@ -10760,7 +11158,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function syncAfterLoad(restore = false) {
       if (typeof restoreSidePanesAfterLoad === 'function') restoreSidePanesAfterLoad();
       const didRestore = restore ? applySavedSession() : false;
-      const docs = getValidSources('bdb');
+      const docs = getVisibleBdbSources();
       if (docs.length && !docs.some(b => b.id === state.primaryDocId)) {
         const _savedSlot0 = getSavedCompareDocForSlot(0, docs, []);
         const _defDoc = _savedSlot0 || pickDefaultPrimaryDoc(docs) || docs[0];
@@ -10808,7 +11206,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       const sel = $('selectPrimaryDoc');
       if (sel) {
-        const docs = getValidSources('bdb');
+        const docs = getVisibleBdbSources();
         sel.innerHTML = '';
         if (!docs.length) { const o = document.createElement('option'); o.textContent = '파일 없음'; sel.appendChild(o); }
         else docs.forEach(d => {
@@ -11520,7 +11918,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _sideSyncLockUntil = Math.max(_sideSyncLockUntil || 0, Date.now() + 260);
       }
       _lastRenderedChapterKey = _curChapterKey;
-      const docs = getValidSources('bdb');
+      const docs = getVisibleBdbSources();
       if (!docs.length) {
         panesEl.classList.remove('hidden'); byvEl.classList.add('hidden');
         panesEl.className = 'panes-container layout-vertical cols-1';
@@ -11813,6 +12211,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (typeof requestAnimationFrame === 'function') requestAnimationFrame(_relScroll);
         else setTimeout(_relScroll, 0);
       }
+      if (typeof refreshVerseRefPopupIfOpen === 'function') refreshVerseRefPopupIfOpen();
     }
 
     function getSideSourceKey(src) {
@@ -12846,14 +13245,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
 
-    // === v76 Toolbar & More Menu Custom Layout ===
+    // === v76/v137 Toolbar & More Menu Custom Layout + Order ===
     const TOOLBAR_CUSTOM_ITEMS = [
       { id: 'more', label: '더보기 메뉴', defaultLoc: 'toolbar', locked: true },
-      { id: 'search', label: '찾기', defaultLoc: 'toolbar', elId: 'btnOpenSearchTop' },
-      { id: 'bold', label: '볼드 (B)', defaultLoc: 'toolbar', elId: 'btnToggleBold' },
-      { id: 'theme', label: '테마 선택', defaultLoc: 'toolbar', elId: 'selectTheme' },
       { id: 'sync', label: '연동 스크롤', defaultLoc: 'toolbar', elId: 'btnToggleSync' },
+      { id: 'bold', label: '볼드 (B)', defaultLoc: 'toolbar', elId: 'btnToggleBold' },
       { id: 'lineHeight', label: '줄간격', defaultLoc: 'toolbar', elId: 'selectLineHeight' },
+      { id: 'search', label: '찾기', defaultLoc: 'toolbar', elId: 'btnOpenSearchTop' },
+      { id: 'theme', label: '테마 선택', defaultLoc: 'toolbar', elId: 'selectTheme' },
       { id: 'install', label: '앱 설치', defaultLoc: 'toolbar', elId: 'btnInstallApp' },
       { id: 'sideCdb', label: '주석', defaultLoc: 'more', quickLabel: '주석' },
       { id: 'sideSdb', label: '원어', defaultLoc: 'more', quickLabel: '원어' },
@@ -12863,7 +13262,41 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
       { id: 'showHighlights', label: '형광펜 보기', defaultLoc: 'more', quickLabel: '형광펜' },
       { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
+      { id: 'help', label: '❓ 도움말 (사용 방법)', defaultLoc: 'toolbar', elId: 'btnOpenHelpTop' },
     ];
+
+    function getOrderedToolbarItems(orderArr) {
+      const movable = TOOLBAR_CUSTOM_ITEMS.filter(x => !x.locked);
+      const byId = new Map(movable.map(x => [x.id, x]));
+      const out = [];
+      const seen = new Set();
+      if (Array.isArray(orderArr)) {
+        for (const id of orderArr) {
+          if (byId.has(id) && !seen.has(id)) {
+            seen.add(id);
+            out.push(byId.get(id));
+          }
+        }
+      }
+      for (const item of movable) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          out.push(item);
+        }
+      }
+      return out;
+    }
+
+    function moveToolbarItemOrder(orderArr, itemId, delta) {
+      const ids = getOrderedToolbarItems(orderArr).map(x => x.id);
+      const idx = ids.indexOf(itemId);
+      const nextIdx = idx + delta;
+      if (idx < 0 || nextIdx < 0 || nextIdx >= ids.length) return ids;
+      const tmp = ids[idx];
+      ids[idx] = ids[nextIdx];
+      ids[nextIdx] = tmp;
+      return ids;
+    }
 
     function resolveToolbarItemLoc(itemId, layoutObj) {
       const item = TOOLBAR_CUSTOM_ITEMS.find(x => x.id === itemId);
@@ -12892,27 +13325,36 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const layout = (state.settings && state.settings.toolbarLayout && typeof state.settings.toolbarLayout === 'object')
         ? state.settings.toolbarLayout
         : {};
+      const orderedItems = getOrderedToolbarItems(state.settings && state.settings.toolbarOrder);
       const quickSlot = $('tbCustomQuickSlot');
       const moreSlot = $('moreCustomItems');
       const moreDiv = $('moreCustomDivider');
+      const staticHelpMenu = $('btnMenuHelp');
+      if (staticHelpMenu) staticHelpMenu.classList.add('hidden');
       if (quickSlot) quickSlot.innerHTML = '';
       if (moreSlot) moreSlot.innerHTML = '';
 
       let quickCount = 0;
       let moreCount = 0;
 
-      for (const item of TOOLBAR_CUSTOM_ITEMS) {
-        if (item.locked) continue;
+      orderedItems.forEach((item, idx) => {
         const loc = resolveToolbarItemLoc(item.id, layout);
+        const rank = (idx + 1) * 10;
 
         // Native toolbar controls (can move to 'more')
         if (item.elId) {
           const el = $(item.elId);
-          if (el) el.classList.toggle('tb-moved-hidden', loc === 'more');
+          if (el) {
+            el.classList.toggle('tb-moved-hidden', loc === 'more');
+            if (el.closest('.tb-actions')) {
+              el.style.order = String(rank);
+            }
+          }
           if (loc === 'more' && moreSlot) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'menu-item';
+            btn.setAttribute('data-more-custom-id', item.id);
             btn.textContent = item.id === 'theme'
               ? `🎨 테마 전환 (${(THEME_LABELS[state.settings.theme] || '라이트')})`
               : (item.id === 'lineHeight' ? `↕️ 줄간격 변경 (${state.settings.lineHeight})` : item.label);
@@ -12932,6 +13374,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 saveSettings();
                 applySettings();
                 applyToolbarLayout();
+              } else if (item.id === 'help') {
+                openModal('modalHelp');
               } else if (el) {
                 el.click();
               }
@@ -12941,7 +13385,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             moreSlot.appendChild(btn);
             moreCount++;
           }
-          continue;
+          return;
         }
 
         // More-menu items promoted to top toolbar
@@ -12952,6 +13396,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           qb.textContent = item.quickLabel || item.label;
           qb.title = item.label;
           qb.setAttribute('data-quick-item', item.id);
+          qb.style.order = String(rank);
           const panes = (state.sidePanelOpen && Array.isArray(state.sidePanes)) ? state.sidePanes : [];
           if (item.id === 'sideCdb' && panes.some(p => p.kind === 'cdb')) qb.classList.add('is-active');
           if (item.id === 'sideSdb' && panes.some(p => p.kind === 'sdb')) qb.classList.add('is-active');
@@ -12986,7 +13431,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           quickSlot.appendChild(qb);
           quickCount++;
         }
-      }
+      });
 
       if (quickSlot) quickSlot.classList.toggle('hidden', quickCount === 0);
       if (moreSlot) moreSlot.classList.toggle('hidden', moreCount === 0);
@@ -13000,43 +13445,95 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function renderToolbarConfigModal() {
       const host = $('toolbarConfigList');
       if (!host) return;
+      const savedScroll = host.scrollTop;
       host.innerHTML = '';
       const layout = (state.settings && state.settings.toolbarLayout) || {};
-      for (const item of TOOLBAR_CUSTOM_ITEMS) {
+      const lockedItems = TOOLBAR_CUSTOM_ITEMS.filter(x => x.locked);
+      const orderedItems = getOrderedToolbarItems(state.settings && state.settings.toolbarOrder);
+
+      for (const item of lockedItems) {
         const row = document.createElement('div');
         row.className = 'tb-cfg-row';
+        const left = document.createElement('div');
+        left.className = 'tb-cfg-left';
         const lbl = document.createElement('span');
         lbl.className = 'tb-cfg-label';
         lbl.textContent = item.label;
-        row.appendChild(lbl);
-
-        if (item.locked) {
-          const lock = document.createElement('span');
-          lock.className = 'tb-cfg-lock';
-          lock.textContent = '고정 · 항상 상단';
-          row.appendChild(lock);
-        } else {
-          const curLoc = resolveToolbarItemLoc(item.id, layout);
-          const seg = document.createElement('div');
-          seg.className = 'tb-cfg-seg';
-          [['toolbar', '상단 툴바'], ['more', '더보기']].forEach(([loc, text]) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = text;
-            if (curLoc === loc) b.classList.add('is-selected');
-            b.setAttribute('aria-pressed', curLoc === loc ? 'true' : 'false');
-            b.addEventListener('click', () => {
-              state.settings.toolbarLayout = setToolbarItemLoc(state.settings.toolbarLayout, item.id, loc);
-              saveSettings();
-              applyToolbarLayout();
-              renderToolbarConfigModal();
-            });
-            seg.appendChild(b);
-          });
-          row.appendChild(seg);
-        }
+        left.appendChild(lbl);
+        const lock = document.createElement('span');
+        lock.className = 'tb-cfg-lock';
+        lock.textContent = '고정 · 항상 맨 오른쪽';
+        row.append(left, lock);
         host.appendChild(row);
       }
+
+      orderedItems.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'tb-cfg-row';
+        row.setAttribute('data-tb-cfg-id', item.id);
+
+        const left = document.createElement('div');
+        left.className = 'tb-cfg-left';
+
+        const orderBtns = document.createElement('div');
+        orderBtns.className = 'tb-cfg-order-btns';
+
+        const btnUp = document.createElement('button');
+        btnUp.type = 'button';
+        btnUp.className = 'tb-cfg-move-btn';
+        btnUp.textContent = '▲';
+        btnUp.title = '위로 이동';
+        btnUp.setAttribute('aria-label', `${item.label} 위로 이동`);
+        btnUp.disabled = idx === 0;
+        btnUp.addEventListener('click', () => {
+          state.settings.toolbarOrder = moveToolbarItemOrder(state.settings.toolbarOrder, item.id, -1);
+          saveSettings();
+          applyToolbarLayout();
+          renderToolbarConfigModal();
+        });
+
+        const btnDown = document.createElement('button');
+        btnDown.type = 'button';
+        btnDown.className = 'tb-cfg-move-btn';
+        btnDown.textContent = '▼';
+        btnDown.title = '아래로 이동';
+        btnDown.setAttribute('aria-label', `${item.label} 아래로 이동`);
+        btnDown.disabled = idx === orderedItems.length - 1;
+        btnDown.addEventListener('click', () => {
+          state.settings.toolbarOrder = moveToolbarItemOrder(state.settings.toolbarOrder, item.id, 1);
+          saveSettings();
+          applyToolbarLayout();
+          renderToolbarConfigModal();
+        });
+
+        orderBtns.append(btnUp, btnDown);
+
+        const lbl = document.createElement('span');
+        lbl.className = 'tb-cfg-label';
+        lbl.textContent = item.label;
+        left.append(orderBtns, lbl);
+
+        const curLoc = resolveToolbarItemLoc(item.id, layout);
+        const seg = document.createElement('div');
+        seg.className = 'tb-cfg-seg';
+        [['toolbar', '상단 툴바'], ['more', '더보기']].forEach(([loc, text]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = text;
+          if (curLoc === loc) b.classList.add('is-selected');
+          b.setAttribute('aria-pressed', curLoc === loc ? 'true' : 'false');
+          b.addEventListener('click', () => {
+            state.settings.toolbarLayout = setToolbarItemLoc(state.settings.toolbarLayout, item.id, loc);
+            saveSettings();
+            applyToolbarLayout();
+            renderToolbarConfigModal();
+          });
+          seg.appendChild(b);
+        });
+        row.append(left, seg);
+        host.appendChild(row);
+      });
+      host.scrollTop = savedScroll;
     }
 
     function syncMoreSideToggleButtons() {
@@ -13495,7 +13992,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const _curTheme = (state.settings && state.settings.theme) || 'light';
       const _curCode = state.activeStrongCode ? normalizeStrongCode(state.activeStrongCode) : '';
       const _srcSig = `${getSideSourcesForKind('cdb').length}:${getSideSourcesForKind('sdb').length}:${getSideSourcesForKind('dct').length}`;
-      const _fullKey = `${state.book}|${state.chapter}|${panes.map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}|${isHoriz ? 'h' : 'v'}|${isAutoPaneSize() ? 'a' : 'm'}|${_curTheme}|${_curCode}|${_srcSig}`;
+      const _effPos = (typeof getEffectiveSidePanelPos === 'function') ? getEffectiveSidePanelPos() : (document.body.classList.contains('side-pos-bottom') ? 'bottom' : 'right');
+      const _fullKey = `${state.book}|${state.chapter}|${panes.map(p => `${p.kind}:${p.sourceId || ''}`).join(',')}|${isHoriz ? 'h' : 'v'}|${isAutoPaneSize() ? 'a' : 'm'}|${_curTheme}|${_curCode}|${_srcSig}|${_effPos}`;
       if ((!opts || !opts.force) && _lastSidePanelFullKey === _fullKey && wrapEl.querySelectorAll('.side-pane-card').length === panes.length) {
         updateEqualColumnLayout();
         const _sv = state.selectedVerse || _lastSideSyncVerse;
@@ -13593,12 +14091,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           posGroup.className = 'side-pos-group';
           posGroup.setAttribute('role', 'group');
           posGroup.setAttribute('aria-label', '보조 창 위치');
-          const curPos = (state.settings && state.settings.sidePanelPos) || 'auto';
-          const effectiveRight = curPos === 'right' || (curPos === 'auto' && !document.body.classList.contains('side-pos-bottom'));
+          const effectiveRight = _effPos === 'right';
           [['right', '옆', '오른쪽(옆)에 배치'], ['bottom', '아래', '아래쪽(밑)에 배치']].forEach(([val, lbl, tip]) => {
             const pb = document.createElement('button');
             pb.type = 'button';
-            pb.className = 'side-pos-btn' + (((val === 'right' && effectiveRight) || (val === 'bottom' && !effectiveRight)) ? ' active' : '');
+            const isAct = (val === 'right' && effectiveRight) || (val === 'bottom' && !effectiveRight);
+            pb.className = 'side-pos-btn' + (isAct ? ' active' : '');
+            pb.setAttribute('aria-pressed', isAct ? 'true' : 'false');
             pb.setAttribute('data-side-pos', val);
             pb.title = tip;
             pb.textContent = lbl;
@@ -14981,7 +15480,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       let memoTotal = 0;
 
       if (target === 'verse' || target === 'all') {
-        const docs = getValidSources('bdb');
+        const docs = getVisibleBdbSources();
         const targets = fileScope === 'all' ? docs : docs.filter(b => b.id === state.primaryDocId);
         for (const s of targets) {
           for (const [bId, bm] of s.data.entries()) {
@@ -15053,11 +15552,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     // ------------------------------------------------------------------
-    // Modals: Picker, Rename, Bookmarks, Note, Files
+    // Modals: Picker, Visibility, Rename, VerseRefPopup, Bookmarks, Note, Files
     // ------------------------------------------------------------------
     function openModal(id) {
       $(id).classList.remove('hidden');
       if (id === 'modalPicker') renderPicker();
+      if (id === 'modalVisibility') renderVisibilityModal();
       if (id === 'modalRename') renderRenameModal();
       if (id === 'modalBookmarks') { renderNotesStatusUI(); renderBookmarksModal(); }
       if (id === 'modalNotesFolder') renderNotesStatusUI();
@@ -15089,6 +15589,374 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
     }
 
+    function _getAllVisibilityEntries() {
+      const loaded = getValidSources('bdb');
+      const seen = new Set(loaded.map(s => s.name));
+      const entries = loaded.map(s => ({
+        name: s.name,
+        displayName: s.displayName || autoPrettyName(s.name, s.headerTitle || ''),
+        loaded: true,
+        src: s
+      }));
+      if (_pendingDeferredBdbKeys && _pendingDeferredBdbKeys.size) {
+        for (const k of _pendingDeferredBdbKeys) {
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          entries.push({
+            name: k,
+            displayName: autoPrettyName(k, ''),
+            loaded: false,
+            src: null
+          });
+        }
+      }
+      return entries;
+    }
+
+    function renderVisibilityModal(opts = {}) {
+      const box = $('visibilityList');
+      const summaryEl = $('visibilitySummary');
+      const filterInp = $('inputVisibilityFilter');
+      if (!box) return;
+      const savedScroll = opts && opts.preserveScroll ? box.scrollTop : 0;
+      const entries = _getAllVisibilityEntries();
+      const total = entries.length;
+      const visibleCount = entries.filter(e => !isTranslationHidden(e.name)).length;
+      if (summaryEl) {
+        const pendingCnt = entries.filter(e => !e.loaded).length;
+        summaryEl.textContent = pendingCnt > 0
+          ? `보임 ${visibleCount} / ${total} (후순위 대기 ${pendingCnt})`
+          : `보임 ${visibleCount} / ${total}`;
+      }
+      box.innerHTML = '';
+      if (!total) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">열린 번역본이 없어요.</div>';
+        return;
+      }
+      const q = (filterInp && filterInp.value ? filterInp.value : '').trim().toLowerCase();
+      const filtered = q
+        ? entries.filter(e => String(e.displayName || '').toLowerCase().includes(q) || String(e.name || '').toLowerCase().includes(q))
+        : entries;
+      if (!filtered.length) {
+        box.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">검색어와 맞는 번역본이 없어요.</div>';
+        return;
+      }
+      filtered.forEach(entry => {
+        const isHidden = isTranslationHidden(entry.name);
+        const row = document.createElement('label');
+        row.className = 'vis-row' + (isHidden ? ' is-hidden-item' : '');
+        row.setAttribute('data-vis-name', entry.name);
+
+        const main = document.createElement('span');
+        main.className = 'vis-row-main';
+
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = !isHidden;
+
+        const title = document.createElement('span');
+        title.className = 'vis-row-title';
+        title.textContent = entry.displayName;
+        title.title = entry.displayName;
+
+        main.append(chk, title);
+
+        const pill = document.createElement('span');
+        pill.className = 'vis-status-pill' + (!isHidden ? ' is-visible' : '');
+        pill.textContent = !isHidden ? '보임' : (entry.loaded ? '숨김 · 후순위' : '숨김 · 대기 중');
+
+        chk.addEventListener('change', async () => {
+          const wantVisible = chk.checked;
+          if (!wantVisible) {
+            const curVisCount = _getAllVisibilityEntries().filter(e => !isTranslationHidden(e.name)).length;
+            if (curVisCount <= 1) {
+              chk.checked = true;
+              showToast('최소 1개의 번역본은 보여야 해요.', 'error');
+              return;
+            }
+            if (!state.hiddenTranslations) state.hiddenTranslations = {};
+            state.hiddenTranslations[entry.name] = true;
+            saveHiddenTranslations();
+            ensureCompareSlots();
+            renderToolbar();
+            renderView();
+            saveSession();
+            renderVisibilityModal({ preserveScroll: true });
+          } else {
+            if (state.hiddenTranslations) delete state.hiddenTranslations[entry.name];
+            saveHiddenTranslations();
+            if (!entry.loaded) {
+              pill.textContent = '불러오는 중...';
+              chk.disabled = true;
+              await ensureDeferredKeyLoadedNow(entry.name);
+            }
+            ensureCompareSlots();
+            renderToolbar();
+            renderView();
+            saveSession();
+            renderVisibilityModal({ preserveScroll: true });
+            showToast(`'${entry.displayName}' 번역본을 다시 표시했어요.`, 'ok');
+          }
+        });
+
+        row.append(main, pill);
+        box.appendChild(row);
+      });
+      if (opts && opts.preserveScroll) box.scrollTop = savedScroll;
+    }
+
+    async function showAllHiddenTranslations() {
+      const entries = _getAllVisibilityEntries();
+      const pendingToLoad = entries.filter(e => !e.loaded).map(e => e.name);
+      state.hiddenTranslations = {};
+      saveHiddenTranslations();
+      if (pendingToLoad.length) {
+        showLoading('번역본 불러오는 중...', `${pendingToLoad.length}개 숨긴 번역본 여는 중...`);
+        try {
+          await ensureDeferredKeysLoadedNow(pendingToLoad);
+        } finally {
+          hideLoading();
+        }
+      }
+      ensureCompareSlots();
+      renderToolbar();
+      renderView();
+      saveSession();
+      renderVisibilityModal({ preserveScroll: true });
+      showToast('모든 번역본을 보이도록 바꿨어요.', 'ok');
+    }
+
+    let _verseRefPopupState = null;
+
+    function pickRefPopupDoc() {
+      const all = getValidSources('bdb');
+      if (!all.length) return null;
+      // Prefer pure 개역개정 (rank 0 in pickDefaultPrimaryDoc), else primary/first
+      const best = pickDefaultPrimaryDoc(all);
+      if (best && getSourceSortRank(best) === 0) return best;
+      const gae = all.find(d => {
+        const nm = String(d.displayName || d.name || '');
+        return nm.includes('개역개정') && !d.hasHanja && !/\bS\b|개역개정S|스트롱|원어/i.test(nm);
+      });
+      if (gae) return gae;
+      return all.find(d => d.id === state.primaryDocId) || best || all[0];
+    }
+
+    async function openVerseRefPopup(bookId, ch, vStart, vEnd) {
+      const bId = parseInt(bookId, 10);
+      const chapter = parseInt(ch, 10);
+      const vs = parseInt(vStart, 10);
+      let ve = parseInt(vEnd || vStart, 10);
+      const bObj = BOOK_MAP_BY_ID.get(bId);
+      if (!bObj || !Number.isFinite(chapter) || chapter < 1 || chapter > bObj.ch || !Number.isFinite(vs) || vs < 1) return;
+      if (!Number.isFinite(ve) || ve < vs) ve = vs;
+
+      // If 개역개정 was hidden and still pending deferred load, load it on demand first
+      let doc = pickRefPopupDoc();
+      if ((!doc || getSourceSortRank(doc) !== 0) && _pendingDeferredBdbKeys && _pendingDeferredBdbKeys.size) {
+        const candKey = Array.from(_pendingDeferredBdbKeys).find(k => /개역개정|nkrv|krv_?rev|gae/i.test(String(k)) && !/한자|hanja|strong|_s\b/i.test(String(k)));
+        if (candKey) {
+          await ensureDeferredKeyLoadedNow(candKey);
+          doc = pickRefPopupDoc();
+        }
+      }
+
+      _verseRefPopupState = {
+        bookId: bId,
+        ch: chapter,
+        vStart: vs,
+        vEnd: ve,
+        openMemoVerses: new Set()
+      };
+      renderVerseRefPopup();
+      openModal('modalVerseRefPopup');
+    }
+
+    function refreshVerseRefPopupIfOpen() {
+      const modal = $('modalVerseRefPopup');
+      if (!modal || modal.classList.contains('hidden') || !_verseRefPopupState) return;
+      renderVerseRefPopup({ preserveScroll: true });
+    }
+
+    function renderVerseRefPopup(opts = {}) {
+      if (!_verseRefPopupState) return;
+      const { bookId, ch, vStart, vEnd, openMemoVerses } = _verseRefPopupState;
+      const bObj = BOOK_MAP_BY_ID.get(bookId) || BOOKS[0];
+      const titleEl = $('modalVerseRefTitle');
+      const badgeEl = $('modalVerseRefDocBadge');
+      const bodyEl = $('modalVerseRefBody');
+      if (!bodyEl) return;
+
+      const savedScroll = opts && opts.preserveScroll ? bodyEl.scrollTop : 0;
+      const doc = pickRefPopupDoc();
+      const refText = vEnd > vStart ? `${bObj.name} ${ch}:${vStart}~${vEnd}` : `${bObj.name} ${ch}:${vStart}`;
+      if (titleEl) titleEl.textContent = refText;
+      if (badgeEl) badgeEl.textContent = doc ? (doc.displayName || '본문') : '본문 없음';
+
+      bodyEl.innerHTML = '';
+      if (!doc) {
+        bodyEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px 10px;">열린 본문 파일이 없어 구절을 표시할 수 없어요.</div>';
+        return;
+      }
+
+      const chMap = doc.data && doc.data.get(bookId)?.get(ch);
+      const slots = getEnabledHighlightSlots();
+      const copyLines = [];
+
+      for (let v = vStart; v <= vEnd; v++) {
+        const raw = chMap ? chMap.get(v) : '';
+        const bmKey = `${bookId}:${ch}:${v}`;
+        const bm = state.bookmarks[bmKey];
+        const memos = getVerseMemos(bm);
+        const hasVerseHl = !!(state.verseHighlights && state.verseHighlights[bmKey]);
+        const hasTextHl = Array.isArray(state.textHighlights) && state.textHighlights.some(h => h && h.book === bookId && h.chapter === ch && h.verse === v && h.sourceKey === getDocSourceKey(doc));
+
+        const block = document.createElement('div');
+        block.style.cssText = 'display:flex;flex-direction:column;gap:4px;';
+
+        const row = document.createElement('div');
+        row.className = 'ref-popup-verse';
+        row.setAttribute('data-verse-num', String(v));
+        applyVerseHighlightToEl(row, bmKey);
+
+        const vnum = document.createElement('span');
+        vnum.className = 'ref-popup-vnum';
+        vnum.textContent = String(v);
+
+        const vtxt = document.createElement('span');
+        vtxt.className = 'ref-popup-vtxt';
+        vtxt.setAttribute('data-hl-source-key', getDocSourceKey(doc));
+        if (raw) {
+          const formattedPlain = formatVerseText(raw);
+          copyLines.push(`${bObj.abbr} ${ch}:${v} ${formattedPlain}`);
+          vtxt.innerHTML = formatVerseRichHtml(raw);
+          if (isMostlyHebrewText(formattedPlain)) { vtxt.classList.add('he-rtl-body'); vtxt.setAttribute('dir', 'rtl'); }
+          applyTextHighlightsToContainer(vtxt, doc, bookId, ch, v);
+        } else {
+          vtxt.style.color = 'var(--text-muted)';
+          vtxt.textContent = '(해당 절 본문이 없어요)';
+        }
+
+        row.append(vnum, vtxt);
+        block.appendChild(row);
+
+        // Synced highlight & memo mini-bar per verse
+        const bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:0 2px 4px 24px;';
+
+        const hlGroup = document.createElement('div');
+        hlGroup.style.cssText = 'display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;';
+        slots.forEach(slot => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.title = (slot.label ? `${slot.label} ` : '') + '형광펜 (드래그 후 누르면 문구 형광펜, 아니면 절 형광펜)';
+          sw.setAttribute('aria-label', `${v}절 형광펜`);
+          sw.style.cssText = `width:18px;height:18px;border-radius:999px;border:1.5px solid var(--border-color);background:${slot.color};cursor:pointer;padding:0;`;
+          sw.addEventListener('mousedown', ev => ev.preventDefault());
+          sw.addEventListener('click', () => {
+            // Check if user selected text inside this popup verse text
+            const sel = window.getSelection ? window.getSelection() : null;
+            let didTextHl = false;
+            if (sel && !sel.isCollapsed && sel.rangeCount > 0) {
+              const range = sel.getRangeAt(0);
+              if (vtxt.contains(range.commonAncestorContainer)) {
+                const pickedText = String(sel.toString() || '').trim();
+                if (pickedText) {
+                  const rawPlain = formatVerseText(raw || '');
+                  const preRange = document.createRange();
+                  try {
+                    preRange.selectNodeContents(vtxt);
+                    preRange.setEnd(range.startContainer, range.startOffset);
+                    const startPos = preRange.toString().length;
+                    let occ = 0;
+                    let scan = 0;
+                    while (scan < startPos) {
+                      const prev = rawPlain.indexOf(pickedText, scan);
+                      if (prev === -1 || prev >= startPos) break;
+                      occ++;
+                      scan = prev + Math.max(1, pickedText.length);
+                    }
+                    if (typeof addTextHighlight === 'function') {
+                      addTextHighlight(doc, bookId, ch, v, pickedText, occ, slot);
+                      try { sel.removeAllRanges(); } catch (_) {}
+                      didTextHl = true;
+                    }
+                  } catch (_) {}
+                }
+              }
+            }
+            if (!didTextHl) {
+              setVerseHighlight(bookId, ch, v, slot);
+            }
+            renderVerseRefPopup({ preserveScroll: true });
+          });
+          hlGroup.appendChild(sw);
+        });
+
+        if (hasVerseHl || hasTextHl) {
+          const clrBtn = document.createElement('button');
+          clrBtn.type = 'button';
+          clrBtn.className = 'btn btn-ghost btn-xs';
+          clrBtn.textContent = '지우기';
+          clrBtn.title = '이 절 형광펜 지우기';
+          clrBtn.addEventListener('click', () => {
+            if (hasVerseHl) removeVerseHighlight(bookId, ch, v);
+            if (hasTextHl && typeof removeTextHighlightsByIds === 'function') {
+              const ids = (state.textHighlights || [])
+                .filter(h => h && h.book === bookId && h.chapter === ch && h.verse === v && h.sourceKey === getDocSourceKey(doc))
+                .map(h => h.id);
+              if (ids.length) removeTextHighlightsByIds(ids);
+            }
+            renderVerseRefPopup({ preserveScroll: true });
+          });
+          hlGroup.appendChild(clrBtn);
+        }
+
+        const memoBtn = document.createElement('button');
+        memoBtn.type = 'button';
+        memoBtn.className = 'btn btn-soft btn-xs';
+        const isMemoOpen = memos.length > 0 || openMemoVerses.has(bmKey);
+        memoBtn.textContent = memos.length > 0 ? `📝 메모 ${memos.length}` : '📝 메모 쓰기';
+        memoBtn.addEventListener('click', () => {
+          if (openMemoVerses.has(bmKey) && memos.length === 0) {
+            openMemoVerses.delete(bmKey);
+            const es = state.editingMemoIds.get(bmKey);
+            if (es) { es.delete(NEW_MEMO_ID); if (!es.size) state.editingMemoIds.delete(bmKey); }
+          } else {
+            openMemoVerses.add(bmKey);
+            if (memos.length === 0) getEditingMemoSet(bmKey).add(NEW_MEMO_ID);
+          }
+          renderVerseRefPopup({ preserveScroll: true });
+          const popEd = bodyEl.querySelector(`.note-inline-editor[data-note-key="${bmKey}"]`);
+          if (popEd) setTimeout(() => { try { popEd.focus(); } catch (_) {} }, 20);
+        });
+
+        bar.append(hlGroup, memoBtn);
+        block.appendChild(bar);
+
+        if (isMemoOpen) {
+          const noteWrap = document.createElement('div');
+          noteWrap.style.cssText = 'padding-left:18px;margin-bottom:4px;';
+          const noteBox = buildInlineNoteBox(bObj, bookId, ch, v);
+          // Override close button inside popup so it collapses in popup cleanly
+          const closeNoteBtn = noteBox.querySelector('[data-note-close]');
+          if (closeNoteBtn) {
+            closeNoteBtn.addEventListener('click', () => {
+              openMemoVerses.delete(bmKey);
+              setTimeout(() => renderVerseRefPopup({ preserveScroll: true }), 0);
+            });
+          }
+          noteWrap.appendChild(noteBox);
+          block.appendChild(noteWrap);
+        }
+
+        bodyEl.appendChild(block);
+      }
+
+      bodyEl.setAttribute('data-copy-text', copyLines.join('\n'));
+      if (opts && opts.preserveScroll) bodyEl.scrollTop = savedScroll;
+    }
+
     function renderRenameModal() {
       const box = $('renameList'); box.innerHTML = '';
       const valid = state.sources.filter(s => s.status === 'ok');
@@ -15098,7 +15966,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         row.style.cssText = 'display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;';
         const orig = document.createElement('div');
         orig.style.cssText = 'font-size:var(--ui-sm);color:var(--text-muted);';
-        orig.textContent = `파일: ${src.name}`;
+        orig.textContent = `파일: ${src.name}` + (src.kind === 'bdb' && isTranslationHidden(src) ? ' (숨김)' : '');
         const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;gap:6px;';
         const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'ctrl-input flex-1 min-w-0'; inp.value = src.displayName;
         const btn = document.createElement('button'); btn.className = 'btn btn-primary btn-sm'; btn.textContent = '저장';
@@ -16619,7 +17487,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (viewHtml) {
           const body = document.createElement('div');
           body.className = 'note-inline-body';
-          body.innerHTML = viewHtml;
+          body.innerHTML = typeof linkifyCommentaryRefs === 'function' ? linkifyCommentaryRefs(viewHtml) : viewHtml;
           hydrateNoteImages(body, { interactive: true });
           card.appendChild(body);
         }
@@ -16696,7 +17564,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const box = document.createElement('div');
       box.className = 'note-inline-box' + (isEditingAny ? ' is-edit' : ' is-view');
       box.setAttribute('data-note-box', key);
-      box.addEventListener('click', ev => ev.stopPropagation());
+      box.addEventListener('click', ev => {
+        const refBtn = (ev.target && typeof ev.target.closest === 'function') ? ev.target.closest('.cdb-ref-link') : null;
+        if (refBtn && typeof openVerseRefPopup === 'function') {
+          ev.stopPropagation();
+          openVerseRefPopup(refBtn.getAttribute('data-ref-book'), refBtn.getAttribute('data-ref-ch'), refBtn.getAttribute('data-ref-vs'), refBtn.getAttribute('data-ref-ve'));
+          return;
+        }
+        ev.stopPropagation();
+      });
       box.addEventListener('contextmenu', ev => ev.stopPropagation());
 
       // Header
@@ -17257,6 +18133,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (typeof renderSidePanel === 'function') renderSidePanel();
           return;
         }
+        const refBtn = (e.target && typeof e.target.closest === 'function') ? e.target.closest('.cdb-ref-link') : null;
+        if (refBtn && typeof openVerseRefPopup === 'function') {
+          e.stopPropagation();
+          openVerseRefPopup(
+            refBtn.getAttribute('data-ref-book'),
+            refBtn.getAttribute('data-ref-ch'),
+            refBtn.getAttribute('data-ref-vs'),
+            refBtn.getAttribute('data-ref-ve')
+          );
+          return;
+        }
         const sc = (e.target && typeof e.target.closest === 'function') ? e.target.closest('.strong-code') : null;
         if (sc) {
           const code = normalizeStrongCode(sc.textContent || '');
@@ -17421,6 +18308,30 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       $('btnMenuPickFolder').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); pickFolderSmart(); });
       const _btnMenuZip = $('btnMenuPickZip'); if (_btnMenuZip) _btnMenuZip.addEventListener('click', () => { $('moreMenu').classList.add('hidden'); $('inputZip').value = ''; $('inputZip').click(); });
+      const _btnMenuVis = $('btnMenuVisibility');
+      if (_btnMenuVis) _btnMenuVis.addEventListener('click', () => {
+        $('moreMenu').classList.add('hidden');
+        const fi = $('inputVisibilityFilter');
+        if (fi) fi.value = '';
+        openModal('modalVisibility');
+      });
+      const _inpVisFilter = $('inputVisibilityFilter');
+      if (_inpVisFilter) _inpVisFilter.addEventListener('input', () => renderVisibilityModal());
+      const _btnVisAll = $('btnVisibilityShowAll');
+      if (_btnVisAll) _btnVisAll.addEventListener('click', () => showAllHiddenTranslations());
+      const _btnRefJump = $('btnVerseRefJump');
+      if (_btnRefJump) _btnRefJump.addEventListener('click', () => {
+        if (!_verseRefPopupState) return;
+        const { bookId, ch, vStart } = _verseRefPopupState;
+        closeModal('modalVerseRefPopup');
+        navigateTo(bookId, ch, vStart);
+      });
+      const _btnRefCopy = $('btnVerseRefCopy');
+      if (_btnRefCopy) _btnRefCopy.addEventListener('click', () => {
+        const bodyEl = $('modalVerseRefBody');
+        const txt = bodyEl ? (bodyEl.getAttribute('data-copy-text') || '') : '';
+        if (txt) copyText(txt, '구절을 복사했어요.');
+      });
       $('btnMenuRename').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); openModal('modalRename'); });
       $('btnMenuSidePanel').addEventListener('click', () => { $('moreMenu').classList.add('hidden'); state.sidePanelOpen = !state.sidePanelOpen; renderToolbar(); renderSidePanel(); saveSession(); });
       $('btnMenuBookmarks').addEventListener('click', () => {
@@ -17747,8 +18658,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       });
       $('selectCols').addEventListener('change', e => {
         const n = +e.target.value;
-        const docs = getValidSources('bdb');
-        if (n > 1 && docs.length < 2) { showToast('2개 이상 보려면 파일을 더 불러와 주세요.'); e.target.value = '1'; return; }
+        const docs = getVisibleBdbSources();
+        if (n > 1 && docs.length < 2) {
+          showToast(getValidSources('bdb').length >= 2 ? '보이는 번역본이 2개 이상 있어야 해요. 번역본 보이기 · 숨기기에서 켜 주세요.' : '2개 이상 보려면 파일을 더 불러와 주세요.');
+          e.target.value = '1';
+          return;
+        }
         state.compareCount = n;
         ensureCompareSlots();
         rebalanceManualSizesForCurrentCounts('main');
@@ -17893,6 +18808,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       initLayoutPresetsUI();
       initFavoritesRecentUI();
+      const _btnHelpTop = $('btnOpenHelpTop');
+      if (_btnHelpTop) {
+        _btnHelpTop.addEventListener('click', () => {
+          const m = $('moreMenu');
+          if (m) m.classList.add('hidden');
+          openModal('modalHelp');
+        });
+      }
       const _btnHelp = $('btnMenuHelp');
       if (_btnHelp) {
         _btnHelp.addEventListener('click', () => {
@@ -17928,10 +18851,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (_btnTbCfgReset) {
         _btnTbCfgReset.addEventListener('click', () => {
           state.settings.toolbarLayout = resetToolbarLayoutObj();
+          state.settings.toolbarOrder = [];
           saveSettings();
           applyToolbarLayout();
           renderToolbarConfigModal();
-          showToast('툴바 · 더보기 배치를 기본값으로 되돌렸어요.');
+          showToast('툴바 · 더보기 배치와 순서를 기본값으로 되돌렸어요.');
         });
       }
       const _btnSideSplit = $('btnSideSplit');
@@ -18124,7 +19048,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalRename', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalVisibility', 'modalRename', 'modalVerseRefPopup', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
