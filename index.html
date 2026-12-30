@@ -4266,7 +4266,7 @@
     }
     .print-modal-grid {
       display: grid;
-      grid-template-columns: minmax(290px, 345px) 1fr;
+      grid-template-columns: minmax(305px, 362px) 1fr;
       gap: 14px;
       flex: 1;
       min-height: 0;
@@ -4290,7 +4290,7 @@
       gap: 7px;
     }
     .print-sec-title {
-      font-size: var(--ui-sm);
+      font-size: calc(var(--ui-sm) + 1pt);
       font-weight: 800;
       color: var(--text-primary);
       display: flex;
@@ -4302,14 +4302,14 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 148px;
+      max-height: 152px;
       overflow-y: auto;
     }
     .print-doc-item {
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: var(--ui-sm);
+      font-size: calc(var(--ui-sm) + 1pt);
       color: var(--text-primary);
       padding: 4px 6px;
       border-radius: 6px;
@@ -4329,7 +4329,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: var(--ui-sm);
+      font-size: calc(var(--ui-sm) + 1pt);
       color: var(--text-secondary);
     }
     .print-row label {
@@ -4357,7 +4357,7 @@
       border-radius: 6px;
       background: var(--bg-surface);
       color: var(--text-primary);
-      font-size: var(--ui-sm);
+      font-size: calc(var(--ui-sm) + 1pt);
       text-align: center;
     }
     .print-select {
@@ -4366,8 +4366,8 @@
       border-radius: 6px;
       background: var(--bg-surface);
       color: var(--text-primary);
-      font-size: var(--ui-sm);
-      max-width: 180px;
+      font-size: calc(var(--ui-sm) + 1pt);
+      max-width: 185px;
     }
     .print-range-wrap {
       display: flex;
@@ -4382,7 +4382,7 @@
       cursor: pointer;
     }
     .print-range-val {
-      min-width: 44px;
+      min-width: 46px;
       text-align: right;
       font-weight: 700;
       color: var(--text-primary);
@@ -4405,7 +4405,7 @@
       padding: 7px 11px;
       border-bottom: 1px solid var(--border);
       background: var(--bg-surface);
-      font-size: var(--ui-sm);
+      font-size: calc(var(--ui-sm) + 1pt);
       color: var(--text-secondary);
       flex-wrap: wrap;
     }
@@ -5446,7 +5446,7 @@
         <section class="help-panel" data-help-panel="notes">
           <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유 · 인쇄</h3>
           <ul class="help-list">
-            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
+            <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며, 키보드 <span class="help-kbd">Ctrl+1</span> ~ <span class="help-kbd">Ctrl+0</span>(1~9번·10번은 0, 설정해 켜 둔 개수만큼 동작)으로 선택 절이나 드래그 문구에 바로 칠하거나 같은 색을 다시 눌러 해제할 수 있습니다. <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
             <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜뿐 아니라 <strong>커스텀 색상 · 화면 프리셋 · 글꼴 · 툴바 · 인쇄 설정</strong>도 같은 폴더에 함께 자동 저장·동기화되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 메모·형광펜 외의 설정은 폴더를 지정하지 않아도 별도 안내 없이 이 기기에 저장됩니다.</li>
             <li><strong>인쇄 · 내보내기</strong>: <span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> 또는 <span class="help-kbd">더보기 → 인쇄 · 내보내기</span>에서 번역본, 절 범위, 형광펜·메모 포함 여부, 본문 글꼴 연동, 글자 크기·줄간격·폭·여백·단 구성을 미리보기로 맞춘 뒤 <strong>프린터 인쇄 · PDF · PNG 이미지 · Word(.docx) · 한글(.hwpx)</strong>으로 저장할 수 있습니다.</li>
@@ -5474,6 +5474,7 @@
             <li><span class="help-kbd">Ctrl+F</span> / <span class="help-kbd">Cmd+F</span> / <span class="help-kbd">Ctrl+K</span> : 찾기 열기</li>
             <li><span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> : 인쇄 · 내보내기 열기 (프린터·PDF·PNG·Word·한글)</li>
             <li><span class="help-kbd">Ctrl+M</span> (Mac: <span class="help-kbd">Control+M</span>) : 선택 절 메모 열기</li>
+            <li><span class="help-kbd">Ctrl+1</span> ~ <span class="help-kbd">Ctrl+0</span> : 형광펜 적용 · 해제 (설정한 개수만큼 1~9·10번 순서 적용, 10번은 <span class="help-kbd">0</span>)</li>
             <li><span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span> : 형광펜 실행 취소 / 복원</li>
             <li><span class="help-kbd">ESC</span> : 열려 있는 팝업·메뉴 닫기</li>
           </ul>
@@ -7815,6 +7816,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const cfg = normalizeHighlightConfig(state.highlightConfig);
       state.highlightConfig = cfg;
 
+      const enabledSlotIndexMap = new Map();
+      let _enIdx = 0;
+      cfg.forEach(s => { if (s.enabled) enabledSlotIndexMap.set(String(s.id), _enIdx++); });
+
       cfg.forEach((slot, idx) => {
         const card = document.createElement('div');
         card.className = 'hl-slot-card' + (slot.enabled ? '' : ' is-disabled');
@@ -7842,7 +7847,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           renderView();
         });
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = `형광펜 ${slot.id}`;
+        const enOrder = enabledSlotIndexMap.has(String(slot.id)) ? enabledSlotIndexMap.get(String(slot.id)) : -1;
+        const kbdKey = enOrder >= 0 && enOrder < 10 ? (enOrder === 9 ? '0' : String(enOrder + 1)) : '';
+        titleSpan.textContent = kbdKey ? `형광펜 ${slot.id} (Ctrl+${kbdKey})` : `형광펜 ${slot.id}`;
         toggleLbl.appendChild(chk);
         toggleLbl.appendChild(titleSpan);
 
@@ -12577,16 +12584,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (enabledSlots.length > 0 && (!hlOnly || hasDragSelection)) {
           const hlRow = document.createElement('div');
           hlRow.className = 'ctx-hl-row';
-          enabledSlots.forEach(slot => {
+          enabledSlots.forEach((slot, slotIdx) => {
             const chip = document.createElement('button');
             chip.type = 'button';
             const isCurrent = clickedTextHl
               ? String(clickedTextHl.colorId) === String(slot.id)
               : (!hasDragSelection && curHl && String(curHl.colorId) === String(slot.id));
             const customLabel = (slot.label || '').trim();
+            const shortcutKey = slotIdx < 10 ? (slotIdx === 9 ? '0' : String(slotIdx + 1)) : '';
             chip.className = 'ctx-hl-chip' + (isCurrent ? ' is-current' : '') + (customLabel ? '' : ' is-swatch-only');
             chip.setAttribute('role', 'menuitem');
             chip.setAttribute('aria-label', customLabel || `형광펜 ${slot.id}`);
+            if (shortcutKey) chip.title = `${customLabel || `형광펜 ${slot.id}`} (Ctrl+${shortcutKey})`;
             const dot = document.createElement('span');
             dot.className = 'ctx-hl-dot';
             dot.style.background = slot.color;
@@ -21360,6 +21369,97 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       if (typeof bindPrintModalEvents === 'function') bindPrintModalEvents();
 
+      const getHighlightShortcutSlotIdx = ev => {
+        const code = String(ev.code || '');
+        if (/^Digit[1-9]$/.test(code)) return parseInt(code.slice(5), 10) - 1;
+        if (code === 'Digit0') return 9;
+        if (code.startsWith('Numpad')) return -1;
+        const k = String(ev.key || '');
+        if (/^[1-9]$/.test(k)) return parseInt(k, 10) - 1;
+        if (k === '0') return 9;
+        return -1;
+      };
+
+      const triggerHighlightShortcut = (slot, isRefPopupOpen = false) => {
+        if (!slot || state.view !== 'reader') return false;
+        closeVerseContextMenu();
+        _rightClickSelSnap = null;
+        _dismissedSelKey = '';
+        const syncPopup = () => {
+          if (typeof refreshVerseRefPopupIfOpen === 'function') refreshVerseRefPopupIfOpen();
+        };
+
+        const snap = snapshotActiveVerseSelection();
+        if (snap && snap.text) {
+          let doc = null;
+          if (snap.isRefPopup) {
+            doc = typeof pickRefPopupDoc === 'function' ? pickRefPopupDoc() : null;
+          } else {
+            const docId = snap.colEl && typeof snap.colEl.getAttribute === 'function' ? snap.colEl.getAttribute('data-doc-id') : '';
+            if (docId) doc = (state.sources || []).find(s => s && s.id === docId) || null;
+            if (!doc) {
+              const vis = getVisibleBdbSources();
+              const activeDocs = state.compareCount > 1
+                ? state.compareIds.slice(0, state.compareCount).map(id => vis.find(d => d.id === id)).filter(Boolean)
+                : [vis.find(d => d.id === state.primaryDocId) || vis[0]];
+              doc = activeDocs[snap.colIdx] || activeDocs[0] || vis[0] || null;
+            }
+          }
+          if (doc) {
+            const crossSegs = captureCrossVerseSelectionSegments(snap.colEl, snap.range);
+            if (crossSegs.length > 0) {
+              ensureNotesFolderReadyOrPrompt(() => {
+                addTextHighlightBatch(doc, crossSegs, slot);
+                try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+                syncPopup();
+              });
+              return true;
+            }
+            const startEl = snap.range.startContainer && snap.range.startContainer.nodeType === 1
+              ? snap.range.startContainer
+              : snap.range.startContainer?.parentElement;
+            const verseWrap = startEl && typeof startEl.closest === 'function'
+              ? startEl.closest('.verse-line, .byverse-row, .ref-popup-verse, [data-verse-num]')
+              : null;
+            const verseBodyEl = verseWrap && typeof verseWrap.querySelector === 'function'
+              ? (verseWrap.querySelector('.verse-text') || verseWrap.querySelector('.byverse-text'))
+              : null;
+            const selInfo = verseBodyEl ? captureSelectionHighlightInfo(verseBodyEl, snap.range) : null;
+            if (selInfo) {
+              const targetV = snap.startVerse > 0 ? snap.startVerse : getShortcutMemoVerse();
+              ensureNotesFolderReadyOrPrompt(() => {
+                addTextHighlight(doc, snap.book, snap.chapter, targetV, selInfo.text, selInfo.occurrence, slot, verseBodyEl);
+                try { window.getSelection()?.removeAllRanges(); } catch (_) {}
+                syncPopup();
+              });
+              return true;
+            }
+          }
+        }
+
+        let targetBook = state.book;
+        let targetChapter = state.chapter;
+        let targetVerse = getShortcutMemoVerse();
+        if (isRefPopupOpen && _verseRefPopupState) {
+          targetBook = _verseRefPopupState.bookId;
+          targetChapter = _verseRefPopupState.ch;
+          targetVerse = _verseRefPopupState.vStart;
+        }
+        if (!targetVerse || targetVerse < 1) return false;
+        const key = `${targetBook}:${targetChapter}:${targetVerse}`;
+        const curHl = state.verseHighlights ? state.verseHighlights[key] : null;
+        if (curHl && String(curHl.colorId) === String(slot.id)) {
+          removeVerseHighlight(targetBook, targetChapter, targetVerse);
+          syncPopup();
+        } else {
+          ensureNotesFolderReadyOrPrompt(() => {
+            setVerseHighlight(targetBook, targetChapter, targetVerse, slot);
+            syncPopup();
+          });
+        }
+        return true;
+      };
+
       window.addEventListener('keydown', e => {
         if (e.isComposing || e.keyCode === 229) return;
         const target = e.target;
@@ -21378,7 +21478,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           e.preventDefault(); triggerMemoShortcut(); return;
         }
         const typingDeep = typing || (target && typeof target.closest === 'function' && !!target.closest('input, textarea, select, [contenteditable="true"]'));
-        const modalOpenNow = !!document.querySelector('.modal-backdrop:not(.hidden)');
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+        const modalOpenNow = openModals.length > 0;
+        const refPopupOnly = openModals.length === 1 && openModals[0].id === 'modalVerseRefPopup';
+        if (e.ctrlKey && !e.metaKey && modNoAltShift && !typingDeep && state.view === 'reader' && (!modalOpenNow || refPopupOnly)) {
+          const hlSlotIdx = getHighlightShortcutSlotIdx(e);
+          if (hlSlotIdx >= 0) {
+            const enabledSlots = getEnabledHighlightSlots();
+            if (hlSlotIdx < enabledSlots.length) {
+              e.preventDefault();
+              triggerHighlightShortcut(enabledSlots[hlSlotIdx], refPopupOnly);
+              return;
+            }
+          }
+        }
         if (!typingDeep && !modalOpenNow && state.view === 'reader' && (e.ctrlKey || e.metaKey) && !e.altKey && keyLower === 'z') {
           if (e.shiftKey) {
             if (redoHighlight()) { e.preventDefault(); return; }
