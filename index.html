@@ -4255,7 +4255,370 @@
       .verse-line { padding-left: 0; text-indent: 0; }
       .note-badge-btn { margin: 0 3px 1px 0; padding: 1px 4px; }
     }
+
+    /* Print & Export Modal + Print Sheet (v140) */
+    .print-modal-box {
+      max-width: min(96vw, 1080px);
+      width: 100%;
+      max-height: min(92vh, 860px);
+      display: flex;
+      flex-direction: column;
+    }
+    .print-modal-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 345px) 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      padding: 12px 16px;
+    }
+    .print-ctrl-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .print-sec {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: var(--bg-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .print-sec-title {
+      font-size: var(--ui-sm);
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .print-doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 148px;
+      overflow-y: auto;
+    }
+    .print-doc-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--ui-sm);
+      color: var(--text-primary);
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .print-doc-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .print-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--ui-sm);
+      color: var(--text-secondary);
+    }
+    .print-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    .print-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .print-inline-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .print-num-input {
+      width: 64px;
+      padding: 4px 7px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: var(--ui-sm);
+      text-align: center;
+    }
+    .print-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: var(--ui-sm);
+      max-width: 180px;
+    }
+    .print-range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+    .print-range-wrap input[type="range"] {
+      width: 108px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .print-range-val {
+      min-width: 44px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .print-preview-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--bg-soft) 75%, var(--border) 25%);
+      overflow: hidden;
+    }
+    .print-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: var(--ui-sm);
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+    .print-preview-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .print-paper-preview {
+      background: #ffffff;
+      color: #18181b;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+      border: 1px solid #d4d4d8;
+      border-radius: 3px;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 680px;
+      min-height: 440px;
+      overflow-wrap: break-word;
+      word-break: keep-all;
+    }
+    .print-sheet-doc {
+      color: #18181b;
+      background: #ffffff;
+      margin: 0 auto;
+    }
+    .print-sheet-header {
+      border-bottom: 1.5px solid #27272a;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .print-sheet-title {
+      font-size: 1.45em;
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 3px 0;
+    }
+    .print-sheet-meta {
+      font-size: 0.84em;
+      color: #52525b;
+    }
+    .print-sheet-sec-title {
+      font-size: 1.12em;
+      font-weight: 800;
+      color: #1f2937;
+      border-bottom: 1px solid #d4d4d8;
+      padding-bottom: 4px;
+      margin: 14px 0 8px 0;
+    }
+    .print-sheet-sec-title:first-child {
+      margin-top: 0;
+    }
+    .print-sheet-cols-2 {
+      column-count: 2;
+      column-gap: 22px;
+      column-rule: 1px solid #e4e4e7;
+    }
+    .print-verse-block {
+      margin-bottom: 0.48em;
+      padding: 2px 4px;
+      border-radius: 4px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .print-verse-num {
+      margin-right: 5px;
+      color: #1d4ed8;
+    }
+    .print-verse-num.is-bold {
+      font-weight: 800;
+    }
+    .print-ver-tag {
+      display: inline-block;
+      font-size: 0.78em;
+      font-weight: 700;
+      color: #3f3f46;
+      background: #f4f4f5;
+      border: 1px solid #e4e4e7;
+      border-radius: 4px;
+      padding: 0 5px;
+      margin-right: 5px;
+      vertical-align: baseline;
+    }
+    .print-hl-mark {
+      border-radius: 3px;
+      padding: 0 1px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-memo-box {
+      margin: 5px 0 6px 14px;
+      padding: 6px 9px;
+      border-left: 3px solid #2563eb;
+      background: #f8fafc;
+      border-radius: 0 5px 5px 0;
+      font-size: 0.9em;
+      color: #27272a;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-memo-title {
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 2px;
+    }
+    .print-memo-body {
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+    .print-memo-imgs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .print-memo-imgs img {
+      max-width: 180px;
+      max-height: 140px;
+      border-radius: 4px;
+      border: 1px solid #d4d4d8;
+      object-fit: contain;
+    }
+    .print-cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .print-cmp-table th,
+    .print-cmp-table td {
+      border: 1px solid #d4d4d8;
+      padding: 5px 7px;
+      vertical-align: top;
+      text-align: left;
+      overflow-wrap: break-word;
+      word-break: keep-all;
+    }
+    .print-cmp-table th {
+      background: #f4f4f5;
+      font-weight: 700;
+      color: #18181b;
+      font-size: 0.9em;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-cmp-table td.print-cmp-vnum {
+      width: 34px;
+      text-align: center;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #fafafa;
+    }
+    .print-cmp-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .print-foot-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .print-export-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #printRenderSheet {
+      display: none;
+    }
+    @media (max-width: 860px) {
+      .print-modal-grid {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .print-ctrl-col {
+        overflow-y: visible;
+        padding-right: 0;
+      }
+      .print-preview-col {
+        min-height: 280px;
+      }
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      body > *:not(#printRenderSheet) {
+        display: none !important;
+      }
+      #printRenderSheet {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
+  <style id="dynamicPrintPageStyle"></style>
 </head>
 <body>
   <div class="app-shell">
@@ -4398,6 +4761,7 @@
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
               <button type="button" id="btnMenuFavoritesRecent" class="menu-item">🕘 최근 기록</button>
               <button type="button" id="btnMenuLayoutPresets" class="menu-item">🎨 화면 프리셋</button>
+              <button type="button" id="btnMenuPrint" class="menu-item">🖨️ 인쇄 · 내보내기</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
               <button type="button" id="btnMenuToolbarConfig" class="menu-item">🎛️ 툴바 · 더보기 설정</button>
               <button type="button" id="btnMenuHelp" class="menu-item hidden">❓ 도움말 (사용 방법)</button>
@@ -5080,11 +5444,12 @@
         </section>
 
         <section class="help-panel" data-help-panel="notes">
-          <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유</h3>
+          <h3 class="help-sec-title">형광펜 · 메모 · 폴더 연동 · 공유 · 인쇄</h3>
           <ul class="help-list">
             <li><strong>형광펜</strong>: 절 우클릭(또는 길게 누르기)으로 절 전체를 칠하거나, 본문 문구를 드래그하면 형광펜·복사 메뉴가 바로 열립니다. 10가지 색상을 직접 바꿀 수 있으며 <span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span>로 실행 취소·복원됩니다.</li>
             <li><strong>메모 & 이미지</strong>: <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)으로 선택 절 메모를 열고 이미지를 첨부할 수 있습니다.</li>
-            <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜이 자동 저장되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 폴더를 연결하지 않아도 이 기기 안에서 임시로 사용할 수 있습니다.</li>
+            <li><strong>메모 폴더 자동 연동</strong>: 원드라이브 등 폴더를 연결하면 메모·형광펜뿐 아니라 <strong>커스텀 색상 · 화면 프리셋 · 글꼴 · 툴바 · 인쇄 설정</strong>도 같은 폴더에 함께 자동 저장·동기화되며, 다른 기기에서 바뀐 내용도 약 <strong>8초</strong> 간격(및 창 복귀 시 즉시)으로 자동 반영됩니다. 메모·형광펜 외의 설정은 폴더를 지정하지 않아도 별도 안내 없이 이 기기에 저장됩니다.</li>
+            <li><strong>인쇄 · 내보내기</strong>: <span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> 또는 <span class="help-kbd">더보기 → 인쇄 · 내보내기</span>에서 번역본, 절 범위, 형광펜·메모 포함 여부, 본문 글꼴 연동, 글자 크기·줄간격·폭·여백·단 구성을 미리보기로 맞춘 뒤 <strong>프린터 인쇄 · PDF · PNG 이미지 · Word(.docx) · 한글(.hwpx)</strong>으로 저장할 수 있습니다.</li>
             <li><strong>공유 & 휴지통</strong>: <span class="help-kbd">.zip</span>으로 메모와 첨부 이미지를 내보내기·가져오기할 수 있으며, 삭제한 메모는 휴지통에 <strong>30일</strong> 동안 보관된 뒤 정리됩니다.</li>
           </ul>
           <div class="help-tip">기기 변경이나 앱 삭제 전에는 메모 폴더가 연결되어 있는지 확인하거나 <span class="help-kbd">.zip</span> 내보내기로 백업해 주세요.</div>
@@ -5095,7 +5460,7 @@
           <ul class="help-list">
             <li><strong>테마</strong>: <strong>라이트</strong>, <strong>다크</strong>, <strong>따뜻한</strong>, <strong>세이지</strong>, <strong>슬레이트</strong>, <strong>포레스트</strong>, <strong>에스프레소</strong>, <strong>커스텀</strong> 8종 테마를 선택할 수 있으며, 번역본 창 1~6번마다 개별 배경/글자색을 지정할 수 있습니다.</li>
             <li><strong>글씨 크기 · 줄간격 · 굵기</strong>: 상단 <span class="help-kbd">가-</span> / <span class="help-kbd">가+</span>, <span class="help-kbd">B</span>(볼드), 줄간격 버튼으로 읽기 편하게 조절합니다.</li>
-            <li><strong>본문 글꼴 변경</strong>: Chrome/Edge에서는 PC에 설치된 글꼴 선택을 지원하며, Safari 등 일부 브라우저에서는 기본 제공 글꼴 프리셋으로 동작합니다.</li>
+            <li><strong>본문 글꼴 변경</strong>: Chrome/Edge에서는 PC에 설치된 글꼴 선택을 지원하며, Safari 등 일부 브라우저에서는 기본 제공 글꼴 프리셋으로 동작합니다. 설정한 글꼴은 인쇄·내보내기에도 그대로 연동됩니다.</li>
             <li><strong>툴바 · 더보기 설정</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 쓰는 버튼만 상단 툴바에 올리고 나머지는 더보기 안으로 정리할 수 있습니다.</li>
           </ul>
         </section>
@@ -5107,6 +5472,7 @@
             <li><span class="help-kbd">←</span> / <span class="help-kbd">→</span> : 이전 장 / 다음 장 이동</li>
             <li><span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> : 최근 본 구절 뒤로 / 앞으로 이동</li>
             <li><span class="help-kbd">Ctrl+F</span> / <span class="help-kbd">Cmd+F</span> / <span class="help-kbd">Ctrl+K</span> : 찾기 열기</li>
+            <li><span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> : 인쇄 · 내보내기 열기 (프린터·PDF·PNG·Word·한글)</li>
             <li><span class="help-kbd">Ctrl+M</span> (Mac: <span class="help-kbd">Control+M</span>) : 선택 절 메모 열기</li>
             <li><span class="help-kbd">Ctrl+Z</span> / <span class="help-kbd">Ctrl+Shift+Z</span> : 형광펜 실행 취소 / 복원</li>
             <li><span class="help-kbd">ESC</span> : 열려 있는 팝업·메뉴 닫기</li>
@@ -5188,6 +5554,162 @@
     </div>
   </div>
 
+  <div id="modalPrint" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalPrintTitle">
+    <div class="modal print-modal-box">
+      <div class="modal-head">
+        <div id="modalPrintTitle" class="modal-title">🖨️ 인쇄 · 내보내기</div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalPrint" aria-label="닫기">✕</button>
+      </div>
+      <div class="print-modal-grid">
+        <div class="print-ctrl-col">
+          <div class="print-sec">
+            <div class="print-sec-title">
+              <span>번역본 선택</span>
+              <span style="display:flex;gap:4px;">
+                <button type="button" id="btnPrintDocsCurrent" class="btn btn-ghost btn-xs">현재 창</button>
+                <button type="button" id="btnPrintDocsAll" class="btn btn-ghost btn-xs">전체</button>
+              </span>
+            </div>
+            <div id="printDocList" class="print-doc-list"></div>
+          </div>
+
+          <div class="print-sec">
+            <div class="print-sec-title">
+              <span>범위 · 포함 항목</span>
+              <span id="printChapterBadge" style="font-weight:600;color:var(--text-muted);"></span>
+            </div>
+            <div class="print-row">
+              <span>출력 범위</span>
+              <select id="selectPrintRangeMode" class="print-select">
+                <option value="chapter">현재 장 전체</option>
+                <option value="custom">절 범위 지정</option>
+              </select>
+            </div>
+            <div id="printVerseRangeRow" class="print-row hidden">
+              <span>절 범위</span>
+              <div class="print-inline-inputs">
+                <input id="inputPrintStartVerse" type="number" min="1" max="999" value="1" class="print-num-input" aria-label="시작 절" />
+                <span>~</span>
+                <input id="inputPrintEndVerse" type="number" min="1" max="999" value="999" class="print-num-input" aria-label="끝 절" />
+                <span>절</span>
+              </div>
+            </div>
+            <div class="print-row">
+              <label><input id="chkPrintHighlights" type="checkbox" checked /> 형광펜 함께 표시</label>
+            </div>
+            <div class="print-row">
+              <label><input id="chkPrintMemos" type="checkbox" checked /> 메모 함께 표시</label>
+            </div>
+            <div class="print-row">
+              <label><input id="chkPrintHeader" type="checkbox" checked /> 권 · 장 제목 머리글</label>
+              <label><input id="chkPrintBoldVnum" type="checkbox" checked /> 절 번호 굵게</label>
+            </div>
+          </div>
+
+          <div class="print-sec">
+            <div class="print-sec-title"><span>글꼴 · 크기 · 줄간격</span></div>
+            <div class="print-row">
+              <label><input id="chkPrintUseAppFont" type="checkbox" checked /> 현재 본문 글꼴 연동</label>
+            </div>
+            <div class="print-row">
+              <span>적용 글꼴</span>
+              <span id="printActiveFontLabel" class="truncate" style="max-width:170px;font-weight:700;color:var(--text-primary);">기본</span>
+            </div>
+            <div id="printCustomFontRow" class="print-row hidden">
+              <span>인쇄 글꼴</span>
+              <select id="selectPrintFontPreset" class="print-select"></select>
+            </div>
+            <div class="print-row">
+              <span>글자 크기</span>
+              <div class="print-range-wrap">
+                <input id="rangePrintFontSize" type="range" min="8" max="20" step="0.5" value="11" />
+                <span id="valPrintFontSize" class="print-range-val">11pt</span>
+              </div>
+            </div>
+            <div class="print-row">
+              <span>줄간격</span>
+              <div class="print-range-wrap">
+                <input id="rangePrintLineHeight" type="range" min="1.2" max="2.4" step="0.05" value="1.65" />
+                <span id="valPrintLineHeight" class="print-range-val">1.65</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="print-sec">
+            <div class="print-sec-title">
+              <span>용지 · 배치 · 폭 · 여백</span>
+              <button type="button" id="btnPrintResetOpts" class="btn btn-ghost btn-xs">기본값</button>
+            </div>
+            <div class="print-row">
+              <span>번역본 배치</span>
+              <select id="selectPrintLayout" class="print-select">
+                <option value="byverse">절별 묶어 보기</option>
+                <option value="columns">나란히 열 비교 (표)</option>
+                <option value="sequential">번역본별 순서대로</option>
+              </select>
+            </div>
+            <div class="print-row">
+              <span>단 구성</span>
+              <select id="selectPrintColumns" class="print-select">
+                <option value="1">1단</option>
+                <option value="2">2단 (신문제판)</option>
+              </select>
+            </div>
+            <div class="print-row">
+              <span>용지 · 방향</span>
+              <div class="print-inline-inputs">
+                <select id="selectPrintPaperSize" class="print-select" style="max-width:92px;">
+                  <option value="A4">A4</option>
+                  <option value="B5">B5</option>
+                  <option value="Letter">Letter</option>
+                </select>
+                <select id="selectPrintOrientation" class="print-select" style="max-width:78px;">
+                  <option value="portrait">세로</option>
+                  <option value="landscape">가로</option>
+                </select>
+              </div>
+            </div>
+            <div class="print-row">
+              <span>여백</span>
+              <div class="print-range-wrap">
+                <input id="rangePrintMargin" type="range" min="8" max="32" step="1" value="16" />
+                <span id="valPrintMargin" class="print-range-val">16mm</span>
+              </div>
+            </div>
+            <div class="print-row">
+              <span>본문 폭</span>
+              <div class="print-range-wrap">
+                <input id="rangePrintWidth" type="range" min="60" max="100" step="5" value="100" />
+                <span id="valPrintWidth" class="print-range-val">100%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="print-preview-col">
+          <div class="print-preview-bar">
+            <span id="printPreviewSummary" style="font-weight:700;color:var(--text-primary);">미리보기</span>
+            <span id="printPreviewPaperInfo">A4 세로 · 여백 16mm · 폭 100%</span>
+          </div>
+          <div class="print-preview-stage">
+            <div id="printPaperPreview" class="print-paper-preview"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot print-foot-actions">
+        <div class="print-export-btns">
+          <button type="button" id="btnPrintExecute" class="btn btn-primary btn-sm">🖨️ 프린터 인쇄</button>
+          <button type="button" id="btnExportPdf" class="btn btn-soft btn-sm">📄 PDF 저장</button>
+          <button type="button" id="btnExportPng" class="btn btn-soft btn-sm">🖼️ PNG 저장</button>
+          <button type="button" id="btnExportDocx" class="btn btn-soft btn-sm">📝 Word (.docx)</button>
+          <button type="button" id="btnExportHwpx" class="btn btn-soft btn-sm">📄 한글 (.hwpx)</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="modalPrint">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printRenderSheet" aria-hidden="true"></div>
   <div id="verseContextMenu" class="ctx-menu hidden" role="menu"></div>
   <script>
   (function () {
@@ -5545,6 +6067,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       { id: '1', enabled: true, color: '#6ee755', label: '' }
     ];
     const NOTES_FILE_NAME = 'b-viewer-notes.json';
+    const SETTINGS_FILE_NAME = 'b-viewer-settings.json';
     const NOTES_DIR_HANDLE_KEY = 'notesDir';
     const NOTES_IDB_BACKUP_KEY = 'notesBackup';
     const STORAGE_KEY_SESSION = 'b_viewer_session_v1';
@@ -5552,8 +6075,33 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     const STORAGE_KEY_HIDDEN_TRANSLATIONS = 'b_viewer_hidden_translations_v1';
     const STORAGE_KEY_RECENT_HISTORY = 'b_viewer_recent_history_v1';
     const STORAGE_KEY_LAYOUT_PRESETS = 'b_viewer_layout_presets_v1';
+    const STORAGE_KEY_PRINT_SETTINGS = 'b_viewer_print_settings_v1';
+    const STORAGE_KEY_SETTINGS_UPDATED_AT = 'b_viewer_settings_updated_at_v1';
+    const DEFAULT_PRINT_SETTINGS = {
+      rangeMode: 'chapter',
+      startVerse: 1,
+      endVerse: 999,
+      layout: 'byverse',
+      columns: 1,
+      includeHighlights: true,
+      includeMemos: true,
+      includeHeader: true,
+      boldVerseNum: true,
+      useAppFont: true,
+      fontPreset: 'default',
+      fontSizePt: 11,
+      lineHeight: 1.65,
+      paperSize: 'A4',
+      orientation: 'portrait',
+      marginMm: 16,
+      contentWidthPct: 100
+    };
     const LAYOUT_PRESET_SLOTS = 5;
     let _layoutPresets = [null, null, null, null, null];
+    let _settingsWriteChain = Promise.resolve();
+    let _settingsSaveTimer = null;
+    let _settingsLocalUpdatedAt = '';
+    let _suppressSettingsFolderSync = false;
     const NAV_HISTORY_MAX = 40;
     let _navHistory = [];
     let _navHistoryIndex = -1;
@@ -5617,6 +6165,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       openNotePaneIdx: new Map(),
       customNames: {},
       hiddenTranslations: {},
+      printSettings: { ...DEFAULT_PRINT_SETTINGS },
       savedSession: null,
       recentSearches: [],
       searchFilterBook: 0,
@@ -5813,6 +6362,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
       } catch (_) {}
       try {
+        const rps = localStorage.getItem(STORAGE_KEY_PRINT_SETTINGS);
+        if (rps) state.printSettings = normalizePrintSettings(JSON.parse(rps));
+      } catch (_) {}
+      try {
+        const rsu = localStorage.getItem(STORAGE_KEY_SETTINGS_UPDATED_AT);
+        if (rsu) _settingsLocalUpdatedAt = String(rsu);
+      } catch (_) {}
+      try {
         const rse = localStorage.getItem(STORAGE_KEY_SESSION);
         if (rse) {
           const p = JSON.parse(rse);
@@ -5825,7 +6382,50 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       applySettings();
     }
 
-    function saveSettings() { try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {} }
+    function normalizePrintSettings(raw) {
+      const base = { ...DEFAULT_PRINT_SETTINGS };
+      if (!raw || typeof raw !== 'object') return base;
+      if (raw.rangeMode === 'chapter' || raw.rangeMode === 'custom') base.rangeMode = raw.rangeMode;
+      const sv = parseInt(raw.startVerse, 10);
+      if (Number.isFinite(sv) && sv >= 1 && sv <= 999) base.startVerse = sv;
+      const ev = parseInt(raw.endVerse, 10);
+      if (Number.isFinite(ev) && ev >= 1 && ev <= 999) base.endVerse = ev;
+      if (['byverse', 'columns', 'sequential'].includes(raw.layout)) base.layout = raw.layout;
+      base.columns = Number(raw.columns) === 2 ? 2 : 1;
+      if (typeof raw.includeHighlights === 'boolean') base.includeHighlights = raw.includeHighlights;
+      if (typeof raw.includeMemos === 'boolean') base.includeMemos = raw.includeMemos;
+      if (typeof raw.includeHeader === 'boolean') base.includeHeader = raw.includeHeader;
+      if (typeof raw.boldVerseNum === 'boolean') base.boldVerseNum = raw.boldVerseNum;
+      if (typeof raw.useAppFont === 'boolean') base.useAppFont = raw.useAppFont;
+      if (typeof raw.fontPreset === 'string' && raw.fontPreset.trim()) base.fontPreset = raw.fontPreset.trim();
+      const fs = Number(raw.fontSizePt);
+      if (Number.isFinite(fs) && fs >= 8 && fs <= 22) base.fontSizePt = Math.round(fs * 2) / 2;
+      const lh = Number(raw.lineHeight);
+      if (Number.isFinite(lh) && lh >= 1.2 && lh <= 2.4) base.lineHeight = Math.round(lh * 100) / 100;
+      if (['A4', 'B5', 'Letter'].includes(raw.paperSize)) base.paperSize = raw.paperSize;
+      if (raw.orientation === 'portrait' || raw.orientation === 'landscape') base.orientation = raw.orientation;
+      const mg = Number(raw.marginMm);
+      if (Number.isFinite(mg) && mg >= 8 && mg <= 35) base.marginMm = Math.round(mg);
+      const cw = Number(raw.contentWidthPct);
+      if (Number.isFinite(cw) && cw >= 60 && cw <= 100) base.contentWidthPct = Math.round(cw);
+      return base;
+    }
+
+    function getPrintSettings() {
+      state.printSettings = normalizePrintSettings(state.printSettings);
+      return state.printSettings;
+    }
+
+    function savePrintSettings() {
+      const norm = getPrintSettings();
+      try { localStorage.setItem(STORAGE_KEY_PRINT_SETTINGS, JSON.stringify(norm)); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
+    }
+
+    function saveSettings() {
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
+    }
     const BODY_FONT_PRESETS = {
       'default': '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif',
       'noto-sans': '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
@@ -8123,6 +8723,270 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return p;
     }
 
+    function markLocalSettingsUpdated(iso = '') {
+      _settingsLocalUpdatedAt = (typeof iso === 'string' && iso) ? iso : new Date().toISOString();
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS_UPDATED_AT, _settingsLocalUpdatedAt); } catch (_) {}
+      return _settingsLocalUpdatedAt;
+    }
+
+    function buildAppSettingsFolderPayload() {
+      const updatedAt = _settingsLocalUpdatedAt || new Date().toISOString();
+      const cloneJson = (v, fb) => {
+        try { return v == null ? fb : JSON.parse(JSON.stringify(v)); } catch (_) { return fb; }
+      };
+      return {
+        format: 'b-viewer-settings',
+        version: 1,
+        updatedAt,
+        settings: cloneJson(state.settings, {}),
+        customThemeColors: cloneJson(typeof getCustomThemeColors === 'function' ? getCustomThemeColors() : (state.customThemeColors || {}), {}),
+        layoutPresets: cloneJson(_layoutPresets, [null, null, null, null, null]),
+        customNames: cloneJson(state.customNames, {}),
+        hiddenTranslations: cloneJson(state.hiddenTranslations || {}, {}),
+        printSettings: cloneJson(getPrintSettings(), { ...DEFAULT_PRINT_SETTINGS })
+      };
+    }
+
+    function applyAppSettingsFolderPayload(raw, { render = true } = {}) {
+      if (!raw || typeof raw !== 'object') return false;
+      _suppressSettingsFolderSync = true;
+      try {
+        if (raw.settings && typeof raw.settings === 'object') {
+          const p = raw.settings;
+          const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
+          if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
+          if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
+          if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
+          if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
+          if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
+          if (typeof p.showHighlights === 'boolean') state.settings.showHighlights = p.showHighlights;
+          if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
+          if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
+          if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
+          if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
+            const cleanTb = {};
+            for (const [k, v] of Object.entries(p.toolbarLayout)) {
+              if (v === 'toolbar' || v === 'more') cleanTb[k] = v;
+            }
+            state.settings.toolbarLayout = cleanTb;
+          }
+          if (Array.isArray(p.toolbarOrder)) {
+            state.settings.toolbarOrder = p.toolbarOrder.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim());
+          }
+          if (p.lastCompareSlots && typeof p.lastCompareSlots === 'object') {
+            const cleanSlots = {};
+            for (const [k, v] of Object.entries(p.lastCompareSlots)) {
+              const idx = parseInt(k, 10);
+              if (Number.isFinite(idx) && idx >= 0 && idx < MAX_COMPARE_PANES && typeof v === 'string' && v.trim()) {
+                cleanSlots[String(idx)] = v;
+              }
+            }
+            state.settings.lastCompareSlots = cleanSlots;
+          }
+          if (p.sidePanelPrefs && typeof p.sidePanelPrefs === 'object') {
+            const sp = p.sidePanelPrefs;
+            const cur = state.settings.sidePanelPrefs || (state.settings.sidePanelPrefs = {});
+            if (sp.tab1 === 'cdb' || sp.tab1 === 'sdb') cur.tab1 = sp.tab1;
+            if (sp.tab2 === 'cdb' || sp.tab2 === 'sdb') cur.tab2 = sp.tab2;
+            if (typeof sp.split === 'boolean') cur.split = sp.split;
+            if (sp.splitDir === 'vertical' || sp.splitDir === 'horizontal') cur.splitDir = sp.splitDir;
+            if (typeof sp.scrollSync === 'boolean') cur.scrollSync = sp.scrollSync;
+            if (typeof sp.lastCdb1 === 'string') cur.lastCdb1 = sp.lastCdb1;
+            if (typeof sp.lastSdb1 === 'string') cur.lastSdb1 = sp.lastSdb1;
+            if (typeof sp.lastCdb2 === 'string') cur.lastCdb2 = sp.lastCdb2;
+            if (typeof sp.lastSdb2 === 'string') cur.lastSdb2 = sp.lastSdb2;
+            if (Array.isArray(sp.panes)) cur.panes = sp.panes;
+            if (sp.lastByKind && typeof sp.lastByKind === 'object') cur.lastByKind = { ...sp.lastByKind };
+            if (typeof sp.activeStrongCode === 'string') cur.activeStrongCode = sp.activeStrongCode;
+          }
+          if (typeof p.autoPaneSize === 'boolean') state.settings.autoPaneSize = p.autoPaneSize;
+          if (p.manualSizes && typeof p.manualSizes === 'object') {
+            const m = p.manualSizes;
+            const normArr = (arr, len) => {
+              const out = [];
+              for (let i = 0; i < len; i++) {
+                const v = Array.isArray(arr) ? Number(arr[i]) : NaN;
+                out.push(Number.isFinite(v) && v > 0 ? v : 1);
+              }
+              return out;
+            };
+            state.settings.manualSizes = {
+              sideWidthPct: Number.isFinite(Number(m.sideWidthPct)) ? Math.max(15, Math.min(85, Number(m.sideWidthPct))) : 50,
+              sideHeightPct: Number.isFinite(Number(m.sideHeightPct)) ? Math.max(15, Math.min(80, Number(m.sideHeightPct))) : 42,
+              gridTopRowPct: Number.isFinite(Number(m.gridTopRowPct)) ? Math.max(15, Math.min(85, Number(m.gridTopRowPct))) : 50,
+              gridColPct: Number.isFinite(Number(m.gridColPct)) ? Math.max(15, Math.min(85, Number(m.gridColPct))) : 50,
+              gridCol3Ratios: normArr(m.gridCol3Ratios, 3),
+              sidePaneRatios: normArr(m.sidePaneRatios, MAX_SIDE_PANES),
+              sidePaneVRatios: normArr(m.sidePaneVRatios, MAX_SIDE_PANES),
+              mainColRatios: normArr(m.mainColRatios, MAX_COMPARE_PANES),
+              mainRowRatios: normArr(m.mainRowRatios, MAX_COMPARE_PANES)
+            };
+          }
+          try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(state.settings)); } catch (_) {}
+        }
+
+        if (raw.customThemeColors && typeof raw.customThemeColors === 'object') {
+          const cp = raw.customThemeColors;
+          const ok = {};
+          for (const k of ['bg', 'surface', 'text', 'muted', 'border', 'accent']) {
+            if (/^#[0-9a-fA-F]{6}$/.test(String(cp[k] || ''))) ok[k] = cp[k].toLowerCase();
+          }
+          if (cp.panes && typeof cp.panes === 'object') {
+            const cleanPanes = {};
+            for (const n of ['1', '2', '3', '4', '5', '6']) {
+              const pv = cp.panes[n];
+              if (pv && typeof pv === 'object') {
+                const item = {};
+                if (/^#[0-9a-fA-F]{6}$/.test(String(pv.bg || ''))) item.bg = pv.bg.toLowerCase();
+                if (/^#[0-9a-fA-F]{6}$/.test(String(pv.text || ''))) item.text = pv.text.toLowerCase();
+                if (item.bg || item.text) cleanPanes[n] = item;
+              }
+            }
+            if (Object.keys(cleanPanes).length) ok.panes = cleanPanes;
+          }
+          state.customThemeColors = { ...THEME_PRESETS.light, ...ok };
+          try { localStorage.setItem(STORAGE_KEY_CUSTOM_THEME, JSON.stringify(state.customThemeColors)); } catch (_) {}
+        }
+
+        if (Array.isArray(raw.layoutPresets)) {
+          _layoutPresets = Array.from({ length: LAYOUT_PRESET_SLOTS }, (_, i) => raw.layoutPresets[i] || null);
+          try { localStorage.setItem(STORAGE_KEY_LAYOUT_PRESETS, JSON.stringify(_layoutPresets)); } catch (_) {}
+        }
+
+        if (raw.customNames && typeof raw.customNames === 'object') {
+          const cleanNames = {};
+          for (const [k, v] of Object.entries(raw.customNames)) {
+            if (k && typeof v === 'string' && v.trim()) cleanNames[k] = v.trim();
+          }
+          state.customNames = cleanNames;
+          try { localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(state.customNames)); } catch (_) {}
+          if (Array.isArray(state.sources)) {
+            state.sources.forEach(s => {
+              if (!s) return;
+              s.displayName = state.customNames[s.name] || autoPrettyName(s.name, s.headerTitle || '');
+            });
+          }
+        }
+
+        if (raw.hiddenTranslations && typeof raw.hiddenTranslations === 'object') {
+          const cleanHt = {};
+          for (const [k, v] of Object.entries(raw.hiddenTranslations)) {
+            if (k && v) cleanHt[k] = true;
+          }
+          state.hiddenTranslations = cleanHt;
+          try { localStorage.setItem(STORAGE_KEY_HIDDEN_TRANSLATIONS, JSON.stringify(state.hiddenTranslations)); } catch (_) {}
+        }
+
+        if (raw.printSettings && typeof raw.printSettings === 'object') {
+          state.printSettings = normalizePrintSettings(raw.printSettings);
+          try { localStorage.setItem(STORAGE_KEY_PRINT_SETTINGS, JSON.stringify(state.printSettings)); } catch (_) {}
+        }
+
+        if (typeof raw.updatedAt === 'string' && raw.updatedAt) {
+          markLocalSettingsUpdated(raw.updatedAt);
+        }
+
+        if (typeof applySettings === 'function') applySettings();
+        if (render && state.view === 'reader') {
+          if (typeof renderView === 'function') renderView();
+          if ($('modalLayoutPresets') && !$('modalLayoutPresets').classList.contains('hidden') && typeof renderLayoutPresetsModal === 'function') renderLayoutPresetsModal();
+          if ($('modalToolbarConfig') && !$('modalToolbarConfig').classList.contains('hidden') && typeof renderToolbarConfigModal === 'function') renderToolbarConfigModal();
+          if ($('modalVisibility') && !$('modalVisibility').classList.contains('hidden') && typeof renderVisibilityModal === 'function') renderVisibilityModal({ preserveScroll: true });
+          if ($('modalRename') && !$('modalRename').classList.contains('hidden') && typeof renderRenameModal === 'function') renderRenameModal();
+          if ($('modalPrint') && !$('modalPrint').classList.contains('hidden') && typeof renderPrintPreview === 'function') renderPrintPreview();
+        }
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        _suppressSettingsFolderSync = false;
+      }
+    }
+
+    async function readSettingsFileFromDir(handle) {
+      try {
+        const fh = await handle.getFileHandle(SETTINGS_FILE_NAME, { create: false });
+        const file = await fh.getFile();
+        const text = await file.text();
+        if (!text.trim()) return { exists: true, data: null, error: null };
+        const parsed = JSON.parse(text);
+        return { exists: true, data: parsed, error: null };
+      } catch (err) {
+        if (err && (err.name === 'NotFoundError' || err.name === 'TypeMismatchError')) {
+          return { exists: false, data: null, error: null };
+        }
+        return { exists: false, data: null, error: err };
+      }
+    }
+
+    async function writeSettingsFileToDir(handle) {
+      const payload = buildAppSettingsFolderPayload();
+      const jsonText = JSON.stringify(payload, null, 2);
+      const run = async () => {
+        const fh = await handle.getFileHandle(SETTINGS_FILE_NAME, { create: true });
+        const writable = await fh.createWritable();
+        await writable.write(jsonText);
+        await writable.close();
+        return payload.updatedAt;
+      };
+      const p = _settingsWriteChain.then(run, run);
+      _settingsWriteChain = p.catch(() => {});
+      return p;
+    }
+
+    async function flushSettingsFileSave() {
+      if (_settingsSaveTimer) { clearTimeout(_settingsSaveTimer); _settingsSaveTimer = null; }
+      if (_suppressSettingsFolderSync) return false;
+      // Silent save only when a notes folder is already connected & granted (never prompt for non-memo/highlight actions)
+      if (!state.notesDirHandle || !isNotesFsSupported() || state.notesPermission !== 'granted') return false;
+      const perm = await queryNotesPermission(state.notesDirHandle, false);
+      if (perm !== 'granted') return false;
+      try {
+        await writeSettingsFileToDir(state.notesDirHandle);
+        if (typeof _readSettingsFileSignature === 'function') {
+          const sig = await _readSettingsFileSignature(state.notesDirHandle).catch(() => '');
+          if (sig) _lastSettingsFileSig = sig;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function scheduleSettingsFileSave(delayMs = 600) {
+      if (_suppressSettingsFolderSync) return;
+      markLocalSettingsUpdated();
+      // Never ask user to pick/connect a folder for non-memo/highlight settings
+      if (!state.notesDirHandle || !isNotesFsSupported() || state.notesPermission !== 'granted') return;
+      if (_settingsSaveTimer) clearTimeout(_settingsSaveTimer);
+      _settingsSaveTimer = setTimeout(() => { flushSettingsFileSave(); }, delayMs);
+    }
+
+    async function syncSettingsWithDirHandle(handle, { announce = false } = {}) {
+      if (!handle || typeof handle.getFileHandle !== 'function') return false;
+      const readRes = await readSettingsFileFromDir(handle);
+      if (readRes.error) return false;
+      if (readRes.exists && readRes.data && typeof readRes.data === 'object') {
+        const remoteTs = parseNoteTime(readRes.data.updatedAt);
+        const localTs = parseNoteTime(_settingsLocalUpdatedAt);
+        if (remoteTs > localTs || (!localTs && remoteTs > 0)) {
+          applyAppSettingsFolderPayload(readRes.data, { render: true });
+          if (announce) showToast('폴더의 화면 · 커스텀 · 프리셋 설정을 불러왔어요.', 'ok');
+        } else if (localTs > remoteTs) {
+          await writeSettingsFileToDir(handle);
+        }
+      } else if (!readRes.exists) {
+        await writeSettingsFileToDir(handle);
+      }
+      try {
+        if (typeof _readSettingsFileSignature === 'function') {
+          const sig = await _readSettingsFileSignature(handle).catch(() => '');
+          if (sig) _lastSettingsFileSig = sig;
+        }
+      } catch (_) {}
+      return true;
+    }
+
     function formatShortTime(iso) {
       if (!iso) return '';
       const d = new Date(iso);
@@ -8175,7 +9039,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return {
         dot: 'ok',
         shortText: `폴더 연결됨 (${name}) · 저장됨${t ? ' ' + t : ''}`,
-        detailText: `${name}/${NOTES_FILE_NAME}에 변경 즉시 자동 저장됩니다.`
+        detailText: `${name}/${NOTES_FILE_NAME}에 메모·형광펜이, ${SETTINGS_FILE_NAME}에 커스텀 색상·프리셋·글꼴·툴바 설정이 자동 저장됩니다.`
       };
     }
 
@@ -8222,7 +9086,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const modalActions = $('notesFolderModalActions');
       if (modalDesc && modalStatus && modalActions) {
         if (supported) {
-          modalDesc.textContent = `브라우저 데이터를 지워도 메모가 안전하게 남도록 별도 메모 폴더의 ${NOTES_FILE_NAME} 파일에 자동 저장할 수 있습니다. 기존 파일이 있는 폴더를 고르면 자동으로 불러와 최신 내용 기준으로 병합합니다.`;
+          modalDesc.textContent = `별도 메모 폴더를 지정하면 메모·형광펜(${NOTES_FILE_NAME})뿐만 아니라 커스텀 색상·화면 프리셋·글꼴·툴바·인쇄 설정(${SETTINGS_FILE_NAME})도 함께 자동 저장·동기화됩니다. (폴더를 지정하지 않아도 메모·형광펜 외의 설정은 별도 안내 없이 이 기기에 저장됩니다.)`;
         } else {
           modalDesc.textContent = `현재 브라우저(예: Safari·일부 태블릿)는 직접 폴더 저장을 지원하지 않습니다. 메모는 기기 내부 저장소(IndexedDB)에 자동 보관되며, 아래 버튼으로 언제든 메모 파일로 백업·복원할 수 있습니다.`;
         }
@@ -8419,6 +9283,9 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderNotesStatusUI();
         if (announce) showToast(`${NOTES_FILE_NAME} 파일을 새로 만들었어요.`, 'ok');
       }
+      try {
+        await syncSettingsWithDirHandle(handle, { announce: false });
+      } catch (_) {}
       return true;
     }
 
@@ -8608,8 +9475,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         renderNotesStatusUI();
       }
     }
-    function saveCustomNames() { try { localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(state.customNames)); } catch (_) {} }
-    function saveHiddenTranslations() { try { localStorage.setItem(STORAGE_KEY_HIDDEN_TRANSLATIONS, JSON.stringify(state.hiddenTranslations || {})); } catch (_) {} }
+    function saveCustomNames() {
+      try { localStorage.setItem(STORAGE_KEY_NAMES, JSON.stringify(state.customNames)); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
+    }
+    function saveHiddenTranslations() {
+      try { localStorage.setItem(STORAGE_KEY_HIDDEN_TRANSLATIONS, JSON.stringify(state.hiddenTranslations || {})); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
+    }
     function isTranslationHidden(nameOrSrc) {
       const k = typeof nameOrSrc === 'string' ? nameOrSrc : (nameOrSrc && nameOrSrc.name);
       return !!(k && state.hiddenTranslations && state.hiddenTranslations[k]);
@@ -8916,6 +9789,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
     function saveCustomThemeColors() {
       try { localStorage.setItem(STORAGE_KEY_CUSTOM_THEME, JSON.stringify(getCustomThemeColors())); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
     }
     function isDarkSurface() {
       if (state.settings.theme === 'dark' || state.settings.theme === 'forest' || state.settings.theme === 'espresso') return true;
@@ -13312,6 +14186,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       { id: 'sideDct', label: '사전', defaultLoc: 'more', quickLabel: '사전' },
       { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', quickLabel: '메모' },
       { id: 'layoutPresets', label: '화면 프리셋', defaultLoc: 'more', quickLabel: '프리셋' },
+      { id: 'print', label: '🖨️ 인쇄 · 내보내기', defaultLoc: 'more', quickLabel: '인쇄' },
       { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
       { id: 'showHighlights', label: '형광펜 보기', defaultLoc: 'more', quickLabel: '형광펜' },
       { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
@@ -13466,6 +14341,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               if (mm) mm.classList.add('hidden');
               if (typeof renderLayoutPresetsModal === 'function') renderLayoutPresetsModal();
               openModal('modalLayoutPresets');
+            } else if (item.id === 'print') {
+              const mm = $('moreMenu');
+              if (mm) mm.classList.add('hidden');
+              if (typeof openPrintModal === 'function') openPrintModal();
             } else if (item.id === 'alwaysNotes') {
               const chk = $('chkAlwaysShowNotes');
               if (chk) { chk.checked = !chk.checked; chk.dispatchEvent(new Event('change')); }
@@ -14614,6 +15493,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function _saveLayoutPresets() {
       try { localStorage.setItem(STORAGE_KEY_LAYOUT_PRESETS, JSON.stringify(_layoutPresets)); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
     }
 
     function _deepCloneJson(obj, fallback) {
@@ -15701,9 +16581,1391 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (id === 'modalBookmarks') { renderNotesStatusUI(); renderBookmarksModal(); }
       if (id === 'modalNotesFolder') renderNotesStatusUI();
       if (id === 'modalFiles') renderFilesModal();
+      if (id === 'modalPrint') renderPrintModal();
       if (id === 'modalSearch') { state.searchChapterHlMode = false; populateRangeDropdowns(); syncSearchTargetUI(); syncSearchModeUI(); renderSearchChapterHighlightBar(); renderRecentSearches(); setTimeout(() => $('inputSearchQuery').focus(), 40); }
     }
     function closeModal(id) { $(id).classList.add('hidden'); }
+
+    // ------------------------------------------------------------------
+    // Print & Export Suite (Printer, PDF, PNG, DOCX, HWPX) - v140
+    // ------------------------------------------------------------------
+    const PRINT_PAPER_MM = {
+      A4: { w: 210, h: 297 },
+      B5: { w: 182, h: 257 },
+      Letter: { w: 215.9, h: 279.4 }
+    };
+    let _printSelectedDocIds = [];
+    let _printModalBound = false;
+
+    function getPrintPaperMm(paperSize, orientation) {
+      const base = PRINT_PAPER_MM[paperSize] || PRINT_PAPER_MM.A4;
+      if (orientation === 'landscape') return { wMm: base.h, hMm: base.w };
+      return { wMm: base.w, hMm: base.h };
+    }
+
+    function escapeXmlText(str) {
+      return String(str ?? '')
+        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function hexToLightPrintTint(hex) {
+      const safe = normalizeHexColor(hex, '#fde047');
+      if (typeof mixHex === 'function') return mixHex('#ffffff', safe, 0.38);
+      return safe;
+    }
+
+    function extractPrimaryFontName(preset, customFont) {
+      const p = String(preset || 'default').trim();
+      if (p === 'custom') return sanitizeFontFamilyName(customFont) || '맑은 고딕';
+      if (p.startsWith('local:')) return sanitizeFontFamilyName(p.slice(6)) || '맑은 고딕';
+      const map = {
+        'default': '맑은 고딕',
+        'noto-sans': 'Noto Sans KR',
+        'noto-serif': 'Noto Serif KR',
+        'batang': '바탕',
+        'apple-sd-gothic-neo': 'Apple SD Gothic Neo',
+        'apple-myungjo': 'AppleMyungjo',
+        'apple-gothic': 'AppleGothic',
+        'gungseo-mac': '궁서',
+        'pc-myungjo': 'PCMyungjo',
+        'nanum-gothic': '나눔고딕',
+        'nanum-myeongjo': '나눔명조',
+        'kopub-world-batang': 'KoPubWorldBatang',
+        'kopub-world-dotum': 'KoPubWorldDotum'
+      };
+      return map[p] || '맑은 고딕';
+    }
+
+    function getActivePrintDocsPool() {
+      const vis = getVisibleBdbSources();
+      return vis.length ? vis : getValidSources('bdb');
+    }
+
+    function getCurrentOpenCompareDocs() {
+      const pool = getActivePrintDocsPool();
+      if (!pool.length) return [];
+      const active = state.compareCount > 1
+        ? state.compareIds.slice(0, state.compareCount).map(id => pool.find(d => d.id === id)).filter(Boolean)
+        : [pool.find(d => d.id === state.primaryDocId) || pool[0]];
+      const uniq = [];
+      const seen = new Set();
+      for (const d of active) {
+        if (d && !seen.has(d.id)) { seen.add(d.id); uniq.push(d); }
+      }
+      return uniq.length ? uniq : [pool[0]];
+    }
+
+    function buildVerseHighlightSegments(plainText, doc, book, chapter, verse, includeHighlights) {
+      const text = String(plainText || '');
+      if (!includeHighlights || !text) {
+        return { verseBgHex: '', segments: [{ text, bgHex: '' }] };
+      }
+      const key = `${book}:${chapter}:${verse}`;
+      const vhl = state.verseHighlights ? state.verseHighlights[key] : null;
+      const verseBgHex = vhl ? hexToLightPrintTint(getEffectiveVerseHighlightColor(vhl)) : '';
+      const srcKey = getDocSourceKey(doc);
+      const tItems = getTextHighlightsForVerse(srcKey, book, chapter, verse);
+      if (!tItems.length) {
+        return { verseBgHex, segments: [{ text, bgHex: '' }] };
+      }
+      const charColors = new Array(text.length).fill('');
+      for (const item of tItems) {
+        const pos = findNthIndex(text, item.text, item.occurrence || 0);
+        if (pos < 0) continue;
+        const tint = hexToLightPrintTint(getEffectiveVerseHighlightColor(item));
+        const end = Math.min(text.length, pos + item.text.length);
+        for (let i = pos; i < end; i++) charColors[i] = tint;
+      }
+      const segments = [];
+      let curStart = 0;
+      let curColor = charColors[0] || '';
+      for (let i = 1; i <= text.length; i++) {
+        const c = i < text.length ? (charColors[i] || '') : null;
+        if (c !== curColor) {
+          segments.push({ text: text.slice(curStart, i), bgHex: curColor });
+          curStart = i;
+          curColor = c;
+        }
+      }
+      return { verseBgHex, segments: segments.length ? segments : [{ text, bgHex: '' }] };
+    }
+
+    function collectPrintExportModel() {
+      const ps = getPrintSettings();
+      const pool = getActivePrintDocsPool();
+      const selectedDocs = _printSelectedDocIds
+        .map(id => pool.find(d => d.id === id))
+        .filter(Boolean);
+      const docs = selectedDocs.length ? selectedDocs : getCurrentOpenCompareDocs();
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const book = state.book;
+      const chapter = state.chapter;
+
+      const vSet = new Set();
+      docs.forEach(d => {
+        const cm = d.data && d.data.get(book) && d.data.get(book).get(chapter);
+        if (cm) for (const v of cm.keys()) vSet.add(v);
+      });
+      const allVerses = Array.from(vSet).sort((a, b) => a - b);
+      const maxVerse = allVerses.length ? allVerses[allVerses.length - 1] : 1;
+      let startV = 1;
+      let endV = maxVerse;
+      if (ps.rangeMode === 'custom') {
+        startV = Math.max(1, Math.min(maxVerse, parseInt(ps.startVerse, 10) || 1));
+        endV = Math.max(startV, Math.min(maxVerse, parseInt(ps.endVerse, 10) || maxVerse));
+      }
+      const verses = allVerses.filter(v => v >= startV && v <= endV);
+
+      const fontPreset = ps.useAppFont ? (state.settings.fontPreset || 'default') : (ps.fontPreset || 'default');
+      const customFont = ps.useAppFont ? (state.settings.customFont || '') : '';
+      const fontFamilyCss = resolveBodyFontFamily(fontPreset, customFont);
+      const fontDisplayLabel = getFontDisplayLabel(fontPreset, customFont);
+      const fontPrimaryName = extractPrimaryFontName(fontPreset, customFont);
+
+      const rows = verses.map(v => {
+        const bmKey = `${book}:${chapter}:${v}`;
+        const vhl = ps.includeHighlights && state.verseHighlights ? state.verseHighlights[bmKey] : null;
+        const verseBgHex = vhl ? hexToLightPrintTint(getEffectiveVerseHighlightColor(vhl)) : '';
+        const rawMemos = ps.includeMemos ? getVerseMemos(state.bookmarks[bmKey]) : [];
+        const memos = rawMemos.map(m => ({
+          id: m.id,
+          title: String(m.title || '').trim(),
+          text: String(m.note || noteHtmlToPlainText(m.noteHtml || '')).trim(),
+          noteHtml: String(m.noteHtml || '')
+        })).filter(m => m.title || m.text || m.noteHtml);
+
+        const cells = docs.map(doc => {
+          const raw = doc.data && doc.data.get(book) && doc.data.get(book).get(chapter)
+            ? (doc.data.get(book).get(chapter).get(v) || '')
+            : '';
+          const text = formatVerseText(raw);
+          const hl = buildVerseHighlightSegments(text, doc, book, chapter, v, ps.includeHighlights);
+          return {
+            docId: doc.id,
+            docName: doc.displayName || doc.name,
+            text,
+            verseBgHex: hl.verseBgHex,
+            segments: hl.segments
+          };
+        });
+        return { verse: v, verseBgHex, cells, memos };
+      });
+
+      const rangeText = (ps.rangeMode === 'custom' && verses.length && (startV > 1 || endV < maxVerse))
+        ? `${startV}~${endV}절`
+        : `전체 ${verses.length}절`;
+      const title = `${bObj.name} ${chapter}장` + (ps.rangeMode === 'custom' && (startV > 1 || endV < maxVerse) ? ` (${startV}~${endV}절)` : '');
+      const metaLine = `${docs.map(d => d.displayName || d.name).join(' · ')}  |  ${rangeText}`;
+      const paper = getPrintPaperMm(ps.paperSize, ps.orientation);
+
+      return {
+        bookObj: bObj,
+        book,
+        chapter,
+        maxVerse,
+        startVerse: startV,
+        endVerse: endV,
+        docs,
+        rows,
+        title,
+        metaLine,
+        fontPreset,
+        fontFamilyCss,
+        fontDisplayLabel,
+        fontPrimaryName,
+        paper,
+        opts: { ...ps }
+      };
+    }
+
+    function renderSegmentsToHtml(segments) {
+      return segments.map(seg => {
+        const safe = escapeHtml(seg.text || '');
+        if (!seg.bgHex) return safe;
+        return `<mark class="print-hl-mark" style="background:${seg.bgHex};">${safe}</mark>`;
+      }).join('');
+    }
+
+    function renderPrintMemosHtml(memos) {
+      if (!memos || !memos.length) return '';
+      return memos.map(m => {
+        const tHtml = m.title ? `<div class="print-memo-title">📝 ${escapeHtml(m.title)}</div>` : '';
+        const bodyHtml = m.noteHtml
+          ? `<div class="print-memo-body">${sanitizeNoteHtml(m.noteHtml)}</div>`
+          : (m.text ? `<div class="print-memo-body">${escapeHtml(m.text)}</div>` : '');
+        return `<div class="print-memo-box">${tHtml}${bodyHtml}</div>`;
+      }).join('');
+    }
+
+    function buildPrintSheetHtml(model, { forPreview = false } = {}) {
+      const { opts, docs, rows, title, metaLine, fontFamilyCss } = model;
+      const multiDoc = docs.length > 1;
+      const fontPt = opts.fontSizePt;
+      const widthPct = opts.contentWidthPct;
+      const use2Col = opts.columns === 2 && opts.layout !== 'columns';
+      const boldCls = opts.boldVerseNum ? ' is-bold' : '';
+
+      const headerHtml = opts.includeHeader
+        ? `<div class="print-sheet-header"><div class="print-sheet-title">${escapeHtml(title)}</div><div class="print-sheet-meta">${escapeHtml(metaLine)}</div></div>`
+        : '';
+
+      let bodyHtml = '';
+      if (!docs.length || !rows.length) {
+        bodyHtml = '<div style="padding:28px;text-align:center;color:#71717a;">선택한 번역본 또는 범위에 표시할 본문이 없습니다.</div>';
+      } else if (opts.layout === 'columns' && multiDoc) {
+        const ths = docs.map(d => `<th>${escapeHtml(d.displayName || d.name)}</th>`).join('');
+        const trs = rows.map(r => {
+          const rowBg = r.verseBgHex ? ` style="background:${r.verseBgHex};"` : '';
+          const tds = r.cells.map(c => `<td${rowBg}>${renderSegmentsToHtml(c.segments)}</td>`).join('');
+          let tr = `<tr><td class="print-cmp-vnum"${rowBg}>${r.verse}</td>${tds}</tr>`;
+          if (r.memos.length) {
+            tr += `<tr><td colspan="${docs.length + 1}" style="padding:4px 8px;background:#ffffff;">${renderPrintMemosHtml(r.memos)}</td></tr>`;
+          }
+          return tr;
+        }).join('');
+        bodyHtml = `<table class="print-cmp-table"><thead><tr><th style="width:34px;text-align:center;">절</th>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+      } else if (opts.layout === 'sequential' && multiDoc) {
+        const sections = docs.map((doc, dIdx) => {
+          const items = rows.map(r => {
+            const c = r.cells[dIdx];
+            const bgStyle = r.verseBgHex ? ` style="background:${r.verseBgHex};"` : '';
+            const memoPart = dIdx === 0 ? renderPrintMemosHtml(r.memos) : '';
+            return `<div class="print-verse-block"${bgStyle}><span class="print-verse-num${boldCls}">${r.verse}</span><span>${renderSegmentsToHtml(c.segments)}</span>${memoPart}</div>`;
+          }).join('');
+          return `<div class="print-sheet-sec-title">${escapeHtml(doc.displayName || doc.name)}</div><div class="${use2Col ? 'print-sheet-cols-2' : ''}">${items}</div>`;
+        }).join('');
+        bodyHtml = sections;
+      } else {
+        const items = rows.map(r => {
+          const bgStyle = r.verseBgHex ? ` style="background:${r.verseBgHex};"` : '';
+          const lines = r.cells.map((c, idx) => {
+            const tag = multiDoc ? `<span class="print-ver-tag">${escapeHtml(c.docName)}</span>` : '';
+            const vnum = idx === 0 ? `<span class="print-verse-num${boldCls}">${r.verse}</span>` : `<span class="print-verse-num" style="opacity:0.45;">·</span>`;
+            return `<div style="margin-bottom:${idx < r.cells.length - 1 ? '3px' : '0'};">${vnum}${tag}<span>${renderSegmentsToHtml(c.segments)}</span></div>`;
+          }).join('');
+          return `<div class="print-verse-block"${bgStyle}>${lines}${renderPrintMemosHtml(r.memos)}</div>`;
+        }).join('');
+        bodyHtml = `<div class="${use2Col ? 'print-sheet-cols-2' : ''}">${items}</div>`;
+      }
+
+      const scaleStyle = forPreview
+        ? `font-family:${fontFamilyCss};font-size:${fontPt}pt;line-height:${opts.lineHeight};width:${widthPct}%;`
+        : `font-family:${fontFamilyCss};font-size:${fontPt}pt;line-height:${opts.lineHeight};width:${widthPct}%;`;
+
+      return `<div class="print-sheet-doc" style="${scaleStyle}">${headerHtml}${bodyHtml}</div>`;
+    }
+
+    function populatePrintFontPresetSelect() {
+      const sel = $('selectPrintFontPreset');
+      if (!sel) return;
+      const curVal = getPrintSettings().fontPreset || 'default';
+      sel.innerHTML = '';
+      BASE_FONT_OPTIONS.filter(o => o.value !== 'custom').forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.value;
+        opt.textContent = o.label;
+        sel.appendChild(opt);
+      });
+      if (Array.from(sel.options).some(o => o.value === curVal)) sel.value = curVal;
+      else sel.value = 'default';
+    }
+
+    function syncPrintControlsFromState(model) {
+      const ps = getPrintSettings();
+      const chBadge = $('printChapterBadge');
+      if (chBadge && model) chBadge.textContent = `${model.bookObj.abbr} ${model.chapter}장 (1~${model.maxVerse}절)`;
+
+      const setVal = (id, v) => { const el = $(id); if (el) el.value = String(v); };
+      const setChk = (id, b) => { const el = $(id); if (el) el.checked = !!b; };
+      setVal('selectPrintRangeMode', ps.rangeMode);
+      setVal('inputPrintStartVerse', Math.min(ps.startVerse, model ? model.maxVerse : 999));
+      setVal('inputPrintEndVerse', Math.min(ps.endVerse, model ? model.maxVerse : 999));
+      const rangeRow = $('printVerseRangeRow');
+      if (rangeRow) rangeRow.classList.toggle('hidden', ps.rangeMode !== 'custom');
+
+      setChk('chkPrintHighlights', ps.includeHighlights);
+      setChk('chkPrintMemos', ps.includeMemos);
+      setChk('chkPrintHeader', ps.includeHeader);
+      setChk('chkPrintBoldVnum', ps.boldVerseNum);
+      setChk('chkPrintUseAppFont', ps.useAppFont);
+
+      const fontRow = $('printCustomFontRow');
+      if (fontRow) fontRow.classList.toggle('hidden', !!ps.useAppFont);
+      const fontLbl = $('printActiveFontLabel');
+      if (fontLbl && model) fontLbl.textContent = model.fontDisplayLabel;
+
+      setVal('rangePrintFontSize', ps.fontSizePt);
+      if ($('valPrintFontSize')) $('valPrintFontSize').textContent = `${ps.fontSizePt}pt`;
+      setVal('rangePrintLineHeight', ps.lineHeight);
+      if ($('valPrintLineHeight')) $('valPrintLineHeight').textContent = Number(ps.lineHeight).toFixed(2);
+      setVal('selectPrintLayout', ps.layout);
+      setVal('selectPrintColumns', ps.columns);
+      const colSel = $('selectPrintColumns');
+      if (colSel) colSel.disabled = ps.layout === 'columns';
+      setVal('selectPrintPaperSize', ps.paperSize);
+      setVal('selectPrintOrientation', ps.orientation);
+      setVal('rangePrintMargin', ps.marginMm);
+      if ($('valPrintMargin')) $('valPrintMargin').textContent = `${ps.marginMm}mm`;
+      setVal('rangePrintWidth', ps.contentWidthPct);
+      if ($('valPrintWidth')) $('valPrintWidth').textContent = `${ps.contentWidthPct}%`;
+    }
+
+    function renderPrintDocCheckboxes() {
+      const host = $('printDocList');
+      if (!host) return;
+      const pool = getActivePrintDocsPool();
+      const validIds = new Set(pool.map(d => d.id));
+      _printSelectedDocIds = _printSelectedDocIds.filter(id => validIds.has(id));
+      if (!_printSelectedDocIds.length) {
+        _printSelectedDocIds = getCurrentOpenCompareDocs().map(d => d.id);
+      }
+      host.innerHTML = '';
+      if (!pool.length) {
+        host.innerHTML = '<div style="font-size:var(--ui-sm);color:var(--text-muted);padding:4px;">불러온 번역본이 없습니다.</div>';
+        return;
+      }
+      pool.forEach(doc => {
+        const lbl = document.createElement('label');
+        lbl.className = 'print-doc-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = doc.id;
+        cb.checked = _printSelectedDocIds.includes(doc.id);
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            if (!_printSelectedDocIds.includes(doc.id)) _printSelectedDocIds.push(doc.id);
+          } else {
+            if (_printSelectedDocIds.length <= 1) {
+              cb.checked = true;
+              showToast('최소 1개 번역본은 선택되어 있어야 해요.');
+              return;
+            }
+            _printSelectedDocIds = _printSelectedDocIds.filter(x => x !== doc.id);
+          }
+          renderPrintPreview();
+        });
+        const span = document.createElement('span');
+        span.className = 'truncate';
+        span.textContent = doc.displayName || doc.name;
+        lbl.appendChild(cb);
+        lbl.appendChild(span);
+        host.appendChild(lbl);
+      });
+    }
+
+    function renderPrintPreview() {
+      const model = collectPrintExportModel();
+      syncPrintControlsFromState(model);
+      const preview = $('printPaperPreview');
+      if (!preview) return;
+      const { opts, paper } = model;
+      const padPx = Math.max(10, Math.round(opts.marginMm * 1.45));
+      preview.style.padding = `${padPx}px`;
+      preview.style.maxWidth = opts.orientation === 'landscape' ? '820px' : '640px';
+      preview.innerHTML = buildPrintSheetHtml(model, { forPreview: true });
+      if (typeof hydrateNoteImages === 'function') {
+        try { hydrateNoteImages(preview, { interactive: false }); } catch (_) {}
+      }
+      const sumEl = $('printPreviewSummary');
+      if (sumEl) sumEl.textContent = `${model.title} · 번역본 ${model.docs.length}개 · ${model.rows.length}절`;
+      const infoEl = $('printPreviewPaperInfo');
+      if (infoEl) {
+        const oriText = opts.orientation === 'landscape' ? '가로' : '세로';
+        infoEl.textContent = `${opts.paperSize} ${oriText} (${Math.round(paper.wMm)}×${Math.round(paper.hMm)}mm) · 여백 ${opts.marginMm}mm · 폭 ${opts.contentWidthPct}%`;
+      }
+    }
+
+    function renderPrintModal() {
+      populatePrintFontPresetSelect();
+      _printSelectedDocIds = getCurrentOpenCompareDocs().map(d => d.id);
+      const pool = getActivePrintDocsPool();
+      const bObj = BOOK_MAP_BY_ID.get(state.book) || BOOKS[0];
+      const vSet = new Set();
+      pool.forEach(d => {
+        const cm = d.data && d.data.get(state.book) && d.data.get(state.book).get(state.chapter);
+        if (cm) for (const v of cm.keys()) vSet.add(v);
+      });
+      const maxV = vSet.size ? Math.max(...vSet) : 1;
+      const ps = getPrintSettings();
+      if (ps.rangeMode === 'chapter') {
+        ps.startVerse = 1;
+        ps.endVerse = maxV;
+      } else {
+        ps.startVerse = Math.max(1, Math.min(maxV, ps.startVerse || 1));
+        ps.endVerse = Math.max(ps.startVerse, Math.min(maxV, ps.endVerse || maxV));
+      }
+      if ($('printChapterBadge')) $('printChapterBadge').textContent = `${bObj.abbr} ${state.chapter}장 (1~${maxV}절)`;
+      renderPrintDocCheckboxes();
+      renderPrintPreview();
+    }
+
+    function openPrintModal() {
+      if (state.view !== 'reader') {
+        showToast('본문 화면에서 인쇄 · 내보내기를 사용할 수 있어요.');
+        return false;
+      }
+      const mm = $('moreMenu');
+      if (mm) mm.classList.add('hidden');
+      openModal('modalPrint');
+      return true;
+    }
+
+    function getPrintExportFilename(model, ext) {
+      const base = `${model.bookObj.name}_${model.chapter}장` +
+        (model.opts.rangeMode === 'custom' && (model.startVerse > 1 || model.endVerse < model.maxVerse)
+          ? `_${model.startVerse}-${model.endVerse}절` : '');
+      const clean = base.replace(/[\\/:*?"<>|]/g, '_').trim() || 'b_viewer_export';
+      return `${clean}.${ext}`;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+    }
+
+    async function executeBrowserPrint(isPdfHint = false) {
+      const model = collectPrintExportModel();
+      if (!model.docs.length || !model.rows.length) {
+        showToast('출력할 본문이 없어요.');
+        return false;
+      }
+      const sheet = $('printRenderSheet');
+      const dynStyle = $('dynamicPrintPageStyle');
+      if (!sheet) return false;
+      if (dynStyle) {
+        const sizeCss = model.opts.paperSize === 'Letter' ? 'letter' : model.opts.paperSize;
+        dynStyle.textContent = `@page { size: ${sizeCss} ${model.opts.orientation}; margin: ${model.opts.marginMm}mm; }`;
+      }
+      sheet.innerHTML = buildPrintSheetHtml(model, { forPreview: false });
+      if (typeof hydrateNoteImages === 'function') {
+        try { hydrateNoteImages(sheet, { interactive: false }); } catch (_) {}
+      }
+      if (isPdfHint) {
+        showToast('인쇄 창에서 대상을 "PDF로 저장"으로 선택해 주세요.', 'ok');
+      }
+      setTimeout(() => {
+        try { window.print(); } catch (_) { showToast('브라우저 인쇄 창을 열지 못했어요.', 'error'); }
+      }, 60);
+      return true;
+    }
+
+    function _canvasWrapTokens(ctx, tokens, maxWidth) {
+      const lines = [];
+      let curLine = [];
+      let curW = 0;
+      const pushLine = () => {
+        lines.push(curLine);
+        curLine = [];
+        curW = 0;
+      };
+      for (const tok of tokens) {
+        const fontStr = tok.font || ctx.font;
+        ctx.font = fontStr;
+        const chars = Array.from(String(tok.text || ''));
+        for (const ch of chars) {
+          if (ch === '\n') { pushLine(); continue; }
+          const w = ctx.measureText(ch).width;
+          if (curW + w > maxWidth && curLine.length > 0) {
+            pushLine();
+          }
+          const last = curLine[curLine.length - 1];
+          if (last && last.font === fontStr && last.color === tok.color && last.bgHex === tok.bgHex) {
+            last.text += ch;
+            last.w += w;
+          } else {
+            curLine.push({ text: ch, font: fontStr, color: tok.color || '#18181b', bgHex: tok.bgHex || '', w });
+          }
+          curW += w;
+        }
+      }
+      if (curLine.length || !lines.length) lines.push(curLine);
+      return lines;
+    }
+
+    function buildPngCanvasesFromModel(model) {
+      const { opts, docs, rows, title, metaLine, fontFamilyCss, paper } = model;
+      const multiDoc = docs.length > 1;
+      const pageW = Math.round(paper.wMm * 96 / 25.4);
+      const marginPx = Math.round(opts.marginMm * 96 / 25.4);
+      const availW = Math.max(260, pageW - marginPx * 2);
+      const contentW = Math.max(220, Math.round(availW * (opts.contentWidthPct / 100)));
+      const contentX = Math.round((pageW - contentW) / 2);
+      const fontPx = Math.round(opts.fontSizePt * 96 / 72 * 10) / 10;
+      const lineH = Math.round(fontPx * opts.lineHeight * 10) / 10;
+      const memoFontPx = Math.max(10, Math.round(fontPx * 0.9 * 10) / 10);
+      const memoLineH = Math.round(memoFontPx * 1.48 * 10) / 10;
+      const bodyFont = `${fontPx}px ${fontFamilyCss}`;
+      const boldFont = `700 ${fontPx}px ${fontFamilyCss}`;
+      const tagFont = `700 ${Math.max(10, Math.round(fontPx * 0.8))}px ${fontFamilyCss}`;
+      const titleFont = `800 ${Math.round(fontPx * 1.45)}px ${fontFamilyCss}`;
+      const metaFont = `${Math.round(fontPx * 0.85)}px ${fontFamilyCss}`;
+      const secFont = `800 ${Math.round(fontPx * 1.12)}px ${fontFamilyCss}`;
+      const memoTitleFont = `700 ${memoFontPx}px ${fontFamilyCss}`;
+      const memoBodyFont = `${memoFontPx}px ${fontFamilyCss}`;
+
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      const drawOps = [];
+      let y = marginPx;
+
+      if (opts.includeHeader) {
+        drawOps.push({ type: 'text', x: contentX, y, text: title, font: titleFont, color: '#111827', h: Math.round(fontPx * 1.8) });
+        y += Math.round(fontPx * 1.85);
+        drawOps.push({ type: 'text', x: contentX, y, text: metaLine, font: metaFont, color: '#52525b', h: Math.round(fontPx * 1.2) });
+        y += Math.round(fontPx * 1.4);
+        drawOps.push({ type: 'hline', x1: contentX, x2: contentX + contentW, y, color: '#27272a', lw: 1.5 });
+        y += 14;
+      }
+
+      const layoutVerseBlock = (vRow, docSliceIdx, boxX, boxW) => {
+        const blockOps = [];
+        let by = 0;
+        const padX = 5;
+        const padY = 3;
+        const innerW = Math.max(80, boxW - padX * 2);
+        const targetCells = docSliceIdx >= 0 ? [vRow.cells[docSliceIdx]] : vRow.cells;
+        by += padY;
+        targetCells.forEach((c, idx) => {
+          const tokens = [];
+          if (idx === 0) {
+            tokens.push({ text: `${vRow.verse} `, font: opts.boldVerseNum ? boldFont : bodyFont, color: '#1d4ed8', bgHex: '' });
+          } else {
+            tokens.push({ text: '· ', font: bodyFont, color: '#71717a', bgHex: '' });
+          }
+          if (multiDoc && docSliceIdx < 0) {
+            tokens.push({ text: `[${c.docName}] `, font: tagFont, color: '#3f3f46', bgHex: '' });
+          }
+          c.segments.forEach(s => {
+            tokens.push({ text: s.text, font: bodyFont, color: '#18181b', bgHex: s.bgHex || '' });
+          });
+          const lines = _canvasWrapTokens(mctx, tokens, innerW);
+          lines.forEach(line => {
+            blockOps.push({ type: 'richline', x: boxX + padX, dy: by, line, lineH, fontPx });
+            by += lineH;
+          });
+          if (idx < targetCells.length - 1) by += 2;
+        });
+        by += padY;
+        const verseH = by;
+        const memoList = (docSliceIdx <= 0) ? vRow.memos : [];
+        const memoOps = [];
+        memoList.forEach(m => {
+          const mX = boxX + 12;
+          const mW = Math.max(80, boxW - 16);
+          const mStart = by + 4;
+          let my = mStart + 6;
+          if (m.title) {
+            const tLines = _canvasWrapTokens(mctx, [{ text: `📝 ${m.title}`, font: memoTitleFont, color: '#1e3a8a', bgHex: '' }], mW - 16);
+            tLines.forEach(l => { memoOps.push({ type: 'richline', x: mX + 10, dy: my, line: l, lineH: memoLineH, fontPx: memoFontPx }); my += memoLineH; });
+          }
+          if (m.text) {
+            const bLines = _canvasWrapTokens(mctx, [{ text: m.text, font: memoBodyFont, color: '#27272a', bgHex: '' }], mW - 16);
+            bLines.forEach(l => { memoOps.push({ type: 'richline', x: mX + 10, dy: my, line: l, lineH: memoLineH, fontPx: memoFontPx }); my += memoLineH; });
+          }
+          my += 5;
+          memoOps.unshift({ type: 'memobox', x: mX, dy: mStart, w: mW, h: my - mStart });
+          by = my + 2;
+        });
+        return {
+          h: by + 4,
+          verseH,
+          verseBgHex: vRow.verseBgHex,
+          boxX,
+          boxW,
+          ops: [...blockOps, ...memoOps]
+        };
+      };
+
+      const emitBlock = (blk, baseY) => {
+        if (blk.verseBgHex) {
+          drawOps.push({ type: 'rect', x: blk.boxX, y: baseY, w: blk.boxW, h: blk.verseH, fill: blk.verseBgHex });
+        }
+        blk.ops.forEach(op => {
+          if (op.type === 'memobox') drawOps.push({ type: 'memobox', x: op.x, y: baseY + op.dy, w: op.w, h: op.h });
+          else drawOps.push({ ...op, y: baseY + op.dy });
+        });
+      };
+
+      if (opts.layout === 'columns' && multiDoc) {
+        const vColW = 36;
+        const dColW = Math.floor((contentW - vColW) / docs.length);
+        const headerH = Math.round(lineH + 10);
+        drawOps.push({ type: 'rect', x: contentX, y, w: contentW, h: headerH, fill: '#f4f4f5', stroke: '#d4d4d8' });
+        drawOps.push({ type: 'text', x: contentX + 10, y: y + 5, text: '절', font: boldFont, color: '#18181b', h: lineH });
+        docs.forEach((d, i) => {
+          const cx = contentX + vColW + i * dColW;
+          drawOps.push({ type: 'vline', x: cx, y1: y, y2: y + headerH, color: '#d4d4d8' });
+          drawOps.push({ type: 'text', x: cx + 6, y: y + 5, text: (d.displayName || d.name).slice(0, 18), font: boldFont, color: '#18181b', h: lineH });
+        });
+        y += headerH;
+
+        rows.forEach(r => {
+          const colLines = r.cells.map(c => {
+            const toks = c.segments.map(s => ({ text: s.text, font: bodyFont, color: '#18181b', bgHex: s.bgHex || '' }));
+            return _canvasWrapTokens(mctx, toks, Math.max(40, dColW - 12));
+          });
+          const maxL = Math.max(1, ...colLines.map(ls => ls.length));
+          const rowH = maxL * lineH + 10;
+          drawOps.push({ type: 'rect', x: contentX, y, w: contentW, h: rowH, fill: r.verseBgHex || '#ffffff', stroke: '#d4d4d8' });
+          drawOps.push({ type: 'text', x: contentX + 8, y: y + 5, text: String(r.verse), font: boldFont, color: '#1d4ed8', h: lineH });
+          colLines.forEach((lines, i) => {
+            const cx = contentX + vColW + i * dColW;
+            drawOps.push({ type: 'vline', x: cx, y1: y, y2: y + rowH, color: '#d4d4d8' });
+            lines.forEach((ln, li) => {
+              drawOps.push({ type: 'richline', x: cx + 6, y: y + 5 + li * lineH, line: ln, lineH, fontPx });
+            });
+          });
+          y += rowH;
+          if (r.memos.length) {
+            r.memos.forEach(m => {
+              const mStart = y + 4;
+              let my = mStart + 5;
+              const mOps = [];
+              if (m.title) {
+                const tl = _canvasWrapTokens(mctx, [{ text: `📝 ${m.title}`, font: memoTitleFont, color: '#1e3a8a', bgHex: '' }], contentW - 28);
+                tl.forEach(l => { mOps.push({ type: 'richline', x: contentX + 16, y: my, line: l, lineH: memoLineH, fontPx: memoFontPx }); my += memoLineH; });
+              }
+              if (m.text) {
+                const bl = _canvasWrapTokens(mctx, [{ text: m.text, font: memoBodyFont, color: '#27272a', bgHex: '' }], contentW - 28);
+                bl.forEach(l => { mOps.push({ type: 'richline', x: contentX + 16, y: my, line: l, lineH: memoLineH, fontPx: memoFontPx }); my += memoLineH; });
+              }
+              my += 5;
+              drawOps.push({ type: 'memobox', x: contentX + 6, y: mStart, w: contentW - 12, h: my - mStart });
+              mOps.forEach(op => drawOps.push(op));
+              y = my + 3;
+            });
+          }
+        });
+      } else {
+        const use2Col = opts.columns === 2;
+        const colGap = 20;
+        const colW = use2Col ? Math.floor((contentW - colGap) / 2) : contentW;
+        const renderSectionBlocks = (docSliceIdx, secTitleText) => {
+          if (secTitleText) {
+            drawOps.push({ type: 'text', x: contentX, y, text: secTitleText, font: secFont, color: '#1f2937', h: Math.round(fontPx * 1.45) });
+            y += Math.round(fontPx * 1.5);
+            drawOps.push({ type: 'hline', x1: contentX, x2: contentX + contentW, y, color: '#d4d4d8', lw: 1 });
+            y += 10;
+          }
+          if (!use2Col) {
+            rows.forEach(r => {
+              const blk = layoutVerseBlock(r, docSliceIdx, contentX, colW);
+              emitBlock(blk, y);
+              y += blk.h;
+            });
+          } else {
+            const blks = rows.map(r => layoutVerseBlock(r, docSliceIdx, 0, colW));
+            const totalH = blks.reduce((s, b) => s + b.h, 0);
+            const halfTarget = totalH / 2;
+            let splitIdx = 0;
+            let acc = 0;
+            for (let i = 0; i < blks.length; i++) {
+              acc += blks[i].h;
+              splitIdx = i + 1;
+              if (acc >= halfTarget) break;
+            }
+            let leftY = y;
+            let rightY = y;
+            const leftX = contentX;
+            const rightX = contentX + colW + colGap;
+            blks.slice(0, splitIdx).forEach(b => {
+              b.boxX = leftX;
+              b.ops.forEach(op => { op.x += leftX; });
+              emitBlock(b, leftY);
+              leftY += b.h;
+            });
+            blks.slice(splitIdx).forEach(b => {
+              b.boxX = rightX;
+              b.ops.forEach(op => { op.x += rightX; });
+              emitBlock(b, rightY);
+              rightY += b.h;
+            });
+            const endY = Math.max(leftY, rightY);
+            drawOps.push({ type: 'vline', x: contentX + colW + Math.floor(colGap / 2), y1: y, y2: endY, color: '#e4e4e7' });
+            y = endY + 8;
+          }
+        };
+
+        if (opts.layout === 'sequential' && multiDoc) {
+          docs.forEach((doc, dIdx) => {
+            renderSectionBlocks(dIdx, doc.displayName || doc.name);
+            y += 10;
+          });
+        } else {
+          renderSectionBlocks(-1, '');
+        }
+      }
+
+      const totalHeight = Math.max(360, Math.ceil(y + marginPx));
+      const maxSliceH = 5600;
+      const scale = 2;
+      const canvases = [];
+      for (let sliceTop = 0; sliceTop < totalHeight; sliceTop += maxSliceH) {
+        const sliceH = Math.min(maxSliceH, totalHeight - sliceTop);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(pageW * scale);
+        canvas.height = Math.round(sliceH * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageW, sliceH);
+        ctx.textBaseline = 'top';
+
+        for (const op of drawOps) {
+          const opY = (op.y != null ? op.y : op.y1) - sliceTop;
+          const opBottom = opY + (op.h || op.lineH || ((op.y2 != null && op.y1 != null) ? (op.y2 - op.y1) : 20));
+          if (opBottom < -20 || opY > sliceH + 20) continue;
+          if (op.type === 'rect') {
+            if (op.fill) { ctx.fillStyle = op.fill; ctx.fillRect(op.x, opY, op.w, op.h); }
+            if (op.stroke) { ctx.strokeStyle = op.stroke; ctx.lineWidth = 1; ctx.strokeRect(op.x, opY, op.w, op.h); }
+          } else if (op.type === 'memobox') {
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(op.x, opY, op.w, op.h);
+            ctx.fillStyle = '#2563eb';
+            ctx.fillRect(op.x, opY, 3, op.h);
+          } else if (op.type === 'hline') {
+            ctx.strokeStyle = op.color;
+            ctx.lineWidth = op.lw || 1;
+            ctx.beginPath();
+            ctx.moveTo(op.x1, opY);
+            ctx.lineTo(op.x2, opY);
+            ctx.stroke();
+          } else if (op.type === 'vline') {
+            ctx.strokeStyle = op.color;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(op.x, op.y1 - sliceTop);
+            ctx.lineTo(op.x, op.y2 - sliceTop);
+            ctx.stroke();
+          } else if (op.type === 'text') {
+            ctx.font = op.font;
+            ctx.fillStyle = op.color || '#18181b';
+            ctx.fillText(op.text, op.x, opY);
+          } else if (op.type === 'richline') {
+            let rx = op.x;
+            const textTop = opY + Math.max(0, (op.lineH - op.fontPx) * 0.35);
+            for (const run of op.line) {
+              if (run.bgHex) {
+                ctx.fillStyle = run.bgHex;
+                ctx.fillRect(rx, textTop - 1, run.w, op.fontPx + 3);
+              }
+              ctx.font = run.font;
+              ctx.fillStyle = run.color || '#18181b';
+              ctx.fillText(run.text, rx, textTop);
+              rx += run.w;
+            }
+          }
+        }
+        canvases.push(canvas);
+      }
+      return canvases;
+    }
+
+    async function exportPrintToPng() {
+      const model = collectPrintExportModel();
+      if (!model.docs.length || !model.rows.length) {
+        showToast('저장할 본문이 없어요.');
+        return false;
+      }
+      try {
+        const canvases = buildPngCanvasesFromModel(model);
+        const baseName = getPrintExportFilename(model, 'png').replace(/\.png$/i, '');
+        for (let i = 0; i < canvases.length; i++) {
+          const blob = await new Promise(resolve => canvases[i].toBlob(resolve, 'image/png'));
+          if (!blob) continue;
+          const fname = canvases.length > 1 ? `${baseName}_${i + 1}.png` : `${baseName}.png`;
+          triggerBlobDownload(blob, fname);
+        }
+        showToast(canvases.length > 1 ? `PNG 이미지 ${canvases.length}장을 저장했어요.` : 'PNG 이미지로 저장했어요.', 'ok');
+        return true;
+      } catch (err) {
+        console.warn('PNG 내보내기 오류:', err);
+        showToast('PNG 이미지 저장 중 문제가 생겼어요.', 'error');
+        return false;
+      }
+    }
+
+    function buildDocxBytes(model) {
+      const { opts, docs, rows, title, metaLine, fontPrimaryName, paper } = model;
+      const multiDoc = docs.length > 1;
+      const enc = new TextEncoder();
+      const xFont = escapeXmlText(fontPrimaryName);
+      const halfPt = Math.round(opts.fontSizePt * 2);
+      const titleHalfPt = Math.round((opts.fontSizePt + 5) * 2);
+      const secHalfPt = Math.round((opts.fontSizePt + 2) * 2);
+      const metaHalfPt = Math.round(Math.max(8, opts.fontSizePt - 1.5) * 2);
+      const memoHalfPt = Math.round(Math.max(8.5, opts.fontSizePt - 1) * 2);
+      const lineTwips = Math.round(opts.lineHeight * 240);
+
+      const pgW = Math.round(paper.wMm * 56.6929);
+      const pgH = Math.round(paper.hMm * 56.6929);
+      const baseMar = Math.round(opts.marginMm * 56.6929);
+      const availW = Math.max(2400, pgW - baseMar * 2);
+      const targetContentW = Math.round(availW * (opts.contentWidthPct / 100));
+      const extraSideMar = Math.max(0, Math.round((availW - targetContentW) / 2));
+      const sideMar = baseMar + extraSideMar;
+      const usableW = Math.max(2000, pgW - sideMar * 2);
+
+      const rPrXml = ({ sz = halfPt, bold = false, color = '18181B', fill = '' } = {}) => {
+        const b = bold ? '<w:b/><w:bCs/>' : '';
+        const c = color ? `<w:color w:val="${color}"/>` : '';
+        const shd = fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill.replace('#', '').toUpperCase()}"/>` : '';
+        return `<w:rPr><w:rFonts w:ascii="${xFont}" w:hAnsi="${xFont}" w:eastAsia="${xFont}" w:cs="${xFont}"/>${b}${c}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${shd}</w:rPr>`;
+      };
+
+      const runXml = (txt, optsRun = {}) => {
+        const lines = String(txt ?? '').split(/\r?\n/);
+        return lines.map((ln, i) => {
+          const br = i > 0 ? '<w:br/>' : '';
+          return `<w:r>${rPrXml(optsRun)}${br}<w:t xml:space="preserve">${escapeXmlText(ln)}</w:t></w:r>`;
+        }).join('');
+      };
+
+      const segmentsRunsXml = (segments, baseFill = '') => segments.map(s =>
+        runXml(s.text, { sz: halfPt, color: '18181B', fill: s.bgHex || baseFill })
+      ).join('');
+
+      const memoParagraphsXml = memos => memos.map(m => {
+        const runs = [];
+        if (m.title) runs.push(runXml(`📝 ${m.title}`, { sz: memoHalfPt, bold: true, color: '1E3A8A' }));
+        if (m.title && m.text) runs.push('<w:r><w:br/></w:r>');
+        if (m.text) runs.push(runXml(m.text, { sz: memoHalfPt, color: '27272A' }));
+        return `<w:p><w:pPr><w:spacing w:before="40" w:after="80" w:line="320" w:lineRule="auto"/><w:ind w:left="260" w:right="120"/><w:pBdr><w:left w:val="single" w:sz="18" w:space="6" w:color="2563EB"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/></w:pPr>${runs.join('')}</w:p>`;
+      }).join('');
+
+      const bodyParts = [];
+      if (opts.includeHeader) {
+        bodyParts.push(`<w:p><w:pPr><w:spacing w:before="0" w:after="60"/></w:pPr>${runXml(title, { sz: titleHalfPt, bold: true, color: '111827' })}</w:p>`);
+        bodyParts.push(`<w:p><w:pPr><w:spacing w:before="0" w:after="160"/><w:pBdr><w:bottom w:val="single" w:sz="10" w:space="4" w:color="27272A"/></w:pBdr></w:pPr>${runXml(metaLine, { sz: metaHalfPt, color: '52525B' })}</w:p>`);
+      }
+
+      if (opts.layout === 'columns' && multiDoc) {
+        const vColW = 560;
+        const dColW = Math.max(900, Math.floor((usableW - vColW) / docs.length));
+        const gridCols = `<w:gridCol w:w="${vColW}"/>` + docs.map(() => `<w:gridCol w:w="${dColW}"/>`).join('');
+        const tblPr = `<w:tblPr><w:tblW w:w="${usableW}" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/><w:left w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/><w:right w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="D4D4D8"/></w:tblBorders><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>`;
+        const headCells = `<w:tc><w:tcPr><w:tcW w:w="${vColW}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F4F4F5"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/></w:pPr>${runXml('절', { sz: metaHalfPt, bold: true, color: '18181B' })}</w:p></w:tc>` +
+          docs.map(d => `<w:tc><w:tcPr><w:tcW w:w="${dColW}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F4F4F5"/></w:tcPr><w:p>${runXml(d.displayName || d.name, { sz: metaHalfPt, bold: true, color: '18181B' })}</w:p></w:tc>`).join('');
+        const trXmls = [`<w:tr><w:trPr><w:tblHeader/></w:trPr>${headCells}</w:tr>`];
+        rows.forEach(r => {
+          const fillHex = r.verseBgHex ? r.verseBgHex.replace('#', '').toUpperCase() : '';
+          const cellShd = fillHex ? `<w:shd w:val="clear" w:color="auto" w:fill="${fillHex}"/>` : '';
+          const vCell = `<w:tc><w:tcPr><w:tcW w:w="${vColW}" w:type="dxa"/>${cellShd}</w:tcPr><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:line="${lineTwips}" w:lineRule="auto"/></w:pPr>${runXml(String(r.verse), { sz: halfPt, bold: !!opts.boldVerseNum, color: '1D4ED8' })}</w:p></w:tc>`;
+          const dCells = r.cells.map(c => `<w:tc><w:tcPr><w:tcW w:w="${dColW}" w:type="dxa"/>${cellShd}</w:tcPr><w:p><w:pPr><w:spacing w:line="${lineTwips}" w:lineRule="auto"/></w:pPr>${segmentsRunsXml(c.segments, '')}</w:p></w:tc>`).join('');
+          trXmls.push(`<w:tr>${vCell}${dCells}</w:tr>`);
+          if (r.memos.length) {
+            trXmls.push(`<w:tr><w:tc><w:tcPr><w:tcW w:w="${usableW}" w:type="dxa"/><w:gridSpan w:val="${docs.length + 1}"/></w:tcPr>${memoParagraphsXml(r.memos)}</w:tc></w:tr>`);
+          }
+        });
+        bodyParts.push(`<w:tbl>${tblPr}<w:tblGrid>${gridCols}</w:tblGrid>${trXmls.join('')}</w:tbl>`);
+      } else if (opts.layout === 'sequential' && multiDoc) {
+        docs.forEach((doc, dIdx) => {
+          bodyParts.push(`<w:p><w:pPr><w:spacing w:before="${dIdx === 0 ? 40 : 200}" w:after="90"/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="3" w:color="D4D4D8"/></w:pBdr></w:pPr>${runXml(doc.displayName || doc.name, { sz: secHalfPt, bold: true, color: '1F2937' })}</w:p>`);
+          rows.forEach(r => {
+            const c = r.cells[dIdx];
+            const pShd = r.verseBgHex ? `<w:shd w:val="clear" w:color="auto" w:fill="${r.verseBgHex.replace('#', '').toUpperCase()}"/>` : '';
+            bodyParts.push(`<w:p><w:pPr><w:spacing w:before="20" w:after="70" w:line="${lineTwips}" w:lineRule="auto"/>${pShd}</w:pPr>${runXml(`${r.verse} `, { sz: halfPt, bold: !!opts.boldVerseNum, color: '1D4ED8' })}${segmentsRunsXml(c.segments, '')}</w:p>`);
+            if (dIdx === 0 && r.memos.length) bodyParts.push(memoParagraphsXml(r.memos));
+          });
+        });
+      } else {
+        rows.forEach(r => {
+          const pShd = r.verseBgHex ? `<w:shd w:val="clear" w:color="auto" w:fill="${r.verseBgHex.replace('#', '').toUpperCase()}"/>` : '';
+          r.cells.forEach((c, idx) => {
+            const prefix = idx === 0
+              ? runXml(`${r.verse} `, { sz: halfPt, bold: !!opts.boldVerseNum, color: '1D4ED8' })
+              : runXml('· ', { sz: halfPt, color: '71717A' });
+            const tag = multiDoc ? runXml(`[${c.docName}] `, { sz: metaHalfPt, bold: true, color: '3F3F46' }) : '';
+            const afterSp = idx < r.cells.length - 1 ? 30 : 80;
+            bodyParts.push(`<w:p><w:pPr><w:spacing w:before="20" w:after="${afterSp}" w:line="${lineTwips}" w:lineRule="auto"/>${pShd}</w:pPr>${prefix}${tag}${segmentsRunsXml(c.segments, '')}</w:p>`);
+          });
+          if (r.memos.length) bodyParts.push(memoParagraphsXml(r.memos));
+        });
+      }
+
+      const orientAttr = opts.orientation === 'landscape' ? ' w:orient="landscape"' : '';
+      const colsXml = (opts.columns === 2 && opts.layout !== 'columns') ? '<w:cols w:num="2" w:space="420" w:sep="1"/>' : '<w:cols w:space="420"/>';
+      const sectPr = `<w:sectPr><w:pgSz w:w="${pgW}" w:h="${pgH}"${orientAttr}/><w:pgMar w:top="${baseMar}" w:right="${sideMar}" w:bottom="${baseMar}" w:left="${sideMar}" w:header="450" w:footer="450" w:gutter="0"/>${colsXml}</w:sectPr>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="${xFont}" w:hAnsi="${xFont}" w:eastAsia="${xFont}" w:cs="${xFont}"/>
+        <w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/>
+      </w:rPr>
+    </w:rPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+  </w:style>
+</w:styles>`;
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>${bodyParts.join('')}${sectPr}</w:body>
+</w:document>`;
+
+      return buildStoreZipBytes([
+        { name: '[Content_Types].xml', data: enc.encode(contentTypesXml) },
+        { name: '_rels/.rels', data: enc.encode(rootRelsXml) },
+        { name: 'word/_rels/document.xml.rels', data: enc.encode(docRelsXml) },
+        { name: 'word/styles.xml', data: enc.encode(stylesXml) },
+        { name: 'word/document.xml', data: enc.encode(documentXml) }
+      ]);
+    }
+
+    function exportPrintToDocx() {
+      const model = collectPrintExportModel();
+      if (!model.docs.length || !model.rows.length) {
+        showToast('저장할 본문이 없어요.');
+        return false;
+      }
+      try {
+        const bytes = buildDocxBytes(model);
+        const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        triggerBlobDownload(blob, getPrintExportFilename(model, 'docx'));
+        showToast('Word (.docx) 파일로 저장했어요.', 'ok');
+        return true;
+      } catch (err) {
+        console.warn('DOCX 내보내기 오류:', err);
+        showToast('Word 파일 저장 중 문제가 생겼어요.', 'error');
+        return false;
+      }
+    }
+
+    function buildHwpxBytes(model) {
+      const { opts, docs, rows, title, metaLine, fontPrimaryName, paper } = model;
+      const multiDoc = docs.length > 1;
+      const enc = new TextEncoder();
+      const xFont = escapeXmlText(fontPrimaryName);
+
+      // 1mm = 283.4646 HWPUNIT, 1pt = 100 HWPUNIT (for charPr height)
+      const mmToHu = mm => Math.round(mm * 283.4646);
+      const pgW = mmToHu(paper.wMm);
+      const pgH = mmToHu(paper.hMm);
+      const baseMar = mmToHu(opts.marginMm);
+      const availW = Math.max(12000, pgW - baseMar * 2);
+      const targetContentW = Math.round(availW * (opts.contentWidthPct / 100));
+      const extraSide = Math.max(0, Math.round((availW - targetContentW) / 2));
+      const sideMar = baseMar + extraSide;
+      const usableW = Math.max(10000, pgW - sideMar * 2);
+
+      const bodyH = Math.round(opts.fontSizePt * 100);
+      const titleH = Math.round((opts.fontSizePt + 5) * 100);
+      const secH = Math.round((opts.fontSizePt + 2) * 100);
+      const metaH = Math.round(Math.max(8, opts.fontSizePt - 1.5) * 100);
+      const memoH = Math.round(Math.max(8.5, opts.fontSizePt - 1) * 100);
+      const linePct = Math.round(opts.lineHeight * 100);
+
+      // Dynamic charPr registry for highlight shades
+      const hlCharPrMap = new Map();
+      const charPrList = [
+        { id: 0, height: bodyH, textColor: '#18181B', shadeColor: 'none', bold: false },
+        { id: 1, height: bodyH, textColor: '#1D4ED8', shadeColor: 'none', bold: !!opts.boldVerseNum },
+        { id: 2, height: titleH, textColor: '#111827', shadeColor: 'none', bold: true },
+        { id: 3, height: metaH, textColor: '#52525B', shadeColor: 'none', bold: false },
+        { id: 4, height: secH, textColor: '#1F2937', shadeColor: 'none', bold: true },
+        { id: 5, height: metaH, textColor: '#3F3F46', shadeColor: 'none', bold: true },
+        { id: 6, height: memoH, textColor: '#1E3A8A', shadeColor: 'none', bold: true },
+        { id: 7, height: memoH, textColor: '#27272A', shadeColor: 'none', bold: false }
+      ];
+      const getHlCharPrId = (bgHex, isVnum = false) => {
+        if (!bgHex) return isVnum ? 1 : 0;
+        const norm = bgHex.toUpperCase();
+        const key = `${norm}|${isVnum ? 'v' : 't'}`;
+        if (hlCharPrMap.has(key)) return hlCharPrMap.get(key);
+        const id = charPrList.length;
+        charPrList.push({
+          id,
+          height: bodyH,
+          textColor: isVnum ? '#1D4ED8' : '#18181B',
+          shadeColor: norm,
+          bold: isVnum ? !!opts.boldVerseNum : false
+        });
+        hlCharPrMap.set(key, id);
+        return id;
+      };
+
+      const makeRun = (charPrId, text) => {
+        const lines = String(text ?? '').split(/\r?\n/);
+        return lines.map((ln, idx) =>
+          `<hp:run charPrIDRef="${charPrId}">${idx > 0 ? '<hp:lineBreak/>' : ''}<hp:t>${escapeXmlText(ln)}</hp:t></hp:run>`
+        ).join('');
+      };
+
+      let paraSeq = 1;
+      const makeP = (paraPrId, runsXml) => `<hp:p id="${paraSeq++}" paraPrIDRef="${paraPrId}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">${runsXml}</hp:p>`;
+
+      const secPrXml = `<hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" outlineShapeIDRef="0" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0">` +
+        `<hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/>` +
+        `<hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/>` +
+        `<hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/>` +
+        `<hp:pagePr landscape="${opts.orientation === 'landscape' ? 'WIDELY' : 'NARROWLY'}" width="${pgW}" height="${pgH}" gutterType="LEFT_ONLY">` +
+        `<hp:margin header="1417" footer="1417" gutter="0" left="${sideMar}" right="${sideMar}" top="${baseMar}" bottom="${baseMar}"/>` +
+        `</hp:pagePr>` +
+        `</hp:secPr>`;
+
+      const colCount = (opts.columns === 2 && opts.layout !== 'columns') ? 2 : 1;
+      const colPrXml = `<hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="${colCount}" sameSz="1" sameGap="${colCount === 2 ? 1134 : 0}"/></hp:ctrl>`;
+
+      const bodyParas = [];
+      let secInserted = false;
+      const prependSecCtrl = runsXml => {
+        if (secInserted) return runsXml;
+        secInserted = true;
+        return `<hp:run charPrIDRef="0">${secPrXml}${colPrXml}</hp:run>` + runsXml;
+      };
+
+      if (opts.includeHeader) {
+        bodyParas.push(makeP(1, prependSecCtrl(makeRun(2, title))));
+        bodyParas.push(makeP(2, makeRun(3, metaLine)));
+      }
+
+      const appendMemos = memos => {
+        memos.forEach(m => {
+          const runs = [];
+          if (m.title) runs.push(makeRun(6, `📝 ${m.title}`));
+          if (m.title && m.text) runs.push('<hp:run charPrIDRef="7"><hp:lineBreak/></hp:run>');
+          if (m.text) runs.push(makeRun(7, m.text));
+          bodyParas.push(makeP(3, runs.join('')));
+        });
+      };
+
+      if (opts.layout === 'columns' && multiDoc) {
+        const vColW = 2800;
+        const dColW = Math.max(4000, Math.floor((usableW - vColW) / docs.length));
+        const colCnt = docs.length + 1;
+        const rowXmls = [];
+        const makeTc = (colAddr, rowAddr, w, paraXml, colSpan = 1, borderRef = 3) =>
+          `<hp:tc name="" header="${rowAddr === 0 ? 1 : 0}" hasMargin="1" protect="0" editable="0" dirty="0" borderFillIDRef="${borderRef}">` +
+          `<hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="TOP" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${paraXml}</hp:subList>` +
+          `<hp:cellAddr colAddr="${colAddr}" rowAddr="${rowAddr}"/>` +
+          `<hp:cellSpan colSpan="${colSpan}" rowSpan="1"/>` +
+          `<hp:cellSz width="${w}" height="1200"/>` +
+          `<hp:cellMargin left="220" right="220" top="150" bottom="150"/>` +
+          `</hp:tc>`;
+
+        let rIdx = 0;
+        const hTcs = [makeTc(0, rIdx, vColW, makeP(0, makeRun(5, '절')), 1, 4)];
+        docs.forEach((d, di) => hTcs.push(makeTc(di + 1, rIdx, dColW, makeP(0, makeRun(5, d.displayName || d.name)), 1, 4)));
+        rowXmls.push(`<hp:tr>${hTcs.join('')}</hp:tr>`);
+        rIdx++;
+
+        rows.forEach(r => {
+          const vCid = getHlCharPrId(r.verseBgHex, true);
+          const tcs = [makeTc(0, rIdx, vColW, makeP(0, makeRun(vCid, String(r.verse))), 1, 3)];
+          r.cells.forEach((c, di) => {
+            const rRuns = c.segments.map(s => makeRun(getHlCharPrId(s.bgHex || r.verseBgHex, false), s.text)).join('');
+            tcs.push(makeTc(di + 1, rIdx, dColW, makeP(0, rRuns || makeRun(0, '')), 1, 3));
+          });
+          rowXmls.push(`<hp:tr>${tcs.join('')}</hp:tr>`);
+          rIdx++;
+          if (r.memos.length) {
+            const mParas = r.memos.map(m => {
+              const rs = [];
+              if (m.title) rs.push(makeRun(6, `📝 ${m.title}`));
+              if (m.title && m.text) rs.push('<hp:run charPrIDRef="7"><hp:lineBreak/></hp:run>');
+              if (m.text) rs.push(makeRun(7, m.text));
+              return makeP(3, rs.join(''));
+            }).join('');
+            rowXmls.push(`<hp:tr>${makeTc(0, rIdx, usableW, mParas, colCnt, 3)}</hp:tr>`);
+            rIdx++;
+          }
+        });
+
+        const tblXml = `<hp:tbl id="1" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="${rIdx}" colCnt="${colCnt}" cellSpacing="0" borderFillIDRef="3" noAdjust="0">` +
+          `<hp:sz width="${usableW}" widthRelTo="ABSOLUTE" height="2000" heightRelTo="ABSOLUTE" protect="0"/>` +
+          `<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>` +
+          `<hp:outMargin left="0" right="0" top="120" bottom="120"/>` +
+          `<hp:inMargin left="220" right="220" top="150" bottom="150"/>` +
+          rowXmls.join('') +
+          `</hp:tbl>`;
+        bodyParas.push(makeP(0, prependSecCtrl(`<hp:run charPrIDRef="0">${tblXml}</hp:run>`)));
+      } else if (opts.layout === 'sequential' && multiDoc) {
+        docs.forEach((doc, dIdx) => {
+          bodyParas.push(makeP(1, prependSecCtrl(makeRun(4, doc.displayName || doc.name))));
+          rows.forEach(r => {
+            const c = r.cells[dIdx];
+            const vCid = getHlCharPrId(r.verseBgHex, true);
+            const segRuns = c.segments.map(s => makeRun(getHlCharPrId(s.bgHex || r.verseBgHex, false), s.text)).join('');
+            bodyParas.push(makeP(0, makeRun(vCid, `${r.verse} `) + segRuns));
+            if (dIdx === 0 && r.memos.length) appendMemos(r.memos);
+          });
+        });
+      } else {
+        rows.forEach(r => {
+          r.cells.forEach((c, idx) => {
+            const vCid = getHlCharPrId(r.verseBgHex, true);
+            const prefix = idx === 0 ? makeRun(vCid, `${r.verse} `) : makeRun(3, '· ');
+            const tag = multiDoc ? makeRun(5, `[${c.docName}] `) : '';
+            const segRuns = c.segments.map(s => makeRun(getHlCharPrId(s.bgHex || r.verseBgHex, false), s.text)).join('');
+            bodyParas.push(makeP(0, prependSecCtrl(prefix + tag + segRuns)));
+          });
+          if (r.memos.length) appendMemos(r.memos);
+        });
+      }
+
+      if (!bodyParas.length) {
+        bodyParas.push(makeP(0, prependSecCtrl(makeRun(0, ''))));
+      }
+
+      const fontLangs = ['HANGUL', 'LATIN', 'HANJA', 'JAPANESE', 'OTHER', 'SYMBOL', 'USER'];
+      const fontfacesXml = fontLangs.map(lang =>
+        `<hh:fontface lang="${lang}" fontCnt="1"><hh:font id="0" face="${xFont}" type="TTF" isEmbedded="0"/></hh:fontface>`
+      ).join('');
+
+      const charPropsXml = charPrList.map(cp => {
+        const boldEl = cp.bold ? '<hh:bold/>' : '';
+        return `<hh:charPr id="${cp.id}" height="${cp.height}" textColor="${cp.textColor}" shadeColor="${cp.shadeColor}" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1">` +
+          `<hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>` +
+          `<hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>` +
+          `<hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>` +
+          `<hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/>` +
+          `<hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/>` +
+          boldEl +
+          `<hh:underline type="NONE" shape="SOLID" color="#000000"/>` +
+          `<hh:strikeout shape="NONE" color="#000000"/>` +
+          `<hh:outline type="NONE"/>` +
+          `<hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/>` +
+          `</hh:charPr>`;
+      }).join('');
+
+      const makeParaPr = (id, { prev = 0, next = 280, left = 0, borderRef = 1, lineVal = linePct } = {}) =>
+        `<hh:paraPr id="${id}" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0">` +
+        `<hh:align horizontal="LEFT" vertical="BASELINE"/>` +
+        `<hh:heading type="NONE" idRef="0" level="0"/>` +
+        `<hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/>` +
+        `<hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="${left}" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="${prev}" unit="HWPUNIT"/><hc:next value="${next}" unit="HWPUNIT"/></hh:margin>` +
+        `<hh:lineSpacing type="PERCENT" value="${lineVal}" unit="HWPUNIT"/>` +
+        `<hh:border borderFillIDRef="${borderRef}" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/>` +
+        `</hh:paraPr>`;
+
+      const paraPropsXml = [
+        makeParaPr(0, { prev: 0, next: 260, left: 0, borderRef: 1, lineVal: linePct }),
+        makeParaPr(1, { prev: 240, next: 220, left: 0, borderRef: 1, lineVal: 140 }),
+        makeParaPr(2, { prev: 0, next: 480, left: 0, borderRef: 1, lineVal: 135 }),
+        makeParaPr(3, { prev: 80, next: 240, left: 700, borderRef: 2, lineVal: 150 })
+      ].join('');
+
+      const headerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<hh:head xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" version="1.4" secCnt="1">
+  <hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/>
+  <hh:refList>
+    <hh:fontfaces itemCnt="${fontLangs.length}">${fontfacesXml}</hh:fontfaces>
+    <hh:borderFills itemCnt="4">
+      <hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/>
+      </hh:borderFill>
+      <hh:borderFill id="2" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:leftBorder type="SOLID" width="0.7 mm" color="#2563EB"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/>
+        <hc:fillBrush><hc:winBrush faceColor="#F8FAFC" hatchColor="#F8FAFC" alpha="0"/></hc:fillBrush>
+      </hh:borderFill>
+      <hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:leftBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/>
+        <hh:topBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/>
+      </hh:borderFill>
+      <hh:borderFill id="4" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">
+        <hh:leftBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/>
+        <hh:topBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#D4D4D8"/>
+        <hc:fillBrush><hc:winBrush faceColor="#F4F4F5" hatchColor="#F4F4F5" alpha="0"/></hc:fillBrush>
+      </hh:borderFill>
+    </hh:borderFills>
+    <hh:charProperties itemCnt="${charPrList.length}">${charPropsXml}</hh:charProperties>
+    <hh:tabProperties itemCnt="1">
+      <hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/>
+    </hh:tabProperties>
+    <hh:paraProperties itemCnt="4">${paraPropsXml}</hh:paraProperties>
+    <hh:styles itemCnt="1">
+      <hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/>
+    </hh:styles>
+  </hh:refList>
+</hh:head>`;
+
+      const sectionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<hs:sec xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section">${bodyParas.join('')}</hs:sec>`;
+
+      const containerXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf">
+  <ocf:rootfiles>
+    <ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/>
+  </ocf:rootfiles>
+</ocf:container>`;
+
+      const manifestXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>`;
+
+      const versionXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="0" buildNumber="1" os="1" xmlVersion="1.4" application="B 뷰어" appVersion="1.0"/>`;
+
+      const contentHpf = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<opf:package xmlns:opf="http://www.idpf.org/2007/opf/" version="" unique-identifier="" id="">
+  <opf:metadata>
+    <opf:title>${escapeXmlText(title)}</opf:title>
+    <opf:language>ko</opf:language>
+  </opf:metadata>
+  <opf:manifest>
+    <opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>
+    <opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/>
+  </opf:manifest>
+  <opf:spine>
+    <opf:itemref idref="header" linear="yes"/>
+    <opf:itemref idref="section0" linear="yes"/>
+  </opf:spine>
+</opf:package>`;
+
+      return buildStoreZipBytes([
+        { name: 'mimetype', data: enc.encode('application/hwp+zip') },
+        { name: 'version.xml', data: enc.encode(versionXml) },
+        { name: 'META-INF/container.xml', data: enc.encode(containerXml) },
+        { name: 'META-INF/manifest.xml', data: enc.encode(manifestXml) },
+        { name: 'Contents/content.hpf', data: enc.encode(contentHpf) },
+        { name: 'Contents/header.xml', data: enc.encode(headerXml) },
+        { name: 'Contents/section0.xml', data: enc.encode(sectionXml) }
+      ]);
+    }
+
+    function exportPrintToHwpx() {
+      const model = collectPrintExportModel();
+      if (!model.docs.length || !model.rows.length) {
+        showToast('저장할 본문이 없어요.');
+        return false;
+      }
+      try {
+        const bytes = buildHwpxBytes(model);
+        const blob = new Blob([bytes], { type: 'application/hwp+zip' });
+        triggerBlobDownload(blob, getPrintExportFilename(model, 'hwpx'));
+        showToast('한글 (.hwpx) 파일로 저장했어요.', 'ok');
+        return true;
+      } catch (err) {
+        console.warn('HWPX 내보내기 오류:', err);
+        showToast('한글 파일 저장 중 문제가 생겼어요.', 'error');
+        return false;
+      }
+    }
+
+    function bindPrintModalEvents() {
+      if (_printModalBound) return;
+      _printModalBound = true;
+
+      const btnMenuPrint = $('btnMenuPrint');
+      if (btnMenuPrint) {
+        btnMenuPrint.addEventListener('click', () => { openPrintModal(); });
+      }
+
+      const onOptChange = fn => {
+        const ps = getPrintSettings();
+        fn(ps);
+        savePrintSettings();
+        renderPrintPreview();
+      };
+
+      const bindSel = (id, key, isNum = false) => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('change', () => onOptChange(ps => {
+          ps[key] = isNum ? Number(el.value) : el.value;
+        }));
+      };
+      const bindChk = (id, key) => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('change', () => onOptChange(ps => {
+          ps[key] = !!el.checked;
+        }));
+      };
+      const bindRange = (id, key) => {
+        const el = $(id);
+        if (!el) return;
+        el.addEventListener('input', () => onOptChange(ps => {
+          ps[key] = Number(el.value);
+        }));
+      };
+
+      bindSel('selectPrintRangeMode', 'rangeMode', false);
+      bindSel('selectPrintFontPreset', 'fontPreset', false);
+      bindSel('selectPrintLayout', 'layout', false);
+      bindSel('selectPrintColumns', 'columns', true);
+      bindSel('selectPrintPaperSize', 'paperSize', false);
+      bindSel('selectPrintOrientation', 'orientation', false);
+      bindChk('chkPrintHighlights', 'includeHighlights');
+      bindChk('chkPrintMemos', 'includeMemos');
+      bindChk('chkPrintHeader', 'includeHeader');
+      bindChk('chkPrintBoldVnum', 'boldVerseNum');
+      bindChk('chkPrintUseAppFont', 'useAppFont');
+      bindRange('rangePrintFontSize', 'fontSizePt');
+      bindRange('rangePrintLineHeight', 'lineHeight');
+      bindRange('rangePrintMargin', 'marginMm');
+      bindRange('rangePrintWidth', 'contentWidthPct');
+
+      const svInp = $('inputPrintStartVerse');
+      const evInp = $('inputPrintEndVerse');
+      if (svInp) svInp.addEventListener('change', () => onOptChange(ps => { ps.startVerse = Math.max(1, parseInt(svInp.value, 10) || 1); }));
+      if (evInp) evInp.addEventListener('change', () => onOptChange(ps => { ps.endVerse = Math.max(1, parseInt(evInp.value, 10) || 999); }));
+
+      const btnCur = $('btnPrintDocsCurrent');
+      if (btnCur) btnCur.addEventListener('click', () => {
+        _printSelectedDocIds = getCurrentOpenCompareDocs().map(d => d.id);
+        renderPrintDocCheckboxes();
+        renderPrintPreview();
+      });
+      const btnAll = $('btnPrintDocsAll');
+      if (btnAll) btnAll.addEventListener('click', () => {
+        _printSelectedDocIds = getActivePrintDocsPool().map(d => d.id);
+        renderPrintDocCheckboxes();
+        renderPrintPreview();
+      });
+      const btnReset = $('btnPrintResetOpts');
+      if (btnReset) btnReset.addEventListener('click', () => {
+        state.printSettings = { ...DEFAULT_PRINT_SETTINGS };
+        savePrintSettings();
+        renderPrintModal();
+        showToast('인쇄 설정을 기본값으로 되돌렸어요.');
+      });
+
+      const btnPrint = $('btnPrintExecute');
+      if (btnPrint) btnPrint.addEventListener('click', () => { executeBrowserPrint(false); });
+      const btnPdf = $('btnExportPdf');
+      if (btnPdf) btnPdf.addEventListener('click', () => { executeBrowserPrint(true); });
+      const btnPng = $('btnExportPng');
+      if (btnPng) btnPng.addEventListener('click', () => { exportPrintToPng(); });
+      const btnDocx = $('btnExportDocx');
+      if (btnDocx) btnDocx.addEventListener('click', () => { exportPrintToDocx(); });
+      const btnHwpx = $('btnExportHwpx');
+      if (btnHwpx) btnHwpx.addEventListener('click', () => { exportPrintToHwpx(); });
+    }
 
     function renderPicker() {
       $('pickerTabOT').classList.toggle('active', state.pickerTestament === 'OT');
@@ -19096,6 +21358,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return true;
       };
 
+      if (typeof bindPrintModalEvents === 'function') bindPrintModalEvents();
+
       window.addEventListener('keydown', e => {
         if (e.isComposing || e.keyCode === 229) return;
         const target = e.target;
@@ -19104,6 +21368,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const modNoAltShift = !e.altKey && !e.shiftKey;
         if ((e.ctrlKey || e.metaKey) && modNoAltShift && (keyLower === 'k' || keyLower === 'f')) {
           e.preventDefault(); triggerSearchShortcut(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && modNoAltShift && keyLower === 'p') {
+          if (state.view === 'reader') {
+            e.preventDefault(); openPrintModal(); return;
+          }
         }
         if (e.ctrlKey && !e.metaKey && modNoAltShift && keyLower === 'm') {
           e.preventDefault(); triggerMemoShortcut(); return;
@@ -19117,7 +21386,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalVisibility', 'modalRename', 'modalVerseRefPopup', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalVisibility', 'modalRename', 'modalVerseRefPopup', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets', 'modalPrint'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
@@ -19278,6 +21547,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     try { bindEvents(); } catch (err) { console.warn('이벤트 연결 경고:', err); }
     let _lastAutoSyncAt = 0;
     let _lastNotesFileSig = '';
+    let _lastSettingsFileSig = '';
     let _notesPollBusy = false;
 
     async function _readNotesFileSignature(handle) {
@@ -19285,6 +21555,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const fh = await handle.getFileHandle(NOTES_FILE_NAME, { create: false });
       const file = await fh.getFile();
       return `${file.lastModified || 0}:${file.size || 0}`;
+    }
+
+    async function _readSettingsFileSignature(handle) {
+      if (!handle || typeof handle.getFileHandle !== 'function') return '';
+      try {
+        const fh = await handle.getFileHandle(SETTINGS_FILE_NAME, { create: false });
+        const file = await fh.getFile();
+        return `${file.lastModified || 0}:${file.size || 0}`;
+      } catch (_) {
+        return '';
+      }
     }
 
     async function maybeAutoResyncNotes() {
@@ -19299,6 +21580,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const sig = await _readNotesFileSignature(state.notesDirHandle);
         if (sig) _lastNotesFileSig = sig;
       } catch (_) {}
+      try {
+        const sSig = await _readSettingsFileSignature(state.notesDirHandle);
+        if (sSig) _lastSettingsFileSig = sSig;
+      } catch (_) {}
     }
 
     async function pollNotesFileChanges() {
@@ -19309,14 +21594,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (state.editingNoteKeys.size > 0 || state.editingMemoIds.size > 0) return;
       _notesPollBusy = true;
       try {
-        const sig = await _readNotesFileSignature(state.notesDirHandle);
-        if (!sig) return;
-        if (!_lastNotesFileSig) {
-          _lastNotesFileSig = sig;
-          return;
+        let needResync = false;
+        const sig = await _readNotesFileSignature(state.notesDirHandle).catch(() => '');
+        if (sig) {
+          if (!_lastNotesFileSig) _lastNotesFileSig = sig;
+          else if (sig !== _lastNotesFileSig) { _lastNotesFileSig = sig; needResync = true; }
         }
-        if (sig !== _lastNotesFileSig) {
-          _lastNotesFileSig = sig;
+        const sSig = await _readSettingsFileSignature(state.notesDirHandle).catch(() => '');
+        if (sSig) {
+          if (!_lastSettingsFileSig) _lastSettingsFileSig = sSig;
+          else if (sSig !== _lastSettingsFileSig) { _lastSettingsFileSig = sSig; needResync = true; }
+        }
+        if (needResync) {
           await maybeAutoResyncNotes();
         }
       } catch (_) {
