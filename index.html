@@ -3412,10 +3412,15 @@
     @container (max-width: 290px) {
       .side-pane-badge { display: none; }
     }
+    @container (max-width: 245px) {
+      .side-pane-head .side-pane-add-cdb-btn { padding: 2px 5px; font-size: 10.5px; }
+    }
     @container (max-width: 215px) {
       .side-pane-kind { padding: 0 4px; font-size: 10px; }
       .side-pane-head .side-pos-btn { padding: 2px 4px; font-size: 10px; }
       .side-pane-head .side-split-dir-btn { padding: 2px 4px; font-size: 10px; }
+      .side-pane-head .side-pane-add-cdb-btn .add-cdb-label { display: none; }
+      .side-pane-head .side-pane-add-cdb-btn { padding: 2px 6px; font-size: 12px; line-height: 1; }
     }
     @container (max-width: 170px) {
       .side-pane-kind { display: none; }
@@ -3442,6 +3447,29 @@
     .side-pane-head-spacer { flex: 0 1 auto; min-width: 0; }
     .side-pane-head .side-pos-group { flex-shrink: 0 !important; margin: 0; }
     .side-pane-head .side-split-dir-btn { flex-shrink: 0 !important; margin: 0; padding: 2px 6px; font-size: 11px; }
+    .side-pane-head .side-pane-add-cdb-btn {
+      flex-shrink: 0 !important;
+      margin: 0;
+      height: 22px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      opacity: 1;
+    }
+    .side-pane-head .side-pane-add-cdb-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
     .side-pane-kind {
       flex-shrink: 0;
       display: inline-flex;
@@ -4836,7 +4864,7 @@
           <ul class="help-list">
             <li><strong>배치 전환</strong>: 상단 배치 선택에서 <strong>세로</strong>(좌·우 나란히), <strong>가로</strong>(위·아래 쌓기), <strong>격자(2×2·3×2)</strong>(3~4개는 2×2, 5~6개는 3×2), <strong>절별</strong> 보기를 전환할 수 있습니다.</li>
             <li><strong>번역본 1~6번</strong>: 번역본 개수(1~6개)를 선택하면 마지막에 골라둔 파일이 자동으로 기억됩니다.</li>
-            <li><strong>보조 창(주석 · 원어 · 사전)</strong>: 종류별로 최대 1개씩 동시에 띄울 수 있으며, 헤더의 <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꾸고 <span class="help-kbd">×</span> 버튼으로 닫습니다.</li>
+            <li><strong>보조 창(주석 · 원어 · 사전)</strong>: 주석은 창 상단의 <span class="help-kbd">+ 창 추가</span> 버튼으로 최대 2개까지, 원어·사전은 각각 1개씩 동시에 띄울 수 있으며, 헤더의 <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꾸고 <span class="help-kbd">×</span> 버튼으로 닫습니다.</li>
             <li><strong>창 크기 자동 맞춤</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>이 <strong>켜져 있으면</strong> 모든 창이 균등 폭으로 자동 정리됩니다. <strong>끄면</strong> 번역본 1~6번과 보조 창 사이의 얇은 경계선을 드래그해 원하는 폭·높이로 맞출 수 있고, 다시 켜면 원래 균등 비율로 되돌아갑니다.</li>
             <li><strong>화면 프리셋</strong>: <span class="help-kbd">더보기 → 화면 프리셋</span>에서 배치·번역본(최대 6개)·보조 창·창 크기 조절 상태와 <strong>테마</strong>를 최대 5개까지 저장해 두고 클릭 한 번으로 전환할 수 있습니다.</li>
           </ul>
@@ -5291,6 +5319,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       custom: '커스텀'
     };
     const MAX_COMPARE_PANES = 6;
+    const MAX_SIDE_PANES = 4;
+    const MAX_CDB_SIDE_PANES = 2;
     const CUSTOM_THEME_VARS = ['--bg-app','--bg-surface','--bg-subtle','--bg-hover','--text-primary','--text-secondary','--text-muted','--border-color','--accent','--accent-hover','--accent-soft','--accent-text','--pane-1','--pane-2','--pane-3','--pane-4','--pane-5','--pane-6','--pane-1-custom-bg','--pane-2-custom-bg','--pane-3-custom-bg','--pane-4-custom-bg','--pane-5-custom-bg','--pane-6-custom-bg','--pane-1-custom-text','--pane-2-custom-text','--pane-3-custom-text','--pane-4-custom-text','--pane-5-custom-text','--pane-6-custom-text'];
     const STORAGE_KEY_BOOKMARKS = 'b_viewer_bookmarks_v1';
     const STORAGE_KEY_NOTES_DELETED = 'b_viewer_notes_deleted_ids_v1';
@@ -5503,8 +5533,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               gridTopRowPct: Number.isFinite(Number(m.gridTopRowPct)) ? Math.max(15, Math.min(85, Number(m.gridTopRowPct))) : 50,
               gridColPct: Number.isFinite(Number(m.gridColPct)) ? Math.max(15, Math.min(85, Number(m.gridColPct))) : 50,
               gridCol3Ratios: normArr(m.gridCol3Ratios, 3),
-              sidePaneRatios: normArr(m.sidePaneRatios, 3),
-              sidePaneVRatios: normArr(m.sidePaneVRatios, 3),
+              sidePaneRatios: normArr(m.sidePaneRatios, MAX_SIDE_PANES),
+              sidePaneVRatios: normArr(m.sidePaneVRatios, MAX_SIDE_PANES),
               mainColRatios: normArr(m.mainColRatios, MAX_COMPARE_PANES),
               mainRowRatios: normArr(m.mainRowRatios, MAX_COMPARE_PANES)
             };
@@ -9538,16 +9568,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         sortSourcesByPreference();
         // Restore saved side-pane source selections that arrived in background without clobbering user actions
         if (savedSideSnap && Array.isArray(savedSideSnap.sidePanes) && savedSideSnap.sidePanes.length && Array.isArray(state.sidePanes)) {
+          const usedRestoredIds = new Set(state.sidePanes.map(sp => sp && sp.sourceId).filter(Boolean));
           state.sidePanes.forEach((p, idx) => {
             if (!p) return;
             const validList = getSideSourcesForKind(p.kind);
             const hasCur = p.sourceId && validList.some(s => s.id === p.sourceId);
             if (!hasCur) {
-              const savedEntry = savedSideSnap.sidePanes.find(sp => sp && sp.kind === p.kind) || savedSideSnap.sidePanes[idx];
-              const matchName = savedEntry && (savedEntry.sourceName || savedEntry.name || '');
-              const matched = matchName ? validList.find(s => s.name === matchName || s.displayName === matchName) : null;
-              if (matched) p.sourceId = matched.id;
-              else if (validList.length) p.sourceId = validList[0].id;
+              const atIdx = savedSideSnap.sidePanes[idx];
+              const savedEntry = (atIdx && atIdx.kind === p.kind)
+                ? atIdx
+                : (savedSideSnap.sidePanes.find(sp => sp && sp.kind === p.kind) || atIdx);
+              const matchName = savedEntry && (savedEntry.sourceKey || savedEntry.sourceName || savedEntry.displayName || savedEntry.name || '');
+              const matched = matchName
+                ? validList.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === matchName || s.name === matchName || s.displayName === matchName)
+                : null;
+              if (matched) {
+                p.sourceId = matched.id;
+                usedRestoredIds.add(matched.id);
+              } else if (validList.length) {
+                const fallback = validList.find(s => !usedRestoredIds.has(s.id)) || validList[0];
+                p.sourceId = fallback.id;
+                usedRestoredIds.add(fallback.id);
+              }
             }
           });
         }
@@ -10283,7 +10325,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         { id: 'd4', name: 'niv.bdb', displayName: autoPrettyName('niv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('NIV'), verseCount: 22 },
         { id: 'd5', name: 'esv.bdb', displayName: autoPrettyName('esv.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('ESV'), verseCount: 22 },
         { id: 'd6', name: 'klb.bdb', displayName: autoPrettyName('klb.bdb', ''), ext: 'bdb', kind: 'bdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: mkDemo('현대인의'), verseCount: 22 },
-        { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요.']])]])]]), verseCount: 1 },
+        { id: 'dc', name: 'sample.cdb', displayName: '샘플 주석', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 미리 보기] 주석 파일을 열면 이 자리에 설명이 나타나요.'], [2, '[주석 미리 보기] 2절 해설 예시입니다.'], [3, '[주석 미리 보기] 3절 해설 예시입니다.']])]])]]), verseCount: 3 },
+        { id: 'dc2', name: 'sample2.cdb', displayName: '샘플 주석 2', ext: 'cdb', kind: 'cdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[주석 2 미리 보기] 두 번째 주석 창에서 다른 주석을 나란히 비교할 수 있어요.'], [2, '[주석 2 미리 보기] 2절 비교 해설 예시입니다.'], [3, '[주석 2 미리 보기] 3절 비교 해설 예시입니다.']])]])]]), verseCount: 3 },
         { id: 'ds', name: 'sample.sdb', displayName: '샘플 원어', ext: 'sdb', kind: 'sdb', size: 0, format: '미리 보기', encoding: '-', status: 'ok', error: null, diagnostics: { hex: '', ascii: '', schema: null }, data: new Map([[66, new Map([[11, new Map([[1, '[원어 미리 보기] H0001 G0001 코드가 깔끔하게 표시돼요.']])]])]]), verseCount: 1 }
       ];
       state.compareCount = 2; state.layout = 'vertical';
@@ -12010,8 +12053,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         gridTopRowPct: 50,
         gridColPct: 50,
         gridCol3Ratios: [1, 1, 1],
-        sidePaneRatios: [1, 1, 1],
-        sidePaneVRatios: [1, 1, 1],
+        sidePaneRatios: [1, 1, 1, 1],
+        sidePaneVRatios: [1, 1, 1, 1],
         mainColRatios: [1, 1, 1, 1, 1, 1],
         mainRowRatios: [1, 1, 1, 1, 1, 1]
       };
@@ -12040,8 +12083,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!Number.isFinite(ms.gridTopRowPct)) ms.gridTopRowPct = 50;
       if (!Number.isFinite(ms.gridColPct)) ms.gridColPct = 50;
       if (!Array.isArray(ms.gridCol3Ratios) || ms.gridCol3Ratios.length < 3) ms.gridCol3Ratios = padRatios(ms.gridCol3Ratios, 3);
-      if (!Array.isArray(ms.sidePaneRatios) || ms.sidePaneRatios.length < 3) ms.sidePaneRatios = padRatios(ms.sidePaneRatios, 3);
-      if (!Array.isArray(ms.sidePaneVRatios) || ms.sidePaneVRatios.length < 3) ms.sidePaneVRatios = padRatios(ms.sidePaneVRatios, 3);
+      if (!Array.isArray(ms.sidePaneRatios) || ms.sidePaneRatios.length < MAX_SIDE_PANES) ms.sidePaneRatios = padRatios(ms.sidePaneRatios, MAX_SIDE_PANES);
+      if (!Array.isArray(ms.sidePaneVRatios) || ms.sidePaneVRatios.length < MAX_SIDE_PANES) ms.sidePaneVRatios = padRatios(ms.sidePaneVRatios, MAX_SIDE_PANES);
       if (!Array.isArray(ms.mainColRatios) || ms.mainColRatios.length < MAX_COMPARE_PANES) ms.mainColRatios = padRatios(ms.mainColRatios, MAX_COMPARE_PANES);
       if (!Array.isArray(ms.mainRowRatios) || ms.mainRowRatios.length < MAX_COMPARE_PANES) ms.mainRowRatios = padRatios(ms.mainRowRatios, MAX_COMPARE_PANES);
       return ms;
@@ -12358,8 +12401,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ms.gridCol3Ratios = [1, 1, 1];
         ms.gridTopRowPct = 50;
       } else if (reason === 'side') {
-        ms.sidePaneRatios = [1, 1, 1];
-        ms.sidePaneVRatios = [1, 1, 1];
+        ms.sidePaneRatios = [1, 1, 1, 1];
+        ms.sidePaneVRatios = [1, 1, 1, 1];
       }
 
       if (isSideOpen && sideCols > 0) {
@@ -12499,8 +12542,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
 
-    // === v75 Independent 1~3 Side Pane Engine (주석 / 원어 / 사전) ===
-    const MAX_SIDE_PANES = 3;
+    // === v75/v136 Independent 1~4 Side Pane Engine (주석 최대 2 / 원어 / 사전) ===
     const SIDE_KIND_LABEL = { cdb: '주석', sdb: '원어', dct: '사전' };
 
     function _makeSidePaneId() {
@@ -12509,12 +12551,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function normalizeSidePanes(rawPanes) {
       const valid = [];
-      const seenKinds = new Set();
+      const kindCounts = { cdb: 0, sdb: 0, dct: 0 };
       if (Array.isArray(rawPanes)) {
         for (const p of rawPanes) {
           if (!p || !['cdb', 'sdb', 'dct'].includes(p.kind)) continue;
-          if (seenKinds.has(p.kind)) continue;
-          seenKinds.add(p.kind);
+          const limit = p.kind === 'cdb' ? MAX_CDB_SIDE_PANES : 1;
+          if (kindCounts[p.kind] >= limit) continue;
+          kindCounts[p.kind]++;
           valid.push({
             id: p.id || _makeSidePaneId(),
             kind: p.kind,
@@ -12597,8 +12640,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return allOk.filter(s => s.kind === 'sdb').slice().sort((a, b) => (isDictSource(a) ? 1 : 0) - (isDictSource(b) ? 1 : 0));
       };
       const out = [];
+      const kindCounts = { cdb: 0, sdb: 0, dct: 0 };
+      const usedIds = new Set();
       for (const raw of savedPanes) {
         if (!raw || !['cdb', 'sdb', 'dct'].includes(raw.kind)) continue;
+        const limit = raw.kind === 'cdb' ? MAX_CDB_SIDE_PANES : 1;
+        if (kindCounts[raw.kind] >= limit) continue;
+        kindCounts[raw.kind]++;
         const list = byKind(raw.kind);
         let matched = null;
         if (raw.sourceKey) {
@@ -12607,7 +12655,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!matched && raw.displayName) {
           matched = list.find(s => String(s.displayName || '') === raw.displayName);
         }
-        if (!matched && list.length) matched = list[0];
+        if (!matched && list.length) {
+          matched = list.find(s => !usedIds.has(s.id)) || list[0];
+        }
+        if (matched) usedIds.add(matched.id);
         out.push({
           id: _makeSidePaneId(),
           kind: raw.kind,
@@ -12707,7 +12758,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         panes.push(newPane);
         return { panes, added: true, replaced: false };
       }
-      // Already at 3 panes -> replace the 3rd pane with dictionary while preserving panes 1 & 2
+      // Already at max panes -> replace the last pane with dictionary while preserving earlier panes
       panes[MAX_SIDE_PANES - 1] = newPane;
       return { panes, added: false, replaced: true };
     }
@@ -12735,7 +12786,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return false;
       }
       if (state.sidePanelOpen && curPanes.length >= MAX_SIDE_PANES) {
-        showToast('보조 창은 최대 3단까지 열 수 있어요. 필요 없는 창의 × 버튼을 눌러 닫아 주세요.');
+        showToast(`보조 창은 최대 ${MAX_SIDE_PANES}단까지 열 수 있어요. 필요 없는 창의 × 버튼을 눌러 닫아 주세요.`);
         return false;
       }
       const used = new Set(curPanes.map(p => p.sourceId).filter(Boolean));
@@ -12747,6 +12798,49 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
       persistSidePanesPrefs();
       renderSidePanel();
+      if (typeof saveSession === 'function') saveSession();
+      return true;
+    }
+
+    function addExtraCommentaryPane(afterIdx = -1) {
+      const panes = ensureSidePanesInitialized();
+      const deduped = normalizeSidePanes(panes);
+      if (deduped.length !== panes.length) {
+        state.sidePanes = deduped;
+      }
+      const curPanes = state.sidePanes;
+      const cdbCount = curPanes.filter(p => p && p.kind === 'cdb').length;
+      if (cdbCount >= MAX_CDB_SIDE_PANES) return false;
+      if (curPanes.length >= MAX_SIDE_PANES) {
+        showToast(`보조 창은 최대 ${MAX_SIDE_PANES}단까지 열 수 있어요. 필요 없는 창의 × 버튼을 눌러 닫아 주세요.`);
+        return false;
+      }
+      const list = getSideSourcesForKind('cdb');
+      const usedCdbIds = new Set(curPanes.filter(p => p && p.kind === 'cdb' && p.sourceId).map(p => p.sourceId));
+      let picked = null;
+      if (list.length) {
+        const savedKey2 = _getLastSourceForKind('cdb2');
+        if (savedKey2) {
+          const hitSaved2 = list.find(s => (typeof getSideSourceKey === 'function' ? getSideSourceKey(s) : s.name) === savedKey2 || s.displayName === savedKey2 || s.id === savedKey2);
+          if (hitSaved2 && !usedCdbIds.has(hitSaved2.id)) picked = hitSaved2;
+        }
+        if (!picked) picked = list.find(s => !usedCdbIds.has(s.id)) || list[0];
+      }
+      const newPane = { id: _makeSidePaneId(), kind: 'cdb', sourceId: picked ? picked.id : null };
+      if (afterIdx >= 0 && afterIdx < curPanes.length) {
+        curPanes.splice(afterIdx + 1, 0, newPane);
+      } else {
+        const lastCdbIdx = curPanes.reduce((acc, p, i) => (p && p.kind === 'cdb' ? i : acc), -1);
+        if (lastCdbIdx >= 0) curPanes.splice(lastCdbIdx + 1, 0, newPane);
+        else curPanes.push(newPane);
+      }
+      if (picked) _setLastSourceForKind('cdb2', picked);
+      state.sidePanelOpen = true;
+      state.sideSplit = curPanes.length >= 2;
+      rebalanceManualSizesForCurrentCounts('side');
+      if (typeof syncSidePanelPos === 'function') syncSidePanelPos();
+      persistSidePanesPrefs();
+      renderSidePanel({ force: true });
       if (typeof saveSession === 'function') saveSession();
       return true;
     }
@@ -12967,11 +13061,44 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const panes = normalizeSidePanes(rawPanes);
       state.sidePanes = panes;
       if (state.sidePanelOpen) {
-        const hitIdx = panes.findIndex(p => p.kind === kind);
-        if (hitIdx >= 0) {
-          closeSidePaneAt(hitIdx);
+        const hitIndices = [];
+        panes.forEach((p, i) => { if (p && p.kind === kind) hitIndices.push(i); });
+        if (hitIndices.length === 1) {
+          closeSidePaneAt(hitIndices[0]);
           syncMoreSideToggleButtons();
-          return { action: 'closed', kind, idx: hitIdx };
+          return { action: 'closed', kind, idx: hitIndices[0] };
+        }
+        if (hitIndices.length > 1) {
+          let cdbOrd = 0;
+          for (const hi of hitIndices) {
+            const p = panes[hi];
+            if (p && p.sourceId) {
+              const _srcObj = (state.sources || []).find(s => s && s.id === p.sourceId);
+              if (_srcObj) {
+                const saveKey = (kind === 'cdb' && cdbOrd >= 1) ? 'cdb2' : kind;
+                _setLastSourceForKind(saveKey, _srcObj);
+              }
+            }
+            if (kind === 'cdb') cdbOrd++;
+          }
+          state.sidePanes = panes.filter(p => p && p.kind !== kind);
+          if (kind === 'dct') state.activeStrongCode = '';
+          if (!state.sidePanes.length) {
+            state.sidePanelOpen = false;
+            state.sideSplit = false;
+            const panelEl = $('sidePanel');
+            if (panelEl) panelEl.classList.add('hidden');
+            rebalanceManualSizesForCurrentCounts('side');
+            updateEqualColumnLayout();
+          } else {
+            state.sideSplit = state.sidePanes.length >= 2;
+            rebalanceManualSizesForCurrentCounts('side');
+            renderSidePanel({ force: true });
+          }
+          syncMoreSideToggleButtons();
+          persistSidePanesPrefs();
+          if (typeof saveSession === 'function') saveSession();
+          return { action: 'closed', kind, count: hitIndices.length };
         }
       }
       const ok = addSidePane(kind);
@@ -12982,10 +13109,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function closeSidePaneAt(idx) {
       const panes = ensureSidePanesInitialized();
       if (idx < 0 || idx >= panes.length) return false;
+      const cdbOrdinal = (panes[idx] && panes[idx].kind === 'cdb')
+        ? panes.slice(0, idx).filter(p => p && p.kind === 'cdb').length
+        : 0;
       const removed = panes.splice(idx, 1)[0];
       if (removed && removed.kind && removed.sourceId) {
         const _srcObj = (state.sources || []).find(s => s && s.id === removed.sourceId);
-        if (_srcObj) _setLastSourceForKind(removed.kind, _srcObj);
+        if (_srcObj) {
+          const saveKey = (removed.kind === 'cdb' && cdbOrdinal >= 1) ? 'cdb2' : removed.kind;
+          _setLastSourceForKind(saveKey, _srcObj);
+        }
       }
       if (removed && removed.kind === 'dct' && !panes.some(p => p.kind === 'dct')) {
         state.activeStrongCode = '';
@@ -13000,7 +13133,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } else {
         state.sideSplit = panes.length >= 2;
         rebalanceManualSizesForCurrentCounts('side');
-        renderSidePanel();
+        renderSidePanel({ force: true });
       }
       if (typeof syncMoreSideToggleButtons === 'function') syncMoreSideToggleButtons();
       persistSidePanesPrefs();
@@ -13388,7 +13521,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       updateEqualColumnLayout();
 
       wrapEl.innerHTML = '';
+      const cdbTotal = panes.filter(p => p && p.kind === 'cdb').length;
+      let cdbSeen = 0;
       panes.forEach((pane, idx) => {
+        const cdbOrd = pane.kind === 'cdb' ? cdbSeen++ : -1;
+        const kindLabel = (pane.kind === 'cdb' && cdbTotal >= 2) ? `주석${cdbOrd + 1}` : (SIDE_KIND_LABEL[pane.kind] || '보조');
+
         const card = document.createElement('section');
         card.className = 'side-pane-card';
         card.setAttribute('data-side-pane-idx', String(idx));
@@ -13398,7 +13536,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
         const kindBadge = document.createElement('span');
         kindBadge.className = `side-pane-kind kind-${pane.kind}`;
-        kindBadge.textContent = SIDE_KIND_LABEL[pane.kind] || '보조';
+        kindBadge.textContent = kindLabel;
 
         const sel = document.createElement('select');
         sel.className = 'side-pane-select';
@@ -13413,7 +13551,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         btnClose.type = 'button';
         btnClose.className = 'side-pane-close';
         btnClose.setAttribute('data-close-pane-idx', String(idx));
-        btnClose.setAttribute('aria-label', `${SIDE_KIND_LABEL[pane.kind] || '보조'} 창 닫기`);
+        btnClose.setAttribute('aria-label', `${kindLabel} 창 닫기`);
         btnClose.title = '이 창 닫기';
         btnClose.textContent = '×';
         btnClose.addEventListener('click', () => closeSidePaneAt(idx));
@@ -13422,6 +13560,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const headSpacer = document.createElement('span');
         headSpacer.className = 'side-pane-head-spacer';
         head.appendChild(headSpacer);
+
+        if (pane.kind === 'cdb' && cdbTotal < MAX_CDB_SIDE_PANES && panes.length < MAX_SIDE_PANES) {
+          const btnAddCdb = document.createElement('button');
+          btnAddCdb.type = 'button';
+          btnAddCdb.className = 'side-split-btn side-pane-add-cdb-btn';
+          btnAddCdb.setAttribute('data-add-cdb-after', String(idx));
+          btnAddCdb.setAttribute('aria-label', '주석 창 추가');
+          btnAddCdb.title = '주석 창 하나 더 열기 (최대 2개)';
+          btnAddCdb.innerHTML = '<span class="add-cdb-plus">+</span><span class="add-cdb-label"> 창 추가</span>';
+          btnAddCdb.addEventListener('click', () => addExtraCommentaryPane(idx));
+          head.appendChild(btnAddCdb);
+        }
 
         const isCornerPane = isHoriz ? (idx === panes.length - 1) : (idx === 0);
         if (isCornerPane) {
@@ -13555,7 +13705,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const nextId = sel.value;
           pane.sourceId = nextId;
           const nextSrc = list.find(s => s.id === nextId);
-          if (nextSrc) _setLastSourceForKind(pane.kind, nextSrc);
+          if (nextSrc) {
+            const saveKey = (pane.kind === 'cdb' && cdbOrd >= 1) ? 'cdb2' : pane.kind;
+            _setLastSourceForKind(saveKey, nextSrc);
+          }
           persistSidePanesPrefs();
           if (typeof saveSession === 'function') saveSession();
           // Defer DOM rebuild so native <select> finishes closing/releasing focus cleanly
@@ -13913,7 +14066,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       let sideLabel = '보조 창 닫힘';
       if (p.sidePanelOpen) {
         if (Array.isArray(p.sidePanes) && p.sidePanes.length) {
-          sideLabel = p.sidePanes.map(sp => _sideKindLabel(sp.kind)).filter(Boolean).join('·');
+          const cdbTotal = p.sidePanes.filter(sp => sp && sp.kind === 'cdb').length;
+          let cdbSeen = 0;
+          sideLabel = p.sidePanes.map(sp => {
+            if (!sp) return '';
+            if (sp.kind === 'cdb' && cdbTotal >= 2) return `주석${++cdbSeen}`;
+            return _sideKindLabel(sp.kind);
+          }).filter(Boolean).join('·');
         } else {
           sideLabel = p.sideSplit ? '보조 창 2개' : _sideKindLabel(p.sideTab || 'cdb');
         }
