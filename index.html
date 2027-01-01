@@ -5917,6 +5917,82 @@
       cuv: 'CUV (중국어)', jlb: 'JLB (일본어)'
     };
 
+    const KOREAN_TRANS_NAMES = new Set([
+      '개역개정', '개역한글', '새번역', '현대인의', '쉬운말', '쉬운',
+      '표준새번역', '공동번역', '흠정역', '우리말', '바른'
+    ]);
+
+    const SCRIPT_LANG_LABELS = {
+      si: '싱할라어',
+      th: '태국어',
+      ar: '아랍어',
+      he: '히브리어',
+      el: '그리스어',
+      ru: '러시아어',
+      hi: '힌디어',
+      ja: '일본어',
+      zh: '중국어'
+    };
+
+    const FOREIGN_NAME_LONG_RE = /(sinhala|sinhalese|sinhal|thai|vietnam|arabic|hebrew|greek|russian|hindi|tamil|telugu|malayalam|burmese|myanmar|khmer|indonesian|malay|tagalog|filipino|spanish|espanol|french|francais|german|deutsch|italian|portuguese|dutch|polish|turkish|swahili|english|chinese|japanese)/i;
+    const FOREIGN_NAME_TOKEN_RE = /(?:^|[\s\-_.0-9])(si|th|vn|viet|ar|arab|heb|grk|ru|rus|hi|ta|te|eng|chn|jpn|esp|fra|deu|por|ind)(?:$|[\s\-_.0-9])/i;
+
+    function _appendScriptLabelIfNeeded(name, contentScript) {
+      const langLabel = contentScript ? SCRIPT_LANG_LABELS[contentScript] : '';
+      if (!langLabel) return name;
+      if (String(name || '').includes(langLabel)) return name;
+      return `${name} (${langLabel})`;
+    }
+
+    function detectSourceScript(dataMap, sampleLimit = 40) {
+      if (!dataMap || typeof dataMap.values !== 'function') return '';
+      const counts = {
+        ko: 0, si: 0, th: 0, ar: 0, he: 0, el: 0, ru: 0, hi: 0, ja: 0, zh: 0, latin: 0, other: 0
+      };
+      let checked = 0;
+      outer: for (const chMap of dataMap.values()) {
+        if (!chMap || typeof chMap.values !== 'function') continue;
+        for (const vMap of chMap.values()) {
+          if (!vMap || typeof vMap.values !== 'function') continue;
+          for (const rawTxt of vMap.values()) {
+            if (typeof rawTxt !== 'string' || !rawTxt) continue;
+            const txt = rawTxt
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/\b[HG]\d{1,5}\b/gi, ' ');
+            for (let i = 0; i < txt.length; i++) {
+              const c = txt.charCodeAt(i);
+              if (c < 0x41) continue;
+              if ((c >= 0xAC00 && c <= 0xD7A3) || (c >= 0x3131 && c <= 0x318E)) counts.ko++;
+              else if (c >= 0x0D80 && c <= 0x0DFF) counts.si++;
+              else if (c >= 0x0E00 && c <= 0x0E7F) counts.th++;
+              else if ((c >= 0x0600 && c <= 0x06FF) || (c >= 0x0750 && c <= 0x077F)) counts.ar++;
+              else if (c >= 0x0590 && c <= 0x05FF) counts.he++;
+              else if ((c >= 0x0370 && c <= 0x03FF) || (c >= 0x1F00 && c <= 0x1FFF)) counts.el++;
+              else if (c >= 0x0400 && c <= 0x04FF) counts.ru++;
+              else if (c >= 0x0900 && c <= 0x097F) counts.hi++;
+              else if (c >= 0x3040 && c <= 0x30FF) counts.ja++;
+              else if ((c >= 0x3400 && c <= 0x4DBF) || (c >= 0x4E00 && c <= 0x9FFF) || (c >= 0xF900 && c <= 0xFAFF)) counts.zh++;
+              else if ((c >= 0x41 && c <= 0x5A) || (c >= 0x61 && c <= 0x7A) || (c >= 0x00C0 && c <= 0x024F)) counts.latin++;
+              else if ((c >= 0x0530 && c <= 0x058F) || (c >= 0x0980 && c <= 0x0D7F) || (c >= 0x0E80 && c <= 0x137F) || (c >= 0x1780 && c <= 0x17FF)) counts.other++;
+            }
+            checked++;
+            if (checked >= sampleLimit) break outer;
+          }
+        }
+      }
+      const total = Object.values(counts).reduce((a, b) => a + b, 0);
+      if (total < 10) return '';
+      if (counts.ko >= 10 && counts.ko >= total * 0.25) return 'ko';
+      if (counts.ja >= 10 && (counts.ja + counts.zh) >= total * 0.45 && counts.ja >= total * 0.15) return 'ja';
+      let bestKey = '';
+      let bestVal = 0;
+      for (const [k, v] of Object.entries(counts)) {
+        if (v > bestVal) { bestVal = v; bestKey = k; }
+      }
+      if (!bestKey || bestVal < total * 0.35) return '';
+      return bestKey;
+    }
+
     function sanitizeDisplayText(str) {
       return String(str || '')
         .replace(new RegExp('\uC131\uACBD', 'g'), '')
@@ -5928,7 +6004,8 @@
         .trim();
     }
 
-    function autoPrettyName(fileName, headerTitle) {
+    function autoPrettyName(fileName, headerTitle, contentScript = '') {
+      const script = String(contentScript || '').trim().toLowerCase();
       // 0) Known dictionary filenames -> clean Korean names
       const _baseNoExt = String(fileName || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
       if (!(state.customNames && state.customNames[fileName])) {
@@ -5940,38 +6017,57 @@
         const cleaned = sanitizeDisplayText(state.customNames[fileName]);
         if (cleaned) return cleaned;
       }
-      // 2) 파일 내부 메타/첫 줄에 한글 제목이 있으면 활용
-      if (headerTitle && /[가-힣]{2,}/.test(headerTitle)) {
-        const cleaned = sanitizeDisplayText(headerTitle);
-        if (cleaned && cleaned.length <= 24) return cleaned;
-      }
-      // 3) 파일명 정규화 후 매핑 테이블 검색
-      const base = fileName.replace(/\.[^.]+$/, '');
+      // 2) 파일명 정규화 + 외국어 본문/파일명 판별
+      const base = String(fileName || '').replace(/\.[^.]+$/, '');
       const stripped = base.replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
       const lower = stripped.toLowerCase();
       const compact = lower.replace(/[\s\-_.0-9]+/g, '');
       const withUnder = lower.replace(/[\s\-]+/g, '_').replace(/_?\d+$/g, '');
       const tokens = lower.split(/[\s\-_.]+/).filter(Boolean);
+      const hasForeignNameHint = FOREIGN_NAME_LONG_RE.test(lower) || FOREIGN_NAME_TOKEN_RE.test(lower);
+      const allowKoreanMap = script ? (script === 'ko') : !hasForeignNameHint;
 
-      // '쉬운말' vs '쉬운' 명확히 구분 (금지어 제거 후에도 섞이지 않도록 우선 판별)
-      const hasEasyWord = compact.includes('쉬운말') || compact.includes('easyword') || tokens.includes('ew') || tokens.includes('kew') || tokens.includes('korew') || withUnder === 'kor_ew';
-      if (hasEasyWord) return '쉬운말';
-      const hasEasy = compact.includes('쉬운') || compact.includes('easy') || compact.includes('esy') || tokens.includes('ez') || tokens.includes('kcb');
-      if (hasEasy) return '쉬운';
+      // 3) 파일 내부 메타/첫 줄에 한글 제목이 있으면 활용 (비한국어 본문이면 실제 언어 병기)
+      if (headerTitle && /[가-힣]{2,}/.test(headerTitle)) {
+        const cleaned = sanitizeDisplayText(headerTitle);
+        if (cleaned && cleaned.length <= 24) {
+          return (!allowKoreanMap && script && script !== 'ko')
+            ? _appendScriptLabelIfNeeded(cleaned, script)
+            : cleaned;
+        }
+      }
 
-      if (TRANS_NAME_MAP[withUnder]) return TRANS_NAME_MAP[withUnder];
-      if (TRANS_NAME_MAP[compact]) return TRANS_NAME_MAP[compact];
+      const _pickMapped = (val) => {
+        if (!val) return '';
+        if (!allowKoreanMap && KOREAN_TRANS_NAMES.has(val)) return '';
+        return val;
+      };
+
+      // '쉬운말' vs '쉬운' 명확히 구분 (한국어 본문일 때만 매핑)
+      if (allowKoreanMap) {
+        const hasEasyWord = compact.includes('쉬운말') || compact.includes('easyword') || tokens.includes('ew') || tokens.includes('kew') || tokens.includes('korew') || withUnder === 'kor_ew';
+        if (hasEasyWord) return '쉬운말';
+        const hasEasy = compact.includes('쉬운') || compact.includes('easy') || compact.includes('esy') || tokens.includes('ez') || tokens.includes('kcb');
+        if (hasEasy) return '쉬운';
+      }
+
+      let mapped = _pickMapped(TRANS_NAME_MAP[withUnder]) || _pickMapped(TRANS_NAME_MAP[compact]);
+      if (mapped) return _appendScriptLabelIfNeeded(mapped, script);
       // 부분 토큰 매칭 (예: k_nkrv_2024, kor_rev_v2)
       for (const tk of tokens) {
-        if (TRANS_NAME_MAP[tk]) return TRANS_NAME_MAP[tk];
+        mapped = _pickMapped(TRANS_NAME_MAP[tk]);
+        if (mapped) return _appendScriptLabelIfNeeded(mapped, script);
       }
-      // 긴 키부터 포함 검사
+      // 긴 키부터 포함 검사 (3글자 코드의 타 단어 오매칭 방지를 위해 길이 4 이상만 부분 포함 허용)
       const keys = Object.keys(TRANS_NAME_MAP).sort((a, b) => b.length - a.length);
       for (const k of keys) {
-        if (k.length >= 3 && compact.includes(k)) return TRANS_NAME_MAP[k];
+        if (k.length >= 4 && compact.includes(k)) {
+          mapped = _pickMapped(TRANS_NAME_MAP[k]);
+          if (mapped) return _appendScriptLabelIfNeeded(mapped, script);
+        }
       }
       const fallback = sanitizeDisplayText(stripped.replace(/\d+$/g, '')) || sanitizeDisplayText(base) || '번역본';
-      return fallback;
+      return _appendScriptLabelIfNeeded(fallback, script);
     }
 
     function shortFileTag(fileName) {
@@ -6016,11 +6112,13 @@
     function getSourceSortRank(s) {
       if (!s || s.kind !== 'bdb') return 10;
       if (s.status !== 'ok') return 9;
-      const base = autoPrettyName(s.name, s.headerTitle);
+      const base = autoPrettyName(s.name, s.headerTitle, s.contentScript);
       const disp = String(s.displayName || '').trim();
       const stem = String(s.name || '').replace(/\.[^.]+$/, '').trim().toLowerCase();
       const isCustom = !!(state.customNames && state.customNames[s.name]);
       const isStrongVar = isStrongOrOriginalVariant(s);
+      const isNonKorean = !!(s.contentScript && s.contentScript !== 'ko');
+      if (isNonKorean && !isCustom) return 6;
       const isExactGae = (disp === '개역개정' || (!isCustom && base === '개역개정'));
       const isLooseGae = (
         disp.includes('개역개정') ||
@@ -6061,7 +6159,7 @@
       // 1) 기본 이름 재계산 (사용자 지정 이름 우선, 한자 포함 개역개정은 자동 구분)
       valid.forEach(s => {
         const isCustom = !!(state.customNames && state.customNames[s.name]);
-        let nm = autoPrettyName(s.name, s.headerTitle);
+        let nm = autoPrettyName(s.name, s.headerTitle, s.contentScript);
         if (!isCustom && s.hasHanja && nm === '개역개정') {
           nm = '개역개정판(한자)';
         }
@@ -8979,7 +9077,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (Array.isArray(state.sources)) {
             state.sources.forEach(s => {
               if (!s) return;
-              s.displayName = state.customNames[s.name] || autoPrettyName(s.name, s.headerTitle || '');
+              s.displayName = state.customNames[s.name] || autoPrettyName(s.name, s.headerTitle || '', s.contentScript);
             });
           }
         }
@@ -10654,6 +10752,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
                 encoding: s.encoding || '-',
                 headerTitle: s.headerTitle || '',
                 hasHanja: !!s.hasHanja,
+                contentScript: s.contentScript || '',
                 verseCount: s.verseCount || 0,
                 serializedData: serializeBookData(s.data),
                 serializedStrongMap: (s.strongMap && s.strongMap.size) ? Array.from(s.strongMap.entries()) : null,
@@ -10832,23 +10931,27 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function _hydrateCachedSource(it) {
       if (!it || !it.name) return null;
       const _ext = String(it.ext || (it.name.split('.').pop() || '')).toLowerCase();
+      const _kind = it.kind || guessKindFromExt(_ext);
+      const _data = deserializeBookData(it.serializedData || it.data);
+      const _contentScript = it.contentScript || (_kind === 'bdb' ? detectSourceScript(_data, 40) : '');
       const _src = {
         id: 'src_' + Math.random().toString(36).slice(2, 9),
         name: it.name,
-        displayName: autoPrettyName(it.name, it.headerTitle || ''),
+        displayName: autoPrettyName(it.name, it.headerTitle || '', _contentScript),
         headerTitle: it.headerTitle || '',
         ext: _ext,
-        kind: it.kind || guessKindFromExt(_ext),
+        kind: _kind,
         size: it.size || 0,
         format: it.format || '캐시 복원',
         encoding: it.encoding || '-',
         status: 'ok',
         error: null,
         diagnostics: { hex: '', ascii: '', schema: null },
-        data: deserializeBookData(it.serializedData || it.data),
+        data: _data,
         strongMap: (Array.isArray(it.serializedStrongMap) && it.serializedStrongMap.length) ? new Map(it.serializedStrongMap) : undefined,
         verseCount: it.verseCount || 0,
         hasHanja: !!it.hasHanja,
+        contentScript: _contentScript,
       };
       if (_ext === 'dct' || (_src.strongMap && _src.strongMap.size)) {
         try { if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(_src); } catch (_) {}
@@ -11750,7 +11853,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         ext, kind: guessKindFromExt(ext), size: u8.length,
         format: magic, encoding: '-', status: 'error', error: null,
         diagnostics: { hex: dump.hex, ascii: dump.ascii, schema: null },
-        data: new Map(), verseCount: 0, hasHanja: false
+        data: new Map(), verseCount: 0, hasHanja: false, contentScript: ''
       };
 
       if (magic === 'zip') { base.error = '압축 파일이에요. 먼저 압축을 풀어 주세요.'; base.kind = 'unsupported'; return base; }
@@ -11762,11 +11865,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           base.diagnostics.schema = res.schemaSummary;
           if (res.strongMap && res.strongMap.size) { base.strongMap = res.strongMap; if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(base); }
           base.headerTitle = res.headerTitle || '';
-          base.displayName = autoPrettyName(name, base.headerTitle);
-          if (res.ok) { base.status = 'ok'; base.data = res.data; base.verseCount = res.count; base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false; }
-          else base.error = String(base.ext || '').toLowerCase() === 'dct'
-            ? `${name} 파일은 발견했지만 형식을 읽지 못했어요 (DB 파일${res.schemaSummary ? ', 구조: ' + String(res.schemaSummary).slice(0, 60) : ''})`
-            : res.error;
+          if (res.ok) {
+            base.status = 'ok';
+            base.data = res.data;
+            base.verseCount = res.count;
+            base.hasHanja = base.kind === 'bdb' ? detectHasHanja(res.data, 100) : false;
+            base.contentScript = base.kind === 'bdb' ? detectSourceScript(res.data, 40) : '';
+          } else {
+            base.error = String(base.ext || '').toLowerCase() === 'dct'
+              ? `${name} 파일은 발견했지만 형식을 읽지 못했어요 (DB 파일${res.schemaSummary ? ', 구조: ' + String(res.schemaSummary).slice(0, 60) : ''})`
+              : res.error;
+          }
+          base.displayName = autoPrettyName(name, base.headerTitle, base.contentScript);
         } catch (err) { base.error = err.message || '파일을 열지 못했어요.'; }
         return base;
       }
@@ -11790,13 +11900,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }
       if (parsed && parsed.strongMap && parsed.strongMap.size) { base.strongMap = parsed.strongMap; if (typeof buildStrongLookupIndex === 'function') buildStrongLookupIndex(base); }
       base.headerTitle = (parsed && parsed.headerTitle) || '';
-      base.displayName = autoPrettyName(name, base.headerTitle);
       const finalCount = _parsedCount(parsed);
       if (finalCount > 0) {
         base.status = 'ok';
         base.data = parsed.data;
         base.verseCount = finalCount;
         base.hasHanja = base.kind === 'bdb' ? detectHasHanja(parsed.data, 100) : false;
+        base.contentScript = base.kind === 'bdb' ? detectSourceScript(parsed.data, 40) : '';
       } else if (_isDctText) {
         const sampleText = String(decoded.text || '').replace(/\s+/g, ' ').trim().slice(0, 60);
         const headHex = String(dump.hex || '').split(/\s+/).slice(0, 8).join(' ');
@@ -11804,6 +11914,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       } else {
         base.error = '읽을 수 있는 본문 줄(예: 01창 1:1 내용 또는 창 1:1 내용)을 찾지 못했어요.';
       }
+      base.displayName = autoPrettyName(name, base.headerTitle, base.contentScript);
       return base;
     }
 
@@ -18632,7 +18743,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const seen = new Set(loaded.map(s => s.name));
       const entries = loaded.map(s => ({
         name: s.name,
-        displayName: s.displayName || autoPrettyName(s.name, s.headerTitle || ''),
+        displayName: s.displayName || autoPrettyName(s.name, s.headerTitle || '', s.contentScript),
         loaded: true,
         src: s
       }));
@@ -18978,7 +19089,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const btn = document.createElement('button'); btn.className = 'btn btn-primary btn-sm'; btn.textContent = '저장';
         btn.addEventListener('click', () => {
           const val = sanitizeDisplayText(inp.value);
-          if (!val) { delete state.customNames[src.name]; src.displayName = autoPrettyName(src.name, src.headerTitle); }
+          if (!val) { delete state.customNames[src.name]; src.displayName = autoPrettyName(src.name, src.headerTitle, src.contentScript); }
           else { state.customNames[src.name] = val; src.displayName = val; }
           saveCustomNames(); deduplicateDisplayNames(); sortSourcesByPreference(); renderToolbar(); renderView(); renderSidePanel(); showToast('이름을 바꿨어요.', 'ok');
         });
