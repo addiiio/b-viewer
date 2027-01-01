@@ -4196,6 +4196,17 @@
       border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
     }
+    .font-zoom-hud {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+      z-index: 95; pointer-events: none; user-select: none;
+      padding: 7px 15px; border-radius: 999px;
+      font-size: clamp(12.5px, var(--ui-font), 16px); font-weight: 800;
+      border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary);
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.18);
+      opacity: 0; transition: opacity 0.15s ease;
+      white-space: nowrap;
+    }
+    .font-zoom-hud.show { opacity: 1; }
 
     .side-pos-group {
       display: inline-flex; align-items: center; margin: 0 2px 0 4px;
@@ -5396,6 +5407,7 @@
   </div>
 
   <div id="toastWrap" class="toast-wrap"></div>
+  <div id="fontZoomHud" class="font-zoom-hud" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <div id="modalToolbarConfig" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalToolbarConfigTitle">
@@ -5539,7 +5551,7 @@
           <h3 class="help-sec-title">눈이 편한 화면 색상 · 글자 크기 · 글꼴 맞추기</h3>
           <ul class="help-list">
             <li><strong>어두운 밤이나 눈이 피곤할 때 화면 색상을 바꾸려면</strong>: 위쪽 테마 선택에서 <strong>라이트 · 다크 · 따뜻한 · 세이지 · 슬레이트 · 포레스트 · 에스프레소 · 커스텀</strong> 중 원하는 색상을 고르세요. <strong>커스텀</strong>을 쓰면 번역본 1~6번 창마다 배경색과 글자색을 따로 지정해 구분하기 쉽게 만들 수 있습니다.</li>
-            <li><strong>글씨가 작거나 빽빽하게 느껴질 때</strong>: 위쪽 <span class="help-kbd">가-</span> / <span class="help-kbd">가+</span>로 글자 크기를 조절하고, <span class="help-kbd">B</span>로 글자를 굵게 하거나 줄간격 버튼으로 줄 사이 여백을 넓히세요.</li>
+            <li><strong>글씨가 작거나 빽빽하게 느껴질 때</strong>: 위쪽 <span class="help-kbd">가-</span> / <span class="help-kbd">가+</span> 버튼이나 <span class="help-kbd">Ctrl+마우스 휠</span> · <strong>터치패드(두 손가락) 확대·축소</strong>로 글자 크기를 바로 조절할 수 있습니다(다른 프로그램을 쓰는 중에도 B 뷰어 창 위에 마우스만 올려 조절 가능). <span class="help-kbd">B</span>로 글자를 굵게 하거나 줄간격 버튼으로 줄 사이 여백을 넓힐 수도 있습니다.</li>
             <li><strong>내가 좋아하는 글꼴로 바꾸고 싶을 때</strong>: <span class="help-kbd">더보기 → 본문 글꼴 → 변경</span>에서 고르세요. Chrome·Edge에서는 PC에 설치된 글꼴(함초롬·나눔·맑은 고딕 등)을 바로 고를 수 있고, Safari에서는 기본 제공 글꼴 중에서 고를 수 있습니다. 선택한 글꼴은 인쇄·문서 저장에도 그대로 적용됩니다.</li>
             <li><strong>위쪽 메뉴 버튼을 내 스타일대로 정리하고 싶을 때</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 누르는 기능만 위쪽에 꺼내 두고 순서도 바꿀 수 있습니다.</li>
           </ul>
@@ -5551,6 +5563,7 @@
             <li><span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> : 한 절씩 위·아래 이동 (주석·원어 창 함께 이동)</li>
             <li><span class="help-kbd">←</span> / <span class="help-kbd">→</span> : 이전 장 / 다음 장으로 넘기기</li>
             <li><span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> : 방금 보던 구절로 뒤로 / 앞으로 가기 (마우스 옆면 버튼도 가능)</li>
+            <li><span class="help-kbd">Ctrl+휠</span> / <strong>터치패드 확대·축소</strong> : 글자 크기 확대 / 축소 (창이 비활성화 상태여도 마우스만 올려 조절 가능)</li>
             <li><span class="help-kbd">Ctrl+F</span> / <span class="help-kbd">Cmd+F</span> / <span class="help-kbd">Ctrl+K</span> : 단어 찾기 창 열기</li>
             <li><span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> : 인쇄 · 파일 저장 열기 (프린터·PDF·PNG·Word·한글)</li>
             <li><span class="help-kbd">Ctrl+M</span> (Mac: <span class="help-kbd">Control+M</span>) : 지금 선택한 절에 메모 쓰기</li>
@@ -21803,8 +21816,165 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         saveSession();
       });
 
-      $('btnFontDec').addEventListener('click', () => { state.settings.fontSize = Math.max(14, state.settings.fontSize - 1); saveSettings(); applySettings(); });
-      $('btnFontInc').addEventListener('click', () => { state.settings.fontSize = Math.min(28, state.settings.fontSize + 1); saveSettings(); applySettings(); });
+      const FONT_SIZE_MIN = 14;
+      const FONT_SIZE_MAX = 28;
+      let _fontZoomHudTimer = null;
+      let _fontZoomSaveTimer = null;
+      let _zoomWheelAccum = 0;
+      let _zoomWheelLastAt = 0;
+      let _gestureActive = false;
+      let _gestureBaseFontSize = state.settings.fontSize;
+      let _touchPinchActive = false;
+      let _touchPinchStartDist = 0;
+      let _touchPinchBaseFontSize = state.settings.fontSize;
+
+      const showFontZoomHud = (size, limitHint = '') => {
+        const hud = $('fontZoomHud');
+        if (!hud) return;
+        hud.textContent = limitHint ? `글자 크기 ${size}px (${limitHint})` : `글자 크기 ${size}px`;
+        hud.classList.add('show');
+        if (_fontZoomHudTimer) clearTimeout(_fontZoomHudTimer);
+        _fontZoomHudTimer = setTimeout(() => {
+          _fontZoomHudTimer = null;
+          hud.classList.remove('show');
+        }, 900);
+      };
+
+      const flushFontZoomSave = () => {
+        if (!_fontZoomSaveTimer) return;
+        clearTimeout(_fontZoomSaveTimer);
+        _fontZoomSaveTimer = null;
+        saveSettings();
+      };
+
+      const scheduleFontZoomSave = () => {
+        if (_fontZoomSaveTimer) clearTimeout(_fontZoomSaveTimer);
+        _fontZoomSaveTimer = setTimeout(() => {
+          _fontZoomSaveTimer = null;
+          saveSettings();
+        }, 200);
+      };
+
+      const setReaderFontSize = (nextSize, opts = {}) => {
+        const clamped = Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, Math.round(Number(nextSize) || 16)));
+        const changed = clamped !== state.settings.fontSize;
+        if (changed) {
+          state.settings.fontSize = clamped;
+          applySettings();
+          if (opts.immediateSave) {
+            if (_fontZoomSaveTimer) { clearTimeout(_fontZoomSaveTimer); _fontZoomSaveTimer = null; }
+            saveSettings();
+          } else {
+            scheduleFontZoomSave();
+          }
+        }
+        if (opts.showHud) {
+          let limitHint = '';
+          if (!changed && opts.attemptDir > 0 && clamped >= FONT_SIZE_MAX) limitHint = '최대';
+          else if (!changed && opts.attemptDir < 0 && clamped <= FONT_SIZE_MIN) limitHint = '최소';
+          showFontZoomHud(clamped, limitHint);
+        }
+        return changed;
+      };
+
+      $('btnFontDec').addEventListener('click', () => { setReaderFontSize(state.settings.fontSize - 1, { immediateSave: true }); });
+      $('btnFontInc').addEventListener('click', () => { setReaderFontSize(state.settings.fontSize + 1, { immediateSave: true }); });
+
+      // Ctrl/Cmd + 마우스 휠 및 터치패드 확대·축소로 글자 크기 변경 (비활성화 창·비활성 패널 포함, 포커스 불필요)
+      window.addEventListener('wheel', e => {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+        if (_gestureActive) { e.preventDefault(); return; }
+        e.preventDefault();
+        e.stopPropagation();
+        let dy = Number(e.deltaY) || 0;
+        if (!dy) return;
+        if (e.deltaMode === 1) dy *= 33;
+        else if (e.deltaMode === 2) dy *= 400;
+        const now = Date.now();
+        if (now - _zoomWheelLastAt > 260 || (_zoomWheelAccum > 0 && dy < 0) || (_zoomWheelAccum < 0 && dy > 0)) {
+          _zoomWheelAccum = 0;
+        }
+        _zoomWheelLastAt = now;
+        const isDiscreteMouse = (e.deltaMode !== 0) || (Number.isInteger(dy) && Math.abs(dy) >= 48);
+        if (isDiscreteMouse) {
+          _zoomWheelAccum = 0;
+          const dir = dy < 0 ? 1 : -1;
+          setReaderFontSize(state.settings.fontSize + dir, { showHud: true, attemptDir: dir });
+          return;
+        }
+        _zoomWheelAccum += dy;
+        const PINCH_WHEEL_STEP = 18;
+        if (Math.abs(_zoomWheelAccum) >= PINCH_WHEEL_STEP) {
+          const rawSteps = Math.trunc(_zoomWheelAccum / PINCH_WHEEL_STEP);
+          _zoomWheelAccum -= rawSteps * PINCH_WHEEL_STEP;
+          const delta = -rawSteps;
+          const dir = delta > 0 ? 1 : -1;
+          setReaderFontSize(state.settings.fontSize + delta, { showHud: true, attemptDir: dir });
+        }
+      }, { passive: false, capture: true });
+
+      // Safari macOS 트랙패드 핀치 제스처
+      window.addEventListener('gesturestart', e => {
+        e.preventDefault();
+        _gestureActive = true;
+        _gestureBaseFontSize = state.settings.fontSize;
+      }, { passive: false, capture: true });
+      window.addEventListener('gesturechange', e => {
+        e.preventDefault();
+        if (!_gestureActive) return;
+        const sc = Number(e.scale) || 1;
+        const delta = Math.round((sc - 1) * 14);
+        const target = _gestureBaseFontSize + delta;
+        const dir = sc > 1 ? 1 : (sc < 1 ? -1 : 0);
+        if (target !== state.settings.fontSize || (dir && (target > FONT_SIZE_MAX || target < FONT_SIZE_MIN))) {
+          setReaderFontSize(target, { showHud: true, attemptDir: dir });
+        }
+      }, { passive: false, capture: true });
+      window.addEventListener('gestureend', e => {
+        e.preventDefault();
+        _gestureActive = false;
+      }, { passive: false, capture: true });
+
+      // 터치스크린 두 손가락 핀치 확대·축소 (이미지 확대 모달 제외)
+      const _getTouchPairDist = (touches) => {
+        const dx = touches[0].clientX - touches[1].clientX;
+        const dy = touches[0].clientY - touches[1].clientY;
+        return Math.hypot(dx, dy);
+      };
+      window.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 2) { _touchPinchActive = false; return; }
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('#modalNoteImageView')) {
+          _touchPinchActive = false; return;
+        }
+        const dist = _getTouchPairDist(e.touches);
+        if (dist >= 10) {
+          _touchPinchActive = true;
+          _touchPinchStartDist = dist;
+          _touchPinchBaseFontSize = state.settings.fontSize;
+        }
+      }, { passive: true, capture: true });
+      window.addEventListener('touchmove', e => {
+        if (!_touchPinchActive || !e.touches || e.touches.length !== 2 || !_touchPinchStartDist) return;
+        e.preventDefault();
+        const dist = _getTouchPairDist(e.touches);
+        const ratio = dist / _touchPinchStartDist;
+        const delta = Math.round((ratio - 1) * 14);
+        const target = _touchPinchBaseFontSize + delta;
+        const dir = ratio > 1 ? 1 : (ratio < 1 ? -1 : 0);
+        if (target !== state.settings.fontSize || (dir && (target > FONT_SIZE_MAX || target < FONT_SIZE_MIN))) {
+          setReaderFontSize(target, { showHud: true, attemptDir: dir });
+        }
+      }, { passive: false, capture: true });
+      window.addEventListener('touchend', e => {
+        if (!e.touches || e.touches.length < 2) { _touchPinchActive = false; _touchPinchStartDist = 0; }
+      }, { passive: true, capture: true });
+      window.addEventListener('touchcancel', () => {
+        _touchPinchActive = false; _touchPinchStartDist = 0;
+      }, { passive: true, capture: true });
+
+      window.addEventListener('pagehide', flushFontZoomSave);
+      window.addEventListener('beforeunload', flushFontZoomSave);
+
       $('btnToggleBold').addEventListener('click', e => { state.settings.boldText = !state.settings.boldText; saveSettings(); applySettings(); if (e.currentTarget && typeof e.currentTarget.blur === 'function') e.currentTarget.blur(); });
       $('selectLineHeight').addEventListener('change', e => { state.settings.lineHeight = +e.target.value; saveSettings(); applySettings(); });
 
