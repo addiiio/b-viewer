@@ -13518,7 +13518,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const head = document.createElement('div');
         head.className = 'ctx-menu-head';
         const refRangeText = crossSegs.length > 1
-          ? `${bObj.abbr} ${targetChapter}:${crossSegs[0].verse}~${crossSegs[crossSegs.length - 1].verse}`
+          ? `${bObj.abbr} ${targetChapter}:${crossSegs[0].verse}~${targetChapter}:${crossSegs[crossSegs.length - 1].verse}`
           : `${bObj.abbr} ${targetChapter}:${effV}`;
         head.textContent = refRangeText + (doc?.displayName ? ` · ${doc.displayName}` : '');
         menu.appendChild(head);
@@ -16519,7 +16519,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       const firstV = verses[0];
       const lastV = verses[verses.length - 1];
-      const rangeSpan = firstV === lastV ? `${firstV}` : `${firstV}~${lastV}`;
+      const rangeRef = firstV === lastV ? `${chapter}:${firstV}` : `${chapter}:${firstV}~${chapter}:${lastV}`;
 
       if (list.length === 1) {
         const d0 = list[0];
@@ -16531,10 +16531,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           }).join('\n');
         }
         const header = fmt === 'bracket'
-          ? `${docLabel ? `[${docLabel}] ` : ''}${bObj.abbr} ${chapter}:${rangeSpan}`
+          ? `${docLabel ? `[${docLabel}] ` : ''}${bObj.abbr} ${rangeRef}`
           : (fmt === 'full'
-            ? `${bObj.name} ${chapter}:${rangeSpan}${docLabel ? ` (${docLabel})` : ''}`
-            : `${bObj.abbr} ${chapter}:${rangeSpan}${docLabel ? ` (${docLabel})` : ''}`);
+            ? `${bObj.name} ${rangeRef}${docLabel ? ` (${docLabel})` : ''}`
+            : `${bObj.abbr} ${rangeRef}${docLabel ? ` (${docLabel})` : ''}`);
         const lines = verses.map(v => {
           const txt = formatVerseText(d0.data?.get(book)?.get(chapter)?.get(v) || '');
           return `${v} ${txt}`;
@@ -16544,8 +16544,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
       // 2개 이상 번역본 비교 복사
       const header = fmt === 'full'
-        ? `${bObj.name} ${chapter}:${rangeSpan}`
-        : `${bObj.abbr} ${chapter}:${rangeSpan}`;
+        ? `${bObj.name} ${rangeRef}`
+        : `${bObj.abbr} ${rangeRef}`;
       const blocks = verses.map(v => {
         const vLines = list.map(d => {
           const docLabel = d.displayName || d.name || '';
