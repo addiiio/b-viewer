@@ -757,17 +757,24 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .size-ctrl button + button {
+    .size-ctrl > :not(:first-child) {
       border-left: 1px solid var(--border-color);
     }
     .size-ctrl button:hover { background: var(--bg-hover); }
     .size-ctrl span {
-      font-size: calc(var(--tb-font) - 0.5px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(var(--tb-h) - 2px);
+      font-size: max(11px, calc(var(--tb-font) - 1px));
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
-      padding: 0 max(4px, calc(var(--tb-pad-x) * 0.6));
-      min-width: calc(var(--tb-font) * 2.4);
+      padding: 0 5px;
+      min-width: 34px;
       text-align: center;
+      line-height: 1;
+      user-select: none;
     }
     .btn-bold-toggle {
       min-width: var(--tb-h);
@@ -4804,9 +4811,10 @@
 
         <span class="tb-sep"></span>
 
-        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (16px, 14~28px)">
-          <button type="button" id="btnFontDec" title="글자 작게 (현재 16px)">가-</button>
-          <button type="button" id="btnFontInc" title="글자 크게 (현재 16px)">가+</button>
+        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 10.5~21pt)">
+          <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)">가-</button>
+          <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12pt</span>
+          <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)">가+</button>
         </div>
         <button type="button" id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
 
@@ -9721,11 +9729,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return vis.length ? vis : all;
     }
 
+    function formatFontSizePt(px) {
+      const pt = Math.round(Number(px || 16) * 0.75 * 10) / 10;
+      return Number.isInteger(pt) ? `${pt}pt` : `${pt.toFixed(1)}pt`;
+    }
+
     function applySettings() {
       if (state.settings.theme === 'midnight') state.settings.theme = 'forest';
       document.documentElement.setAttribute('data-theme', state.settings.theme);
       if (typeof applyThemeColors === 'function') applyThemeColors();
       const fs = state.settings.fontSize;
+      const fsPt = formatFontSizePt(fs);
       const tbFont = Math.max(12, Math.min(17, +(13.5 + (fs - 16) * 0.35).toFixed(1)));
       const tbH = Math.max(30, Math.min(39, Math.round(34 + (fs - 16) * 0.55)));
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
@@ -9747,13 +9761,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--ui-title', uiTitle + 'px');
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       const _fsVal = $('fontSizeVal');
-      if (_fsVal) _fsVal.textContent = String(state.settings.fontSize);
+      if (_fsVal) {
+        _fsVal.textContent = fsPt;
+        _fsVal.title = `현재 글자 크기 (${fsPt})`;
+      }
       const _sizeCtrl = $('sizeCtrl');
-      if (_sizeCtrl) _sizeCtrl.title = `글자 크기 (${state.settings.fontSize}px, 14~28px)`;
+      if (_sizeCtrl) _sizeCtrl.title = `글자 크기 (${fsPt}, 10.5~21pt)`;
       const _btnDec = $('btnFontDec');
-      if (_btnDec) _btnDec.title = `글자 작게 (현재 ${state.settings.fontSize}px)`;
+      if (_btnDec) _btnDec.title = `글자 작게 (현재 ${fsPt})`;
       const _btnInc = $('btnFontInc');
-      if (_btnInc) _btnInc.title = `글자 크게 (현재 ${state.settings.fontSize}px)`;
+      if (_btnInc) _btnInc.title = `글자 크게 (현재 ${fsPt})`;
       const lhSel = $('selectLineHeight');
       const closest = ['1.25', '1.5', '1.85', '2.15'].reduce((a, b) =>
         Math.abs(+b - state.settings.lineHeight) < Math.abs(+a - state.settings.lineHeight) ? b : a
@@ -21831,7 +21848,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const showFontZoomHud = (size, limitHint = '') => {
         const hud = $('fontZoomHud');
         if (!hud) return;
-        hud.textContent = limitHint ? `글자 크기 ${size}px (${limitHint})` : `글자 크기 ${size}px`;
+        const ptLabel = formatFontSizePt(size);
+        hud.textContent = limitHint ? `글자 크기 ${ptLabel} (${limitHint})` : `글자 크기 ${ptLabel}`;
         hud.classList.add('show');
         if (_fontZoomHudTimer) clearTimeout(_fontZoomHudTimer);
         _fontZoomHudTimer = setTimeout(() => {
