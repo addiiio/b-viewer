@@ -2513,6 +2513,227 @@
       font-size: var(--ui-sm);
       color: var(--text-muted);
     }
+    .bm-tools-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bm-tools-bar input {
+      flex: 1 1 150px;
+      min-width: 120px;
+      height: 31px;
+      padding: 0 9px;
+      font-size: var(--ui-sm);
+    }
+    .bm-export-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .bm-tag-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bm-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: clamp(11.5px, var(--ui-sm), 13.5px);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bm-tag-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+    .bm-tag-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .bm-tag-hint {
+      font-size: clamp(11.5px, var(--ui-sm), 13px);
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .bm-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+    .bm-card-tag {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: clamp(11px, calc(var(--ui-sm) - 0.5px), 13px);
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+    }
+    .bm-card-tag:hover { filter: brightness(0.94); }
+
+    .copy-sec { display: flex; flex-direction: column; gap: 6px; }
+    .copy-sec-label {
+      font-size: clamp(12px, var(--ui-sm), 14px);
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+    .copy-range-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .copy-range-row select {
+      height: 32px;
+      padding: 0 24px 0 8px;
+      font-size: var(--ui-sm);
+      font-weight: 700;
+    }
+    .copy-docs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .copy-doc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: clamp(12px, var(--ui-sm), 14px);
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .copy-doc-chip input { accent-color: var(--accent); cursor: pointer; }
+    .copy-fmt-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .copy-fmt-btn {
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: clamp(11.5px, var(--ui-sm), 13.5px);
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.35;
+    }
+    .copy-fmt-btn:hover { border-color: var(--accent); }
+    .copy-fmt-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .copy-preview-box {
+      width: 100%;
+      min-height: 112px;
+      max-height: 220px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: clamp(12.5px, var(--ui-sm), 14.5px);
+      line-height: 1.55;
+      resize: vertical;
+    }
+    @media (max-width: 520px) {
+      .copy-fmt-list { grid-template-columns: 1fr; }
+    }
+
+    .pin-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-bottom: 11px;
+      margin-bottom: 11px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .pin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pin-title {
+      font-size: clamp(12.5px, var(--ui-font), 14.5px);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .pin-sub {
+      font-size: clamp(11px, var(--ui-sm), 12.5px);
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+    .pin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .pin-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      cursor: pointer;
+    }
+    .pin-item:hover { border-color: var(--accent); background: var(--bg-surface); }
+    .pin-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .pin-slot-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .pin-empty {
+      font-size: clamp(12px, var(--ui-sm), 13.5px);
+      color: var(--text-muted);
+      padding: 6px 2px;
+    }
+    .favrec-pin-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .favrec-pin-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+    .favrec-pin-btn.pinned {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
     .trash-old-badge {
       display: inline-block;
       margin-left: 6px;
@@ -4874,7 +5095,7 @@
                 <button type="button" id="btnMenuToggleDct" class="more-side-toggle-btn" data-toggle-side-kind="dct" aria-pressed="false">사전</button>
               </div>
               <button type="button" id="btnMenuBookmarks" class="menu-item">🔖 북마크 · 메모</button>
-              <button type="button" id="btnMenuFavoritesRecent" class="menu-item">🕘 최근 기록</button>
+              <button type="button" id="btnMenuFavoritesRecent" class="menu-item">🕘 최근 기록 · 고정 핀</button>
               <button type="button" id="btnMenuLayoutPresets" class="menu-item">🎨 화면 프리셋</button>
               <button type="button" id="btnMenuPrint" class="menu-item">🖨️ 인쇄 · 내보내기</button>
               <button type="button" id="btnMenuNotesFolder" class="menu-item">🗂️ 메모 폴더 설정</button>
@@ -5120,6 +5341,16 @@
           <div class="bm-tabs">
             <button id="tabBmActive" type="button" class="bm-tab active">북마크 · 메모</button>
             <button id="tabBmTrash" type="button" class="bm-tab">휴지통</button>
+          </div>
+          <div id="bmActiveTools" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="bm-tools-bar">
+              <input id="inputBmSearch" type="search" class="ctrl-input" placeholder="메모 · #태그 검색..." autocomplete="off" />
+              <div class="bm-export-group">
+                <button id="btnExportMemosDocx" type="button" class="btn btn-soft btn-xs" title="지금 보이는 메모 목록을 Word(.docx) 문서로 저장">Word</button>
+                <button id="btnExportMemosHwpx" type="button" class="btn btn-soft btn-xs" title="지금 보이는 메모 목록을 한글(.hwpx) 문서로 저장">한글</button>
+              </div>
+            </div>
+            <div id="bmTagBar" class="bm-tag-bar"></div>
           </div>
           <div id="bookmarksList" style="display:flex;flex-direction:column;gap:8px;"></div>
           <div id="trashPane" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
@@ -5533,7 +5764,8 @@
             <li><strong>주석을 읽다가 나온 다른 구절을 바로 확인하고 싶을 때</strong>: 주석 안에 적힌 구절(예: <span class="help-kbd">계: 12:12</span>, <span class="help-kbd">요 3:16</span>)을 클릭하면 <strong>개역개정 작은 창</strong>이 바로 열립니다. 거기서 바로 메모·형광펜·복사를 하거나 그 구절로 이동할 수 있습니다.</li>
             <li><strong>키보드만으로 편하게 넘기고 싶을 때</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 오르내리고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 넘어갑니다.</li>
             <li><strong>방금 보던 구절로 되돌아가고 싶을 때</strong>: 맨 위 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼, 키보드 <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span>, 또는 <strong>마우스 옆면 뒤로 · 앞으로 버튼</strong>을 누르면 직전에 읽던 구절로 바로 오갈 수 있습니다.</li>
-            <li><strong>오늘 지나온 구절 목록을 한눈에 보고 싶을 때</strong>: <span class="help-kbd">더보기 → 최근 기록</span>을 열면 방금까지 보던 구절 목록이 나오고, 누르면 바로 이동합니다.</li>
+            <li><strong>오늘 지나온 구절이나 자주 오가는 구절을 바로 찾아가고 싶을 때</strong>: <span class="help-kbd">더보기 → 최근 기록 · 고정 핀</span>에서 방금 보던 구절로 돌아가거나, 자주 오가는 구절에 <strong>고정 핀(📌, 최대 5개)</strong>을 꽂아 둘 수 있습니다. 절을 <strong>우클릭 → 고정 핀 추가</strong>로도 바로 등록되며, 키보드 <span class="help-kbd">Alt+1</span> ~ <span class="help-kbd">Alt+5</span>로 즉시 이동합니다.</li>
+            <li><strong>여러 절을 한 번에 복사하거나 복사 양식을 바꾸고 싶을 때</strong>: 절을 <strong>우클릭 → 여러 절 · 비교 복사</strong>를 누르면 원하는 절 범위(+3절·+5절·장 전체)와 번역본(2개 이상 고르면 절별 비교 복사), 복사 양식 4가지를 미리 보고 한 번에 복사할 수 있습니다. 고른 양식은 <strong>이 절 복사</strong>에도 그대로 적용됩니다.</li>
           </ul>
         </section>
 
@@ -5564,7 +5796,8 @@
           <ul class="help-list">
             <li><strong>중요한 구절이나 문구에 형광펜을 칠하고 싶을 때</strong>: 절을 <strong>우클릭(터치는 길게 누르기)</strong>하면 절 전체에 칠할 수 있고, 원하는 문구만 <strong>마우스로 긁어 선택</strong>하면 바로 형광펜·복사 메뉴가 뜹니다. 키보드 <span class="help-kbd">Ctrl+1</span> ~ <span class="help-kbd">Ctrl+0</span>(1~9번, 10번은 0 · 켜 둔 개수만큼 동작)으로도 바로 칠하거나 같은 키를 다시 눌러 지울 수 있고, 실수했을 때는 <span class="help-kbd">Ctrl+Z</span>로 바로 되돌립니다.</li>
             <li><strong>구절에 내 생각이나 사진을 메모로 남기고 싶을 때</strong>: 절을 선택한 뒤 <span class="help-kbd">Ctrl+M</span>(Mac: <span class="help-kbd">Control+M</span>)을 누르거나 절 우클릭 메뉴에서 메모를 열어 글을 쓰고 사진도 함께 넣을 수 있습니다.</li>
-            <li><strong>PC·노트북·원드라이브에 내 메모와 설정을 안전하게 보관하고 싶을 때</strong>: <span class="help-kbd">더보기 → 메모 폴더 설정</span>에서 내 컴퓨터 폴더(예: 원드라이브 폴더)를 연결해 두세요. 메모와 형광펜은 물론 <strong>직접 고른 색상 · 화면 프리셋 · 글꼴 · 버튼 순서 · 인쇄 설정</strong>까지 함께 자동 저장되며, 다른 PC에서 고친 내용도 약 <strong>8초</strong>마다 자동으로 맞춰집니다. <em>(메모·형광펜 외의 일반 설정은 폴더를 연결하지 않아도 별도 안내 없이 바로 저장됩니다.)</em></li>
+            <li><strong>메모를 주제별 태그로 모아 보고 워드·한글로 한 번에 저장하고 싶을 때</strong>: 메모 제목이나 내용에 <span class="help-kbd">#설교</span>, <span class="help-kbd">#기도</span>처럼 태그를 적어 두면 <span class="help-kbd">더보기 → 북마크 · 메모</span> 위쪽에 태그 버튼이 자동으로 생겨 주제별로 바로 골라 볼 수 있습니다. 검색이나 태그로 추린 목록을 오른쪽 <strong>Word</strong> / <strong>한글</strong> 버튼으로 눌러 문서 파일로 바로 저장할 수 있습니다.</li>
+            <li><strong>PC·노트북·원드라이브에 내 메모와 설정을 안전하게 보관하고 싶을 때</strong>: <span class="help-kbd">더보기 → 메모 폴더 설정</span>에서 내 컴퓨터 폴더(예: 원드라이브 폴더)를 연결해 두세요. 메모와 형광펜은 물론 <strong>직접 고른 색상 · 화면 프리셋 · 글꼴 · 버튼 순서 · 고정 핀 · 복사 양식 · 인쇄 설정</strong>까지 함께 자동 저장되며, 다른 PC에서 고친 내용도 약 <strong>8초</strong>마다 자동으로 맞춰집니다. <em>(메모·형광펜 외의 일반 설정은 폴더를 연결하지 않아도 별도 안내 없이 바로 저장됩니다.)</em></li>
             <li><strong>종이로 인쇄하거나 PDF · 이미지 · 워드 · 한글 파일로 저장하고 싶을 때</strong>: <span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> 또는 <span class="help-kbd">더보기 → 인쇄 · 내보내기</span>를 누르세요. 왼쪽 맨 위에서 <strong>프린터 인쇄 · PDF · PNG 이미지 · Word(.docx) · 한글(.hwpx)</strong> 중 원하는 형식을 고르고, 오른쪽 미리보기에서 <strong>페이지 나뉨 경계선</strong>을 확인하며 번역본·절 범위·형광펜·메모·글꼴·크기·여백·폭·1단/2단을 맞출 수 있습니다. <strong>PNG 이미지</strong>는 내용 길이에 딱 맞게 한 장으로 뽑거나 용지 크기별로 나눠 저장할 수 있습니다.</li>
             <li><strong>메모를 다른 사람과 나누거나 실수로 지웠을 때</strong>: <span class="help-kbd">더보기 → 북마크 · 메모</span>에서 <span class="help-kbd">.zip</span> 파일로 내보내 전달할 수 있고, 지운 메모는 <strong>휴지통에 30일 동안</strong> 남아 있어 언제든 되살릴 수 있습니다.</li>
           </ul>
@@ -5587,6 +5820,7 @@
             <li><span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> : 한 절씩 위·아래 이동 (주석·원어 창 함께 이동)</li>
             <li><span class="help-kbd">←</span> / <span class="help-kbd">→</span> : 이전 장 / 다음 장으로 넘기기</li>
             <li><span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span> : 방금 보던 구절로 뒤로 / 앞으로 가기 (마우스 옆면 버튼도 가능)</li>
+            <li><span class="help-kbd">Alt+1</span> ~ <span class="help-kbd">Alt+5</span> : 고정 핀(📌) 1~5번 구절로 즉시 이동</li>
             <li><span class="help-kbd">Ctrl+휠</span> / <strong>터치패드 확대·축소</strong> : 글자 크기 확대 / 축소 (창이 비활성화 상태여도 마우스만 올려 조절 가능)</li>
             <li><span class="help-kbd">Ctrl+F</span> / <span class="help-kbd">Cmd+F</span> / <span class="help-kbd">Ctrl+K</span> : 단어 찾기 창 열기</li>
             <li><span class="help-kbd">Ctrl+P</span> / <span class="help-kbd">Cmd+P</span> : 인쇄 · 파일 저장 열기 (프린터·PDF·PNG·Word·한글)</li>
@@ -5613,23 +5847,68 @@
   </div>
 
   <div id="modalFavoritesRecent" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalFavoritesRecentTitle">
-    <div class="modal" style="max-width:520px;">
+    <div class="modal" style="max-width:540px;">
       <div class="modal-head">
-        <div id="modalFavoritesRecentTitle" class="modal-title">🕘 최근 기록</div>
+        <div id="modalFavoritesRecentTitle" class="modal-title">🕘 최근 기록 · 📌 고정 핀</div>
         <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalFavoritesRecent" aria-label="닫기">✕</button>
       </div>
-      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:70vh;">
+      <div class="modal-body" style="padding:14px 16px 16px;overflow-y:auto;max-height:72vh;">
+        <div id="pinnedVersesSection" class="pin-section">
+          <div class="pin-head">
+            <div><span class="pin-title">📌 고정 핀</span><span class="pin-sub">최대 5개 · Alt+1~5 바로 이동</span></div>
+            <button type="button" id="btnPinCurrentVerse" class="btn btn-soft btn-xs">+ 현재 구절 고정</button>
+          </div>
+          <div id="pinnedVersesList" class="pin-list"></div>
+        </div>
         <div class="favrec-toolbar">
           <div class="favrec-nav-group">
             <button type="button" id="btnFavRecBack" class="btn btn-soft btn-sm" title="이전 보던 구절 (Alt+←)" disabled>↩ 이전</button>
             <button type="button" id="btnFavRecForward" class="btn btn-soft btn-sm" title="다음 구절 (Alt+→)" disabled>↪ 다음</button>
           </div>
-          <button type="button" id="btnClearRecent" class="btn btn-ghost btn-xs">전체 비우기</button>
+          <button type="button" id="btnClearRecent" class="btn btn-ghost btn-xs">최근 기록 비우기</button>
         </div>
         <div id="recentList" class="favrec-list"></div>
       </div>
       <div class="modal-foot" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;">
         <button type="button" class="btn btn-primary btn-sm" data-close-modal="modalFavoritesRecent">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalCopyRange" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalCopyRangeTitle">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-head">
+        <div id="modalCopyRangeTitle" class="modal-title">📑 여러 절 · 비교 복사</div>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalCopyRange" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;overflow-y:auto;max-height:72vh;">
+        <div class="copy-sec">
+          <div class="copy-sec-label">절 범위 (<span id="copyRangeBookLabel">창세기 1장</span>)</div>
+          <div class="copy-range-row">
+            <select id="selectCopyStartVerse" class="ctrl-select" aria-label="시작 절"></select>
+            <span style="font-weight:700;color:var(--text-muted);">~</span>
+            <select id="selectCopyEndVerse" class="ctrl-select" aria-label="끝 절"></select>
+            <button type="button" class="btn btn-soft btn-xs" data-copy-span="3">+3절</button>
+            <button type="button" class="btn btn-soft btn-xs" data-copy-span="5">+5절</button>
+            <button type="button" class="btn btn-soft btn-xs" data-copy-span="all">장 전체</button>
+          </div>
+        </div>
+        <div class="copy-sec">
+          <div class="copy-sec-label">번역본 선택 (2개 이상 고르면 절별 비교 복사)</div>
+          <div id="copyDocsList" class="copy-docs-list"></div>
+        </div>
+        <div class="copy-sec">
+          <div class="copy-sec-label">복사 양식 (한 절 복사에도 자동 적용)</div>
+          <div id="copyFormatList" class="copy-fmt-list"></div>
+        </div>
+        <div class="copy-sec">
+          <div class="copy-sec-label">복사 미리보기</div>
+          <textarea id="textareaCopyPreview" class="copy-preview-box" readonly></textarea>
+        </div>
+      </div>
+      <div class="modal-foot" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modalCopyRange">닫기</button>
+        <button type="button" id="btnCopyRangeExecute" class="btn btn-primary btn-sm">📋 복사하기</button>
       </div>
     </div>
   </div>
@@ -6350,6 +6629,16 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     let _navHistoryIndex = -1;
     let _navIsHistoryJump = false;
     let _recentPassages = [];
+    const STORAGE_KEY_PINNED_VERSES = 'b-viewer-pins-v1';
+    const MAX_PINNED_VERSES = 5;
+    let _pinnedVerses = [];
+
+    const COPY_FORMAT_OPTIONS = [
+      { id: 'paren_ref', label: '(요 3:16) 본문', sample: '(요 3:16) 하나님이 세상을...' },
+      { id: 'bracket', label: '[역본] 요 3:16 본문', sample: '[개역개정] 요 3:16 하나님이...' },
+      { id: 'suffix', label: '요 3:16 본문 (역본)', sample: '요 3:16 하나님이... (개역개정)' },
+      { id: 'full', label: '전체권명 장:절 줄바꿈', sample: '요한복음 3:16 (개역개정)\n하나님이...' }
+    ];
 
     const SQLJS_CDN_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/';
 
@@ -6377,7 +6666,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       pickerTestament: 'OT',
       pickerBook: 1,
       noteTarget: null,
-      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', toolbarLayout: {}, toolbarOrder: [], sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
+      settings: { theme: 'light', fontSize: 16, lineHeight: 1.85, alwaysShowNotes: false, showHighlights: true, boldText: false, sidePanelPos: 'auto', fontPreset: 'default', customFont: '', copyFormat: 'paren_ref', toolbarLayout: {}, toolbarOrder: [], sidePanelPrefs: { tab1: 'cdb', tab2: 'sdb', split: false, splitDir: 'vertical', scrollSync: true, lastCdb1: '', lastSdb1: '', lastCdb2: '', lastSdb2: '' } },
       bookmarks: {},
       notesTrash: [],
       notesDeletedIds: {},
@@ -6389,6 +6678,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       highlightRedoStack: [],
       suppressScrollSync: false,
       bmTab: 'active',
+      bmSelectedTag: '',
+      bmSearchQuery: '',
       noteConflictResolver: null,
       noteJumpResolver: null,
       deleteConfirmResolver: null,
@@ -6471,6 +6762,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
           if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
           if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
+          if (['paren_ref', 'bracket', 'suffix', 'full'].includes(p.copyFormat)) state.settings.copyFormat = p.copyFormat;
           if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
             const cleanTb = {};
             for (const [k, v] of Object.entries(p.toolbarLayout)) {
@@ -8994,7 +9286,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         layoutPresets: cloneJson(_layoutPresets, [null, null, null, null, null]),
         customNames: cloneJson(state.customNames, {}),
         hiddenTranslations: cloneJson(state.hiddenTranslations || {}, {}),
-        printSettings: cloneJson(getPrintSettings(), { ...DEFAULT_PRINT_SETTINGS })
+        printSettings: cloneJson(getPrintSettings(), { ...DEFAULT_PRINT_SETTINGS }),
+        pinnedVerses: cloneJson(_pinnedVerses, [])
       };
     }
 
@@ -9014,6 +9307,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (['auto', 'right', 'bottom'].includes(p.sidePanelPos)) state.settings.sidePanelPos = p.sidePanelPos;
           if (typeof p.fontPreset === 'string' && p.fontPreset.trim()) state.settings.fontPreset = p.fontPreset.trim();
           if (typeof p.customFont === 'string') state.settings.customFont = p.customFont;
+          if (['paren_ref', 'bracket', 'suffix', 'full'].includes(p.copyFormat)) state.settings.copyFormat = p.copyFormat;
           if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
             const cleanTb = {};
             for (const [k, v] of Object.entries(p.toolbarLayout)) {
@@ -9133,6 +9427,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           try { localStorage.setItem(STORAGE_KEY_PRINT_SETTINGS, JSON.stringify(state.printSettings)); } catch (_) {}
         }
 
+        if (Array.isArray(raw.pinnedVerses)) {
+          _pinnedVerses = normalizePinnedVersesList(raw.pinnedVerses);
+          try { localStorage.setItem(STORAGE_KEY_PINNED_VERSES, JSON.stringify(_pinnedVerses)); } catch (_) {}
+        }
+
         if (typeof raw.updatedAt === 'string' && raw.updatedAt) {
           markLocalSettingsUpdated(raw.updatedAt);
         }
@@ -9144,6 +9443,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if ($('modalToolbarConfig') && !$('modalToolbarConfig').classList.contains('hidden') && typeof renderToolbarConfigModal === 'function') renderToolbarConfigModal();
           if ($('modalVisibility') && !$('modalVisibility').classList.contains('hidden') && typeof renderVisibilityModal === 'function') renderVisibilityModal({ preserveScroll: true });
           if ($('modalRename') && !$('modalRename').classList.contains('hidden') && typeof renderRenameModal === 'function') renderRenameModal();
+          if ($('modalFavoritesRecent') && !$('modalFavoritesRecent').classList.contains('hidden') && typeof renderFavoritesRecentModal === 'function') renderFavoritesRecentModal();
           if ($('modalPrint') && !$('modalPrint').classList.contains('hidden') && typeof renderPrintPreview === 'function') renderPrintPreview();
         }
         return true;
@@ -13363,7 +13663,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       if (!hlOnly) {
         addBtn('📄 이 절 복사', () => {
           const txt = formatVerseText(doc.data.get(targetBook)?.get(targetChapter)?.get(effV) || '');
-          copyText(`(${bObj.abbr} ${targetChapter}:${effV}) ${txt}`, `${bObj.abbr} ${targetChapter}:${effV} 복사했어요.`);
+          const formatted = formatSingleVerseCopy(doc, bObj, targetChapter, effV, txt);
+          copyText(formatted, `${bObj.abbr} ${targetChapter}:${effV} 복사했어요.`);
+        });
+
+        addBtn('📑 여러 절 · 비교 복사', () => {
+          openCopyRangeModal(targetBook, targetChapter, effV, doc);
+        });
+
+        const isPinnedNow = isPassagePinned(targetBook, targetChapter, effV);
+        addBtn(isPinnedNow ? '📌 고정 핀 해제' : '📌 고정 핀 추가', () => {
+          const txt = formatVerseText(doc.data.get(targetBook)?.get(targetChapter)?.get(effV) || '');
+          togglePinPassage(targetBook, targetChapter, effV, txt);
         });
 
         addBtn(bm?.bookmarked ? '🔖 저장 해제' : '🔖 저장', () => {
@@ -16138,7 +16449,337 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       }, 140);
     }
 
+    function getCopyFormat() {
+      const f = state.settings && state.settings.copyFormat;
+      return ['paren_ref', 'bracket', 'suffix', 'full'].includes(f) ? f : 'paren_ref';
+    }
+
+    function formatSingleVerseCopy(doc, bObj, ch, v, txt, fmt = getCopyFormat()) {
+      const docLabel = (doc && (doc.displayName || doc.name)) ? String(doc.displayName || doc.name) : '';
+      const abbr = (bObj && bObj.abbr) ? bObj.abbr : '';
+      const fullName = (bObj && bObj.name) ? bObj.name : abbr;
+      if (fmt === 'bracket') return `${docLabel ? `[${docLabel}] ` : ''}${abbr} ${ch}:${v} ${txt}`.trim();
+      if (fmt === 'suffix') return `${abbr} ${ch}:${v} ${txt}${docLabel ? ` (${docLabel})` : ''}`.trim();
+      if (fmt === 'full') return `${fullName} ${ch}:${v}${docLabel ? ` (${docLabel})` : ''}\n${txt}`.trim();
+      return `(${abbr} ${ch}:${v}) ${txt}`.trim();
+    }
+
+    function buildMultiVerseCopyText({ docs, bObj, book, chapter, startV, endV, fmt = getCopyFormat() }) {
+      const list = Array.isArray(docs) ? docs.filter(Boolean) : [];
+      if (!list.length || !bObj) return '';
+      const vSet = new Set();
+      list.forEach(d => {
+        const cm = d.data && d.data.get(book) && d.data.get(book).get(chapter);
+        if (cm) {
+          for (const vk of cm.keys()) {
+            if (vk >= startV && vk <= endV) vSet.add(vk);
+          }
+        }
+      });
+      const verses = Array.from(vSet).sort((a, b) => a - b);
+      if (!verses.length) return '';
+
+      if (list.length === 1 && verses.length === 1) {
+        const d0 = list[0];
+        const v0 = verses[0];
+        const txt = formatVerseText(d0.data?.get(book)?.get(chapter)?.get(v0) || '');
+        return formatSingleVerseCopy(d0, bObj, chapter, v0, txt, fmt);
+      }
+
+      const firstV = verses[0];
+      const lastV = verses[verses.length - 1];
+      const rangeSpan = firstV === lastV ? `${firstV}` : `${firstV}~${lastV}`;
+
+      if (list.length === 1) {
+        const d0 = list[0];
+        const docLabel = d0.displayName || d0.name || '';
+        if (fmt === 'paren_ref') {
+          return verses.map(v => {
+            const txt = formatVerseText(d0.data?.get(book)?.get(chapter)?.get(v) || '');
+            return `(${bObj.abbr} ${chapter}:${v}) ${txt}`;
+          }).join('\n');
+        }
+        const header = fmt === 'bracket'
+          ? `${docLabel ? `[${docLabel}] ` : ''}${bObj.abbr} ${chapter}:${rangeSpan}`
+          : (fmt === 'full'
+            ? `${bObj.name} ${chapter}:${rangeSpan}${docLabel ? ` (${docLabel})` : ''}`
+            : `${bObj.abbr} ${chapter}:${rangeSpan}${docLabel ? ` (${docLabel})` : ''}`);
+        const lines = verses.map(v => {
+          const txt = formatVerseText(d0.data?.get(book)?.get(chapter)?.get(v) || '');
+          return `${v} ${txt}`;
+        });
+        return `${header}\n${lines.join('\n')}`;
+      }
+
+      // 2개 이상 번역본 비교 복사
+      const header = fmt === 'full'
+        ? `${bObj.name} ${chapter}:${rangeSpan}`
+        : `${bObj.abbr} ${chapter}:${rangeSpan}`;
+      const blocks = verses.map(v => {
+        const vLines = list.map(d => {
+          const docLabel = d.displayName || d.name || '';
+          const txt = formatVerseText(d.data?.get(book)?.get(chapter)?.get(v) || '');
+          const vPrefix = verses.length > 1 ? `${v} ` : '';
+          return `[${docLabel}] ${vPrefix}${txt}`;
+        });
+        return vLines.join('\n');
+      });
+      return `${header}\n${blocks.join('\n\n')}`;
+    }
+
+    let _copyRangeState = { book: 1, chapter: 1, startV: 1, endV: 1, maxV: 1, docIds: [], poolDocs: [] };
+
+    function updateCopyRangePreview() {
+      const ta = $('textareaCopyPreview');
+      if (!ta) return;
+      const bObj = BOOK_MAP_BY_ID.get(_copyRangeState.book) || BOOKS[0];
+      const docs = _copyRangeState.docIds
+        .map(id => _copyRangeState.poolDocs.find(d => d.id === id))
+        .filter(Boolean);
+      ta.value = buildMultiVerseCopyText({
+        docs,
+        bObj,
+        book: _copyRangeState.book,
+        chapter: _copyRangeState.chapter,
+        startV: _copyRangeState.startV,
+        endV: _copyRangeState.endV,
+        fmt: getCopyFormat()
+      });
+    }
+
+    function renderCopyRangeModal() {
+      const bObj = BOOK_MAP_BY_ID.get(_copyRangeState.book) || BOOKS[0];
+      const lbl = $('copyRangeBookLabel');
+      if (lbl) lbl.textContent = `${bObj.name} ${_copyRangeState.chapter}장`;
+
+      const sSel = $('selectCopyStartVerse');
+      const eSel = $('selectCopyEndVerse');
+      if (sSel && eSel) {
+        const optsHtml = Array.from({ length: _copyRangeState.maxV }, (_, i) => `<option value="${i + 1}">${i + 1}절</option>`).join('');
+        sSel.innerHTML = optsHtml;
+        eSel.innerHTML = optsHtml;
+        sSel.value = String(_copyRangeState.startV);
+        eSel.value = String(_copyRangeState.endV);
+      }
+
+      const docsHost = $('copyDocsList');
+      if (docsHost) {
+        docsHost.innerHTML = '';
+        _copyRangeState.poolDocs.forEach(d => {
+          const chip = document.createElement('label');
+          chip.className = 'copy-doc-chip';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = _copyRangeState.docIds.includes(d.id);
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              if (!_copyRangeState.docIds.includes(d.id)) _copyRangeState.docIds.push(d.id);
+            } else {
+              if (_copyRangeState.docIds.length <= 1) {
+                cb.checked = true;
+                showToast('최소 1개 번역본은 선택되어 있어야 해요.');
+                return;
+              }
+              _copyRangeState.docIds = _copyRangeState.docIds.filter(x => x !== d.id);
+            }
+            updateCopyRangePreview();
+          });
+          const sp = document.createElement('span');
+          sp.textContent = d.displayName || d.name;
+          chip.append(cb, sp);
+          docsHost.appendChild(chip);
+        });
+      }
+
+      const fmtHost = $('copyFormatList');
+      if (fmtHost) {
+        fmtHost.innerHTML = '';
+        const curFmt = getCopyFormat();
+        COPY_FORMAT_OPTIONS.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-fmt-btn' + (curFmt === opt.id ? ' active' : '');
+          btn.textContent = opt.label;
+          btn.title = opt.sample;
+          btn.addEventListener('click', () => {
+            state.settings.copyFormat = opt.id;
+            saveSettings();
+            renderCopyRangeModal();
+          });
+          fmtHost.appendChild(btn);
+        });
+      }
+
+      updateCopyRangePreview();
+    }
+
+    function openCopyRangeModal(book, chapter, verse, activeDoc) {
+      const openDocs = (typeof getCurrentOpenCompareDocs === 'function') ? getCurrentOpenCompareDocs() : getValidSources('bdb').slice(0, 2);
+      const pool = [];
+      const seen = new Set();
+      const pushDoc = (d) => {
+        if (!d || !d.id || seen.has(d.id)) return;
+        seen.add(d.id);
+        pool.push(d);
+      };
+      if (activeDoc) pushDoc(activeDoc);
+      openDocs.forEach(pushDoc);
+      if (!pool.length) getVisibleBdbSources().slice(0, 4).forEach(pushDoc);
+      if (!pool.length) { showToast('복사할 번역본이 없어요.'); return; }
+
+      let maxV = 1;
+      pool.forEach(d => {
+        const cm = d.data?.get(book)?.get(chapter);
+        if (cm) {
+          for (const vk of cm.keys()) if (vk > maxV) maxV = vk;
+        }
+      });
+      const vSafe = Math.max(1, Math.min(maxV, Number(verse) || 1));
+      _copyRangeState = {
+        book: Number(book) || state.book,
+        chapter: Number(chapter) || state.chapter,
+        startV: vSafe,
+        endV: vSafe,
+        maxV,
+        docIds: [pool[0].id],
+        poolDocs: pool
+      };
+      renderCopyRangeModal();
+      openModal('modalCopyRange');
+    }
+
+    function normalizePinnedVersesList(raw) {
+      if (!Array.isArray(raw)) return [];
+      const out = [];
+      const seen = new Set();
+      for (const it of raw) {
+        if (!it || typeof it !== 'object') continue;
+        const book = Number(it.book) || 0;
+        const ch = Number(it.ch || it.chapter) || 0;
+        const v = Number(it.v || it.verse) || 1;
+        if (book < 1 || book > 66 || ch < 1 || v < 1) continue;
+        const k = `${book}:${ch}:${v}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ book, ch, v, preview: String(it.preview || '').slice(0, 80) });
+        if (out.length >= MAX_PINNED_VERSES) break;
+      }
+      return out;
+    }
+
+    function loadPinnedVerses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PINNED_VERSES);
+        if (raw) {
+          _pinnedVerses = normalizePinnedVersesList(JSON.parse(raw));
+          return;
+        }
+      } catch (_) {}
+      _pinnedVerses = [];
+    }
+
+    function savePinnedVerses() {
+      try { localStorage.setItem(STORAGE_KEY_PINNED_VERSES, JSON.stringify(_pinnedVerses)); } catch (_) {}
+      if (typeof scheduleSettingsFileSave === 'function') scheduleSettingsFileSave();
+    }
+
+    function isPassagePinned(book, ch, v) {
+      const b = Number(book), c = Number(ch), vs = Number(v) || 1;
+      return _pinnedVerses.some(p => p.book === b && p.ch === c && p.v === vs);
+    }
+
+    function togglePinPassage(book, ch, v, preview = '') {
+      const b = Number(book) || state.book;
+      const c = Number(ch) || state.chapter;
+      const vs = Number(v) || 1;
+      const idx = _pinnedVerses.findIndex(p => p.book === b && p.ch === c && p.v === vs);
+      const refLabel = _formatPassageRef(b, c, vs);
+      if (idx >= 0) {
+        _pinnedVerses.splice(idx, 1);
+        savePinnedVerses();
+        if ($('modalFavoritesRecent') && !$('modalFavoritesRecent').classList.contains('hidden')) renderFavoritesRecentModal();
+        showToast(`${refLabel} 고정 핀을 해제했어요.`);
+        return false;
+      }
+      if (_pinnedVerses.length >= MAX_PINNED_VERSES) {
+        showToast(`고정 핀은 최대 ${MAX_PINNED_VERSES}개까지 저장할 수 있어요. 기존 핀을 하나 해제해 주세요.`);
+        return false;
+      }
+      const prevTxt = String(preview || _getVersePreviewText(b, c, vs) || '').trim().slice(0, 80);
+      _pinnedVerses.push({ book: b, ch: c, v: vs, preview: prevTxt });
+      savePinnedVerses();
+      if ($('modalFavoritesRecent') && !$('modalFavoritesRecent').classList.contains('hidden')) renderFavoritesRecentModal();
+      showToast(`📌 ${refLabel}을(를) ${_pinnedVerses.length}번 핀으로 고정했어요. (Alt+${_pinnedVerses.length})`, 'ok');
+      return true;
+    }
+
+    function jumpToPinnedSlot(slotIdx) {
+      const idx = Number(slotIdx);
+      if (!Number.isFinite(idx) || idx < 0 || idx >= _pinnedVerses.length) return false;
+      const p = _pinnedVerses[idx];
+      if (!p) return false;
+      navigateTo(p.book, p.ch, p.v);
+      showToast(`📌 ${idx + 1}번 핀 · ${_formatPassageRef(p.book, p.ch, p.v)}`);
+      return true;
+    }
+
     function renderFavoritesRecentModal() {
+      const pinListEl = $('pinnedVersesList');
+      const btnPinCur = $('btnPinCurrentVerse');
+      if (btnPinCur) {
+        const curRef = _formatPassageRef(state.book, state.chapter, state.selectedVerse || 1);
+        const curPinned = isPassagePinned(state.book, state.chapter, state.selectedVerse || 1);
+        btnPinCur.textContent = curPinned ? `📌 ${curRef} 해제` : `+ ${curRef} 고정`;
+      }
+      if (pinListEl) {
+        pinListEl.innerHTML = '';
+        if (!_pinnedVerses.length) {
+          const empty = document.createElement('div');
+          empty.className = 'pin-empty';
+          empty.textContent = '자주 오가는 구절을 고정해 두면 Alt+1~5로 바로 오갈 수 있어요.';
+          pinListEl.appendChild(empty);
+        } else {
+          _pinnedVerses.forEach((item, idx) => {
+            const row = document.createElement('div');
+            const isCur = item.book === state.book && item.ch === state.chapter && item.v === state.selectedVerse;
+            row.className = 'pin-item' + (isCur ? ' active' : '');
+            const num = document.createElement('span');
+            num.className = 'pin-slot-num';
+            num.textContent = String(idx + 1);
+            num.title = `단축키 Alt+${idx + 1}`;
+            const body = document.createElement('div');
+            body.className = 'favrec-item-body';
+            const refSpan = document.createElement('div');
+            refSpan.className = 'favrec-item-ref';
+            refSpan.textContent = _formatPassageRef(item.book, item.ch, item.v);
+            body.appendChild(refSpan);
+            const prevStr = item.preview || _getVersePreviewText(item.book, item.ch, item.v);
+            if (prevStr) {
+              const prev = document.createElement('div');
+              prev.className = 'favrec-item-preview';
+              prev.textContent = prevStr;
+              body.appendChild(prev);
+            }
+            const rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'btn btn-ghost btn-xs';
+            rmBtn.textContent = '✕';
+            rmBtn.title = '고정 핀 해제';
+            rmBtn.setAttribute('aria-label', '고정 핀 해제');
+            rmBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              togglePinPassage(item.book, item.ch, item.v);
+            });
+            row.addEventListener('click', () => {
+              closeModal('modalFavoritesRecent');
+              navigateTo(item.book, item.ch, item.v);
+            });
+            row.append(num, body, rmBtn);
+            pinListEl.appendChild(row);
+          });
+        }
+      }
+
       const recListEl = $('recentList');
       if (recListEl) {
         recListEl.innerHTML = '';
@@ -16167,11 +16808,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               prev.textContent = item.preview;
               body.appendChild(prev);
             }
+            const pinned = isPassagePinned(item.book, item.ch, item.v);
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.className = 'favrec-pin-btn' + (pinned ? ' pinned' : '');
+            pinBtn.textContent = pinned ? '📌 고정됨' : '📌';
+            pinBtn.title = pinned ? '고정 핀 해제' : '고정 핀에 추가';
+            pinBtn.addEventListener('click', ev => {
+              ev.stopPropagation();
+              togglePinPassage(item.book, item.ch, item.v, item.preview || '');
+            });
             row.addEventListener('click', () => {
               closeModal('modalFavoritesRecent');
               navigateTo(item.book, item.ch, item.v);
             });
-            row.appendChild(body);
+            row.append(body, pinBtn);
             recListEl.appendChild(row);
           });
         }
@@ -16538,6 +17189,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
 
     function initFavoritesRecentUI() {
       _loadFavRecStorage();
+      loadPinnedVerses();
       updateNavHistoryButtons();
       initMouseAndBrowserHistoryNav();
 
@@ -16555,6 +17207,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const btnModalFwd = $('btnFavRecForward');
       if (btnModalFwd) btnModalFwd.addEventListener('click', () => navigateHistoryStep(1));
 
+      const btnPinCur = $('btnPinCurrentVerse');
+      if (btnPinCur) {
+        btnPinCur.addEventListener('click', () => {
+          togglePinPassage(state.book, state.chapter, state.selectedVerse || 1);
+        });
+      }
+
       const btnClearRec = $('btnClearRecent');
       if (btnClearRec) {
         btnClearRec.addEventListener('click', () => {
@@ -16562,6 +17221,70 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           _saveRecentStorage();
           renderFavoritesRecentModal();
           showToast('최근 기록을 비웠습니다.');
+        });
+      }
+
+      // 메모 검색 · 문서 내보내기(#modalBookmarks)
+      const inpBmSearch = $('inputBmSearch');
+      if (inpBmSearch) {
+        inpBmSearch.addEventListener('input', () => {
+          state.bmSearchQuery = inpBmSearch.value || '';
+          renderBookmarksModal();
+        });
+      }
+      const btnExpDocx = $('btnExportMemosDocx');
+      if (btnExpDocx) btnExpDocx.addEventListener('click', () => exportFilteredMemosDocument('docx'));
+      const btnExpHwpx = $('btnExportMemosHwpx');
+      if (btnExpHwpx) btnExpHwpx.addEventListener('click', () => exportFilteredMemosDocument('hwpx'));
+
+      // 여러 절 · 비교 복사(#modalCopyRange)
+      const selCopyStart = $('selectCopyStartVerse');
+      const selCopyEnd = $('selectCopyEndVerse');
+      if (selCopyStart) {
+        selCopyStart.addEventListener('change', () => {
+          const sv = Math.max(1, Math.min(_copyRangeState.maxV, parseInt(selCopyStart.value, 10) || 1));
+          _copyRangeState.startV = sv;
+          if (_copyRangeState.endV < sv) {
+            _copyRangeState.endV = sv;
+            if (selCopyEnd) selCopyEnd.value = String(sv);
+          }
+          updateCopyRangePreview();
+        });
+      }
+      if (selCopyEnd) {
+        selCopyEnd.addEventListener('change', () => {
+          const ev = Math.max(1, Math.min(_copyRangeState.maxV, parseInt(selCopyEnd.value, 10) || 1));
+          _copyRangeState.endV = ev;
+          if (_copyRangeState.startV > ev) {
+            _copyRangeState.startV = ev;
+            if (selCopyStart) selCopyStart.value = String(ev);
+          }
+          updateCopyRangePreview();
+        });
+      }
+      document.querySelectorAll('#modalCopyRange [data-copy-span]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const span = btn.getAttribute('data-copy-span');
+          if (span === 'all') {
+            _copyRangeState.startV = 1;
+            _copyRangeState.endV = _copyRangeState.maxV;
+          } else {
+            const cnt = Math.max(1, parseInt(span, 10) || 1);
+            _copyRangeState.endV = Math.min(_copyRangeState.maxV, _copyRangeState.startV + cnt - 1);
+          }
+          if (selCopyStart) selCopyStart.value = String(_copyRangeState.startV);
+          if (selCopyEnd) selCopyEnd.value = String(_copyRangeState.endV);
+          updateCopyRangePreview();
+        });
+      });
+      const btnCopyExec = $('btnCopyRangeExecute');
+      if (btnCopyExec) {
+        btnCopyExec.addEventListener('click', () => {
+          const ta = $('textareaCopyPreview');
+          const txt = ta ? ta.value.trim() : '';
+          if (!txt) { showToast('복사할 내용이 없어요.'); return; }
+          copyText(txt, '선택한 구절을 복사했어요.');
+          closeModal('modalCopyRange');
         });
       }
     }
@@ -20868,10 +21591,150 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return `${mo}/${da} ${hh}:${mm}`;
     }
 
+    function extractTagsFromText(text) {
+      const src = String(text || '');
+      if (!src || !src.includes('#')) return [];
+      const out = [];
+      const seen = new Set();
+      const re = /(?:^|[\s([{\/·,;:'"“‘])#([가-힣A-Za-z0-9_]{1,24})/g;
+      let m;
+      while ((m = re.exec(src)) !== null) {
+        const tag = String(m[1] || '').trim();
+        if (!tag) continue;
+        // CSS 6자리 16진수 색상코드 오인 방지 (예: #ff00aa)
+        if (/^[0-9a-f]{6}$/i.test(tag) && /[a-f]/i.test(tag)) continue;
+        if (!seen.has(tag)) {
+          seen.add(tag);
+          out.push(tag);
+        }
+      }
+      return out;
+    }
+
+    function extractBookmarkEntryTags(item) {
+      if (!item) return [];
+      const memos = getVerseMemos(item);
+      const out = [];
+      const seen = new Set();
+      memos.forEach(m => {
+        const combined = `${m.title || ''}\n${m.note || noteHtmlToPlainText(m.noteHtml || '')}`;
+        extractTagsFromText(combined).forEach(t => {
+          if (!seen.has(t)) { seen.add(t); out.push(t); }
+        });
+      });
+      return out;
+    }
+
+    function getFilteredBookmarkEntries() {
+      const all = Object.values(state.bookmarks).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+      const selTag = String(state.bmSelectedTag || '').trim();
+      const q = String(state.bmSearchQuery || '').trim().toLowerCase();
+      return all.filter(item => {
+        if (selTag) {
+          const tags = extractBookmarkEntryTags(item);
+          if (!tags.includes(selTag)) return false;
+        }
+        if (q) {
+          const bObj = BOOK_MAP_BY_ID.get(item.book);
+          const memos = getVerseMemos(item);
+          const hay = [
+            bObj?.name || '',
+            bObj?.abbr || '',
+            `${item.chapter}:${item.verse}`,
+            ...memos.map(m => `${m.title || ''} ${m.note || noteHtmlToPlainText(m.noteHtml || '')}`)
+          ].join(' ').toLowerCase();
+          const qClean = q.startsWith('#') ? q.slice(1) : q;
+          if (!hay.includes(q) && (!qClean || !hay.includes(qClean))) return false;
+        }
+        return true;
+      });
+    }
+
+    function exportFilteredMemosDocument(fmt) {
+      const entries = getFilteredBookmarkEntries();
+      if (!entries.length) {
+        showToast('저장할 메모나 북마크가 없어요.');
+        return false;
+      }
+      const docsPool = getValidSources('bdb');
+      const primaryDoc = docsPool.find(d => d.id === state.primaryDocId) || docsPool[0] || null;
+      const docName = primaryDoc ? (primaryDoc.displayName || primaryDoc.name) : '메모 모음';
+      const fontPrimaryName = extractPrimaryFontName(state.settings.fontPreset || 'default', state.settings.customFont || '');
+      const paper = getPrintPaperMm('A4', 'portrait');
+      const selTag = String(state.bmSelectedTag || '').trim();
+      const q = String(state.bmSearchQuery || '').trim();
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const dateCompact = dateStr.replace(/-/g, '');
+      const title = selTag ? `메모 모음 — #${selTag}` : 'B 뷰어 메모 모음';
+      const metaParts = [`총 ${entries.length}건`, dateStr];
+      if (q) metaParts.push(`검색: ${q}`);
+      if (primaryDoc) metaParts.push(docName);
+      const rows = entries.map(item => {
+        const bObj = BOOK_MAP_BY_ID.get(item.book);
+        const refLabel = `${bObj?.name || ''} ${item.chapter}:${item.verse}`.trim();
+        const rawVerse = primaryDoc && primaryDoc.data?.get(item.book)?.get(item.chapter)?.get(item.verse) || '';
+        const verseTxt = rawVerse ? formatVerseText(rawVerse) : (item.bookmarked ? '(북마크 저장 구절)' : '');
+        const memos = getVerseMemos(item).map(m => ({
+          id: m.id,
+          title: String(m.title || '').trim(),
+          text: String(m.note || noteHtmlToPlainText(m.noteHtml || '')).trim()
+        })).filter(m => m.title || m.text);
+        return {
+          verse: refLabel,
+          verseBgHex: '',
+          cells: [{ docName, segments: [{ text: verseTxt }] }],
+          memos
+        };
+      });
+      const model = {
+        opts: {
+          fontSizePt: 11,
+          lineHeight: 1.65,
+          marginMm: 18,
+          contentWidthPct: 100,
+          layout: 'byverse',
+          columns: 1,
+          orientation: 'portrait',
+          paperSize: 'A4',
+          includeHeader: true,
+          boldVerseNum: true
+        },
+        docs: [primaryDoc || { id: 'memo_only', name: '메모 모음', displayName: '메모 모음' }],
+        rows,
+        title,
+        metaLine: metaParts.join('  |  '),
+        fontPrimaryName,
+        paper
+      };
+      const safeTag = selTag ? '_' + selTag.replace(/[\\/:*?"<>|\s]+/g, '') : '';
+      try {
+        if (fmt === 'hwpx') {
+          const bytes = buildHwpxBytes(model);
+          const blob = new Blob([bytes], { type: 'application/hwp+zip' });
+          triggerBlobDownload(blob, `B뷰어_메모모음${safeTag}_${dateCompact}.hwpx`);
+          showToast(`한글(.hwpx)로 메모 ${entries.length}건을 저장했어요.`, 'ok');
+        } else {
+          const bytes = buildDocxBytes(model);
+          const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+          triggerBlobDownload(blob, `B뷰어_메모모음${safeTag}_${dateCompact}.docx`);
+          showToast(`Word(.docx)로 메모 ${entries.length}건을 저장했어요.`, 'ok');
+        }
+        return true;
+      } catch (err) {
+        console.warn('메모 문서 저장 오류:', err);
+        showToast('메모 문서 저장 중 문제가 생겼어요.', 'error');
+        return false;
+      }
+    }
+
     function renderBookmarksModal() {
       const isTrash = state.bmTab === 'trash';
       const tabActive = $('tabBmActive');
       const tabTrash = $('tabBmTrash');
+      const activeTools = $('bmActiveTools');
+      const tagBar = $('bmTagBar');
+      const searchInp = $('inputBmSearch');
       const bmList = $('bookmarksList');
       const trashPane = $('trashPane');
       const trashList = $('trashList');
@@ -20882,22 +21745,76 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         tabTrash.classList.toggle('active', isTrash);
         tabTrash.textContent = trashCount > 0 ? `휴지통 (${trashCount})` : '휴지통';
       }
+      if (activeTools) activeTools.classList.toggle('hidden', isTrash);
       if (bmList) bmList.classList.toggle('hidden', isTrash);
       if (trashPane) trashPane.classList.toggle('hidden', !isTrash);
+      if (searchInp && searchInp.value !== (state.bmSearchQuery || '')) {
+        searchInp.value = state.bmSearchQuery || '';
+      }
 
       if (bmList && !isTrash) {
+        const allEntries = Object.values(state.bookmarks).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+        const tagCounts = new Map();
+        allEntries.forEach(item => {
+          extractBookmarkEntryTags(item).forEach(t => {
+            tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+          });
+        });
+        if (state.bmSelectedTag && !tagCounts.has(state.bmSelectedTag)) {
+          state.bmSelectedTag = '';
+        }
+
+        if (tagBar) {
+          tagBar.innerHTML = '';
+          const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+          if (sortedTags.length > 0) {
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.className = 'bm-tag-chip' + (!state.bmSelectedTag ? ' active' : '');
+            allBtn.textContent = `전체 (${allEntries.length})`;
+            allBtn.addEventListener('click', () => {
+              state.bmSelectedTag = '';
+              renderBookmarksModal();
+            });
+            tagBar.appendChild(allBtn);
+
+            sortedTags.forEach(([tag, cnt]) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'bm-tag-chip' + (state.bmSelectedTag === tag ? ' active' : '');
+              btn.textContent = `#${tag} (${cnt})`;
+              btn.addEventListener('click', () => {
+                state.bmSelectedTag = (state.bmSelectedTag === tag) ? '' : tag;
+                renderBookmarksModal();
+              });
+              tagBar.appendChild(btn);
+            });
+          } else {
+            const hint = document.createElement('div');
+            hint.className = 'bm-tag-hint';
+            hint.innerHTML = '💡 메모 안에 <strong>#설교</strong>, <strong>#기도</strong>처럼 태그를 적으면 주제별로 모아 볼 수 있어요.';
+            tagBar.appendChild(hint);
+          }
+        }
+
         bmList.innerHTML = '';
-        const entries = Object.values(state.bookmarks).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
-        if (!entries.length) {
+        const entries = getFilteredBookmarkEntries();
+        if (!allEntries.length) {
           bmList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:28px 0;">저장한 북마크나 메모가 없어요.</div>';
+        } else if (!entries.length) {
+          bmList.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px 0;">조건에 맞는 메모가 없어요.</div>';
         } else {
           entries.forEach(item => {
             const bObj = BOOK_MAP_BY_ID.get(item.book);
             const memos = getVerseMemos(item);
+            const tags = extractBookmarkEntryTags(item);
             const card = document.createElement('div');
             card.style.cssText = 'padding:10px 12px;background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;';
+            const leftWrap = document.createElement('div');
+            leftWrap.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;';
             const left = document.createElement('button');
-            left.style.cssText = 'background:transparent;border:0;text-align:left;cursor:pointer;flex:1;min-width:0;color:inherit;padding:0;';
+            left.type = 'button';
+            left.style.cssText = 'background:transparent;border:0;text-align:left;cursor:pointer;width:100%;color:inherit;padding:0;';
             const first = memos[0];
             const titleLine = first?.title ? `<div style="font-size:var(--ui-font);font-weight:700;color:var(--text-primary);margin-top:2px;">${escapeHtml(first.title)}</div>` : '';
             const previewTxt = first ? (first.note ? first.note : (first.noteHtml ? '🖼️ 이미지 메모' : '')) : '';
@@ -20915,6 +21832,25 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               navigateTo(item.book, item.chapter, item.verse);
               closeModal('modalBookmarks');
             });
+            leftWrap.appendChild(left);
+            if (tags.length > 0) {
+              const tagsRow = document.createElement('div');
+              tagsRow.className = 'bm-card-tags';
+              tags.forEach(t => {
+                const tb = document.createElement('button');
+                tb.type = 'button';
+                tb.className = 'bm-card-tag';
+                tb.textContent = `#${t}`;
+                tb.title = `#${t} 태그 모아보기`;
+                tb.addEventListener('click', ev => {
+                  ev.stopPropagation();
+                  state.bmSelectedTag = (state.bmSelectedTag === t) ? '' : t;
+                  renderBookmarksModal();
+                });
+                tagsRow.appendChild(tb);
+              });
+              leftWrap.appendChild(tagsRow);
+            }
             const del = document.createElement('button');
             del.className = 'btn btn-soft btn-xs';
             del.textContent = '삭제';
@@ -20935,7 +21871,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
               renderView();
               showToast(memos.length > 0 ? '메모를 휴지통으로 옮겼어요.' : '북마크를 지웠어요.');
             });
-            card.append(left, del);
+            card.append(leftWrap, del);
             bmList.appendChild(card);
           });
         }
@@ -22554,7 +23490,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             if (undoHighlight()) { e.preventDefault(); return; }
           }
         }
-        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalVisibility', 'modalRename', 'modalVerseRefPopup', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalLayoutPresets', 'modalPrint'].forEach(closeModal); return; }
+        if (e.key === 'Escape') { const _escSnap = snapshotActiveVerseSelection(); if (_escSnap) _dismissedSelKey = getSelectionSnapKey(_escSnap); if (typeof state.noteConflictResolver === 'function') state.noteConflictResolver('cancel'); if (typeof state.noteJumpResolver === 'function') state.noteJumpResolver(false); if (typeof state.deleteConfirmResolver === 'function') state.deleteConfirmResolver(false); closeVerseContextMenu(); ['modalPicker', 'modalSearch', 'modalVisibility', 'modalRename', 'modalVerseRefPopup', 'modalBookmarks', 'modalNote', 'modalNotesFolder', 'modalNoteImageView', 'modalNoteConflict', 'modalNoteShareGuide', 'modalNoteJumpConfirm', 'modalDeleteConfirm', 'modalPermHelp', 'modalFiles', 'modalHighlightConfig', 'modalToolbarConfig', 'modalHelp', 'modalFavoritesRecent', 'modalCopyRange', 'modalLayoutPresets', 'modalPrint'].forEach(closeModal); return; }
         const moreEl = $('moreMenu');
         const ctxEl = $('verseContextMenu');
         const hasModalOpen = !!document.querySelector('.modal-backdrop:not(.hidden)');
@@ -22562,6 +23498,13 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (!typing && !hasModalOpen && !hasMenuOpen && e.altKey && !e.ctrlKey && !e.metaKey && state.view === 'reader') {
           if (e.key === 'ArrowLeft') { if (navigateHistoryStep(-1)) e.preventDefault(); return; }
           if (e.key === 'ArrowRight') { if (navigateHistoryStep(1)) e.preventDefault(); return; }
+          if (!e.shiftKey) {
+            const pinMatch = /^Digit([1-5])$/.exec(e.code || '') || /^([1-5])$/.exec(e.key || '');
+            if (pinMatch) {
+              const slotIdx = parseInt(pinMatch[1], 10) - 1;
+              if (jumpToPinnedSlot(slotIdx)) { e.preventDefault(); return; }
+            }
+          }
         }
         if (!typing && !hasModalOpen && !hasMenuOpen && !e.ctrlKey && !e.metaKey && !e.altKey && state.view === 'reader') {
           if (e.key === 'ArrowLeft') stepChapter(-1);
