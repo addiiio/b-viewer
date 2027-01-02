@@ -1549,6 +1549,16 @@
       background: #1c1c1c;
       border-color: #333333;
     }
+    .tb-left-slot,
+    .tb-right-slot {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--tb-gap);
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+    .tb-left-slot.hidden,
+    .tb-right-slot.hidden { display: none !important; }
     .tb-actions {
       margin-left: auto;
       display: inline-flex;
@@ -3366,7 +3376,7 @@
     }
     .tb-cfg-seg button {
       height: 28px;
-      padding: 0 10px;
+      padding: 0 9px;
       border: 0;
       background: transparent;
       color: var(--text-secondary);
@@ -3380,6 +3390,9 @@
       background: var(--accent);
       color: #fff;
       font-weight: 700;
+    }
+    @media (max-width: 520px) {
+      .tb-cfg-seg button { padding: 0 7px; font-size: 11.5px; }
     }
     .vis-controls {
       display: flex;
@@ -4790,57 +4803,59 @@
         </div>
 
 
-        <span class="tb-sep"></span>
+        <span id="tbLeftSep" class="tb-sep"></span>
 
-        <button type="button" id="btnToggleSync" class="btn btn-soft btn-sm btn-sync-toggle active" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다" aria-pressed="true">연동</button>
+        <div id="tbLeftSlot" class="tb-left-slot">
+          <button type="button" id="btnToggleSync" class="btn btn-soft btn-sm btn-sync-toggle active" data-overflow-priority="5" title="한쪽 창을 내리면 다른 창도 같은 절로 따라옵니다" aria-pressed="true">연동</button>
 
-        <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
-          <option value="vertical">세로</option>
-          <option value="horizontal">가로</option>
-          <option value="grid">격자</option>
-          <option value="byverse">절별</option>
-        </select>
+          <select id="selectLayout" class="ctrl-select" data-overflow-priority="7" style="font-weight:700;" title="배치 방향">
+            <option value="vertical">세로</option>
+            <option value="horizontal">가로</option>
+            <option value="grid">격자</option>
+            <option value="byverse">절별</option>
+          </select>
 
-        <select id="selectCols" class="ctrl-select" data-overflow-priority="6" style="font-weight:700;" title="동시 표시 개수">
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-        </select>
+          <select id="selectCols" class="ctrl-select" data-overflow-priority="6" style="font-weight:700;" title="동시 표시 개수">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
 
-        <span class="tb-sep"></span>
+          <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 9~24pt)">
+            <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)" aria-label="글자 작게">-</button>
+            <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12</span>
+            <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)" aria-label="글자 크게">+</button>
+          </div>
+          <button type="button" id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
 
-        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 9~24pt)">
-          <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)" aria-label="글자 작게">-</button>
-          <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12</span>
-          <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)" aria-label="글자 크게">+</button>
+          <select id="selectLineHeight" class="ctrl-select" data-overflow-priority="3" title="줄간격">
+            <option value="1.25">아주 좁게</option>
+            <option value="1.5">좁게</option>
+            <option value="1.85" selected>보통</option>
+            <option value="2.15">넓게</option>
+          </select>
         </div>
-        <button type="button" id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
-
-        <select id="selectLineHeight" class="ctrl-select" data-overflow-priority="3" title="줄간격">
-          <option value="1.25">아주 좁게</option>
-          <option value="1.5">좁게</option>
-          <option value="1.85" selected>보통</option>
-          <option value="2.15">넓게</option>
-        </select>
 
         <div class="tb-actions">
-          <button type="button" id="btnOpenSearchTop" class="btn btn-primary btn-sm" data-overflow-priority="9" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span><span class="tb-search-txt"> 찾기</span></button>
-          <select id="selectTheme" class="ctrl-select" data-overflow-priority="2" style="font-weight:700;" title="테마 선택">
-            <option value="light">라이트</option>
-            <option value="dark">다크</option>
-            <option value="sepia">따뜻한</option>
-            <option value="sage">세이지</option>
-            <option value="slate">슬레이트</option>
-            <option value="forest">포레스트</option>
-            <option value="espresso">에스프레소</option>
-            <option value="custom">커스텀</option>
-          </select>
-          <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+          <div id="tbRightSlot" class="tb-right-slot">
+            <button type="button" id="btnOpenSearchTop" class="btn btn-primary btn-sm" data-overflow-priority="9" title="단어 찾기 (Ctrl+K)">🔍<span class="tb-txt-long"> 단어</span><span class="tb-search-txt"> 찾기</span></button>
+            <select id="selectTheme" class="ctrl-select" data-overflow-priority="2" style="font-weight:700;" title="테마 선택">
+              <option value="light">라이트</option>
+              <option value="dark">다크</option>
+              <option value="sepia">따뜻한</option>
+              <option value="sage">세이지</option>
+              <option value="slate">슬레이트</option>
+              <option value="forest">포레스트</option>
+              <option value="espresso">에스프레소</option>
+              <option value="custom">커스텀</option>
+            </select>
+            <button type="button" id="btnInstallApp" class="btn btn-sm btn-install-app hidden" data-overflow-priority="10" title="B 뷰어를 기기에 앱으로 설치합니다">📲 앱 설치</button>
+            <button type="button" id="btnOpenHelpTop" class="btn btn-soft btn-sm" data-overflow-priority="11" title="도움말 (사용 방법)">❓<span class="tb-help-txt"> 도움말</span></button>
+          </div>
           <div id="tbCustomQuickSlot" class="tb-custom-quick-slot hidden"></div>
-          <button type="button" id="btnOpenHelpTop" class="btn btn-soft btn-sm" data-overflow-priority="11" title="도움말 (사용 방법)">❓<span class="tb-help-txt"> 도움말</span></button>
           <div id="moreMenuWrap" class="menu-wrap">
             <button type="button" id="btnMoreMenu" class="btn btn-soft btn-sm" title="더보기">더보기</button>
             <div id="moreMenu" class="menu-popover hidden">
@@ -5420,14 +5435,14 @@
   </div>
 
   <div id="modalToolbarConfig" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalToolbarConfigTitle">
-    <div class="modal" style="max-width:480px;">
+    <div class="modal" style="max-width:520px;">
       <div class="modal-head">
         <div id="modalToolbarConfigTitle" class="modal-title">툴바 · 더보기 설정</div>
         <button type="button" class="btn btn-ghost btn-xs" data-close-modal="modalToolbarConfig" aria-label="닫기">✕</button>
       </div>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px;">
         <div style="font-size:var(--ui-sm);color:var(--text-muted);line-height:1.45;">
-          자주 쓰는 버튼은 <strong>상단 툴바</strong>로 올리고, 덜 쓰는 버튼은 <strong>더보기</strong>로 내릴 수 있어요. 왼쪽 <strong>▲ / ▼</strong> 버튼으로 표시 순서도 원하는 대로 바꿀 수 있으며 즉시 저장됩니다.
+          버튼마다 <strong>왼쪽 · 오른쪽 · 더보기</strong> 위치를 자유롭게 고를 수 있어요. 왼쪽 <strong>▲ / ▼</strong> 버튼으로 표시 순서도 원하는 대로 바꿀 수 있으며 즉시 저장됩니다.
         </div>
         <div id="toolbarConfigList" class="tb-cfg-list"></div>
       </div>
@@ -5530,7 +5545,7 @@
             <li><strong>주석 · 원어 · 사전을 옆이나 아래에 같이 띄우고 싶을 때</strong>: <span class="help-kbd">더보기</span>에서 주석·원어·사전 버튼을 눌러 켜세요. 주석 창 위쪽의 <span class="help-kbd">+ 창 추가</span>를 누르면 <strong>주석을 2개까지</strong> 동시에 띄워 비교할 수 있고, <span class="help-kbd">옆</span>/<span class="help-kbd">아래</span> 버튼으로 위치를 바꿀 수 있습니다.</li>
             <li><strong>각 창의 폭이나 높이를 내 마음대로 조절하고 싶을 때</strong>: <span class="help-kbd">더보기 → 창 크기 자동 맞춤</span>을 <strong>끄면</strong> 창 사이의 얇은 경계선을 마우스나 손가락으로 끌어 원하는 크기로 맞출 수 있습니다. 다시 <strong>켜면</strong> 모든 창이 똑같은 크기로 깔끔하게 돌아옵니다.</li>
             <li><strong>상황별로 맞춰 둔 화면을 버튼 하나로 바꾸고 싶을 때</strong>: 예배용(1창), 묵상용(2창+주석), 연구용(4창+원어)처럼 자주 쓰는 화면을 <span class="help-kbd">더보기 → 화면 프리셋</span>에 최대 <strong>5개</strong>까지 저장해 두세요. 배치·번역본·주석 창·창 크기·색상까지 한 번에 바뀝니다.</li>
-            <li><strong>위쪽 버튼 줄이 복잡하거나 자주 쓰는 버튼을 앞으로 꺼내고 싶을 때</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 쓰는 버튼은 위쪽 줄로 꺼내고, 덜 쓰는 버튼은 더보기 안으로 넣을 수 있으며 <strong>▲ / ▼</strong>로 순서도 바꿀 수 있습니다.</li>
+            <li><strong>위쪽 버튼 줄이 복잡하거나 자주 쓰는 버튼을 원하는 위치에 두고 싶을 때</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 버튼마다 <strong>왼쪽 · 오른쪽 · 더보기</strong> 위치를 자유롭게 고르고 <strong>▲ / ▼</strong>로 순서도 바꿀 수 있습니다.</li>
           </ul>
           <div class="help-tip">맞춰 둔 창 크기와 화면 구성은 자동으로 기억되어, 다음에 다시 열어도 그대로 유지됩니다.</div>
         </section>
@@ -5562,7 +5577,7 @@
             <li><strong>어두운 밤이나 눈이 피곤할 때 화면 색상을 바꾸려면</strong>: 위쪽 테마 선택에서 <strong>라이트 · 다크 · 따뜻한 · 세이지 · 슬레이트 · 포레스트 · 에스프레소 · 커스텀</strong> 중 원하는 색상을 고르세요. <strong>커스텀</strong>을 쓰면 번역본 1~6번 창마다 배경색과 글자색을 따로 지정해 구분하기 쉽게 만들 수 있습니다.</li>
             <li><strong>글씨가 작거나 빽빽하게 느껴질 때</strong>: 위쪽 글자 크기 <span class="help-kbd">-</span> / <span class="help-kbd">+</span> 버튼이나 <span class="help-kbd">Ctrl+마우스 휠</span> · <strong>터치패드(두 손가락) 확대·축소</strong>로 글자 크기를 바로 조절할 수 있습니다(다른 프로그램을 쓰는 중에도 B 뷰어 창 위에 마우스만 올려 조절 가능). <span class="help-kbd">B</span>로 글자를 굵게 하거나 줄간격 버튼으로 줄 사이 여백을 넓힐 수도 있습니다.</li>
             <li><strong>내가 좋아하는 글꼴로 바꾸고 싶을 때</strong>: <span class="help-kbd">더보기 → 본문 글꼴 → 변경</span>에서 고르세요. Chrome·Edge에서는 PC에 설치된 글꼴(함초롬·나눔·맑은 고딕 등)을 바로 고를 수 있고, Safari에서는 기본 제공 글꼴 중에서 고를 수 있습니다. 선택한 글꼴은 인쇄·문서 저장에도 그대로 적용됩니다.</li>
-            <li><strong>위쪽 메뉴 버튼을 내 스타일대로 정리하고 싶을 때</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 자주 누르는 기능만 위쪽에 꺼내 두고 순서도 바꿀 수 있습니다.</li>
+            <li><strong>위쪽 메뉴 버튼을 내 스타일대로 정리하고 싶을 때</strong>: <span class="help-kbd">더보기 → 툴바 · 더보기 설정</span>에서 버튼마다 <strong>왼쪽 · 오른쪽 · 더보기</strong> 위치와 순서를 자유롭게 바꿀 수 있습니다.</li>
           </ul>
         </section>
 
@@ -6459,7 +6474,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
             const cleanTb = {};
             for (const [k, v] of Object.entries(p.toolbarLayout)) {
-              if (v === 'toolbar' || v === 'more') cleanTb[k] = v;
+              if (v === 'left' || v === 'right' || v === 'toolbar' || v === 'more') cleanTb[k] = v;
             }
             state.settings.toolbarLayout = cleanTb;
           }
@@ -9002,7 +9017,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           if (p.toolbarLayout && typeof p.toolbarLayout === 'object') {
             const cleanTb = {};
             for (const [k, v] of Object.entries(p.toolbarLayout)) {
-              if (v === 'toolbar' || v === 'more') cleanTb[k] = v;
+              if (v === 'left' || v === 'right' || v === 'toolbar' || v === 'more') cleanTb[k] = v;
             }
             state.settings.toolbarLayout = cleanTb;
           }
@@ -9954,6 +9969,21 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         return { el, anchor, parent: el.parentNode, priority: Number(el.getAttribute('data-overflow-priority')) || 0 };
       });
       return _tbOverflowRecords;
+    }
+
+    function resetToolbarOverflowAnchors() {
+      if (Array.isArray(_tbOverflowRecords)) {
+        _tbOverflowRecords.forEach(r => {
+          try {
+            if (r.el && r.anchor && r.anchor.parentNode === r.parent && r.el.parentNode !== r.parent) {
+              r.parent.insertBefore(r.el, r.anchor.nextSibling);
+            }
+            if (r.anchor && r.anchor.parentNode) r.anchor.parentNode.removeChild(r.anchor);
+          } catch (_) {}
+        });
+      }
+      _tbOverflowRecords = null;
+      _lastTbAvailWidth = -1;
     }
 
     function positionMoreMenu() {
@@ -14814,25 +14844,28 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
 
-    // === v76/v137 Toolbar & More Menu Custom Layout + Order ===
+    // === v76/v137/v152 Toolbar & More Menu Custom Layout (Left/Right/More) + Order ===
     const TOOLBAR_CUSTOM_ITEMS = [
-      { id: 'more', label: '더보기 메뉴', defaultLoc: 'toolbar', locked: true },
-      { id: 'sync', label: '연동 스크롤', defaultLoc: 'toolbar', elId: 'btnToggleSync' },
-      { id: 'bold', label: '볼드 (B)', defaultLoc: 'toolbar', elId: 'btnToggleBold' },
-      { id: 'lineHeight', label: '줄간격', defaultLoc: 'toolbar', elId: 'selectLineHeight' },
-      { id: 'search', label: '찾기', defaultLoc: 'toolbar', elId: 'btnOpenSearchTop' },
-      { id: 'theme', label: '테마 선택', defaultLoc: 'toolbar', elId: 'selectTheme' },
-      { id: 'install', label: '앱 설치', defaultLoc: 'toolbar', elId: 'btnInstallApp' },
-      { id: 'sideCdb', label: '주석', defaultLoc: 'more', quickLabel: '주석' },
-      { id: 'sideSdb', label: '원어', defaultLoc: 'more', quickLabel: '원어' },
-      { id: 'sideDct', label: '사전', defaultLoc: 'more', quickLabel: '사전' },
-      { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', quickLabel: '메모' },
-      { id: 'layoutPresets', label: '화면 프리셋', defaultLoc: 'more', quickLabel: '프리셋' },
-      { id: 'print', label: '🖨️ 인쇄 · 내보내기', defaultLoc: 'more', quickLabel: '인쇄' },
-      { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', quickLabel: '항상메모' },
-      { id: 'showHighlights', label: '형광펜 보기', defaultLoc: 'more', quickLabel: '형광펜' },
-      { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', quickLabel: '글꼴' },
-      { id: 'help', label: '❓ 도움말 (사용 방법)', defaultLoc: 'toolbar', elId: 'btnOpenHelpTop' },
+      { id: 'more', label: '더보기 메뉴', defaultLoc: 'right', defaultAlign: 'right', locked: true },
+      { id: 'sync', label: '연동 스크롤', defaultLoc: 'left', defaultAlign: 'left', elId: 'btnToggleSync' },
+      { id: 'layout', label: '배치 방향 (세로·가로)', defaultLoc: 'left', defaultAlign: 'left', elId: 'selectLayout', toolbarOnly: true },
+      { id: 'cols', label: '표시 개수 (1~6)', defaultLoc: 'left', defaultAlign: 'left', elId: 'selectCols', toolbarOnly: true },
+      { id: 'fontSize', label: '글자 크기 (- 12 +)', defaultLoc: 'left', defaultAlign: 'left', elId: 'sizeCtrl', toolbarOnly: true },
+      { id: 'bold', label: '볼드 (B)', defaultLoc: 'left', defaultAlign: 'left', elId: 'btnToggleBold' },
+      { id: 'lineHeight', label: '줄간격', defaultLoc: 'left', defaultAlign: 'left', elId: 'selectLineHeight' },
+      { id: 'search', label: '찾기', defaultLoc: 'right', defaultAlign: 'right', elId: 'btnOpenSearchTop' },
+      { id: 'theme', label: '테마 선택', defaultLoc: 'right', defaultAlign: 'right', elId: 'selectTheme' },
+      { id: 'install', label: '앱 설치', defaultLoc: 'right', defaultAlign: 'right', elId: 'btnInstallApp' },
+      { id: 'sideCdb', label: '주석', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '주석' },
+      { id: 'sideSdb', label: '원어', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '원어' },
+      { id: 'sideDct', label: '사전', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '사전' },
+      { id: 'bookmarks', label: '북마크 · 메모', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '메모' },
+      { id: 'layoutPresets', label: '화면 프리셋', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '프리셋' },
+      { id: 'print', label: '🖨️ 인쇄 · 내보내기', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '인쇄' },
+      { id: 'alwaysNotes', label: '메모 항상 보기', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '항상메모' },
+      { id: 'showHighlights', label: '형광펜 보기', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '형광펜' },
+      { id: 'fontBox', label: '글꼴 선택', defaultLoc: 'more', defaultAlign: 'right', quickLabel: '글꼴' },
+      { id: 'help', label: '❓ 도움말 (사용 방법)', defaultLoc: 'right', defaultAlign: 'right', elId: 'btnOpenHelpTop' },
     ];
 
     function getOrderedToolbarItems(orderArr) {
@@ -14871,16 +14904,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     function resolveToolbarItemLoc(itemId, layoutObj) {
       const item = TOOLBAR_CUSTOM_ITEMS.find(x => x.id === itemId);
       if (!item) return 'more';
-      if (item.locked) return 'toolbar'; // Never allow hiding/moving '더보기'
+      if (item.locked) return 'right'; // Never allow hiding/moving '더보기'
       const raw = (layoutObj && typeof layoutObj === 'object') ? layoutObj[itemId] : '';
-      if (raw === 'toolbar' || raw === 'more') return raw;
+      if (raw === 'left' || raw === 'right') return raw;
+      if (raw === 'more') return item.toolbarOnly ? (item.defaultAlign || 'left') : 'more';
+      if (raw === 'toolbar') return item.defaultAlign || 'right'; // Legacy v76~v151 compatibility
       return item.defaultLoc;
     }
 
     function setToolbarItemLoc(layoutObj, itemId, targetLoc) {
       const item = TOOLBAR_CUSTOM_ITEMS.find(x => x.id === itemId);
       if (!item || item.locked) return { ...(layoutObj || {}) };
-      const loc = targetLoc === 'toolbar' ? 'toolbar' : 'more';
+      const loc = (targetLoc === 'left' || targetLoc === 'right')
+        ? targetLoc
+        : (item.toolbarOnly ? (item.defaultAlign || 'left') : 'more');
       const next = { ...(layoutObj || {}) };
       if (loc === item.defaultLoc) delete next[itemId];
       else next[itemId] = loc;
@@ -14892,32 +14929,46 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
     }
 
     function applyToolbarLayout() {
+      if (typeof resetToolbarOverflowAnchors === 'function') resetToolbarOverflowAnchors();
       const layout = (state.settings && state.settings.toolbarLayout && typeof state.settings.toolbarLayout === 'object')
         ? state.settings.toolbarLayout
         : {};
       const orderedItems = getOrderedToolbarItems(state.settings && state.settings.toolbarOrder);
+      const leftSlot = $('tbLeftSlot');
+      const rightSlot = $('tbRightSlot');
+      const leftSep = $('tbLeftSep');
       const quickSlot = $('tbCustomQuickSlot');
       const moreSlot = $('moreCustomItems');
       const moreDiv = $('moreCustomDivider');
       const staticHelpMenu = $('btnMenuHelp');
       if (staticHelpMenu) staticHelpMenu.classList.add('hidden');
-      if (quickSlot) quickSlot.innerHTML = '';
+      if (quickSlot) { quickSlot.innerHTML = ''; quickSlot.classList.add('hidden'); }
+      [leftSlot, rightSlot].forEach(slot => {
+        if (!slot) return;
+        slot.querySelectorAll('.tb-custom-quick-btn').forEach(btn => btn.remove());
+      });
       if (moreSlot) moreSlot.innerHTML = '';
 
-      let quickCount = 0;
       let moreCount = 0;
 
-      orderedItems.forEach((item, idx) => {
+      orderedItems.forEach(item => {
         const loc = resolveToolbarItemLoc(item.id, layout);
-        const rank = (idx + 1) * 10;
 
-        // Native toolbar controls (can move to 'more')
+        // Native toolbar controls (left / right / more)
         if (item.elId) {
           const el = $(item.elId);
           if (el) {
-            el.classList.toggle('tb-moved-hidden', loc === 'more');
-            if (el.closest('.tb-actions')) {
-              el.style.order = String(rank);
+            el.style.order = '';
+            if (loc === 'left') {
+              el.classList.remove('tb-moved-hidden');
+              if (leftSlot) leftSlot.appendChild(el);
+            } else if (loc === 'right') {
+              el.classList.remove('tb-moved-hidden');
+              if (rightSlot) rightSlot.appendChild(el);
+            } else {
+              el.classList.add('tb-moved-hidden');
+              const homeSlot = (item.defaultAlign === 'left') ? leftSlot : rightSlot;
+              if (homeSlot && el.parentNode !== homeSlot) homeSlot.appendChild(el);
             }
           }
           if (loc === 'more' && moreSlot) {
@@ -14958,15 +15009,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           return;
         }
 
-        // More-menu items promoted to top toolbar
-        if (loc === 'toolbar' && quickSlot) {
+        // More-menu items promoted to left or right top toolbar
+        if (loc === 'left' || loc === 'right') {
+          const targetSlot = loc === 'left' ? leftSlot : rightSlot;
+          if (!targetSlot) return;
           const qb = document.createElement('button');
           qb.type = 'button';
           qb.className = 'btn btn-soft btn-sm tb-custom-quick-btn';
           qb.textContent = item.quickLabel || item.label;
           qb.title = item.label;
           qb.setAttribute('data-quick-item', item.id);
-          qb.style.order = String(rank);
+          qb.setAttribute('data-overflow-priority', '3');
           const panes = (state.sidePanelOpen && Array.isArray(state.sidePanes)) ? state.sidePanes : [];
           if (item.id === 'sideCdb' && panes.some(p => p.kind === 'cdb')) qb.classList.add('is-active');
           if (item.id === 'sideSdb' && panes.some(p => p.kind === 'sdb')) qb.classList.add('is-active');
@@ -15002,12 +15055,23 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
             applyToolbarLayout();
             qb.blur();
           });
-          quickSlot.appendChild(qb);
-          quickCount++;
+          targetSlot.appendChild(qb);
         }
       });
 
-      if (quickSlot) quickSlot.classList.toggle('hidden', quickCount === 0);
+      const countVisibleChildren = (slot) => {
+        if (!slot) return 0;
+        let cnt = 0;
+        for (const ch of slot.children) {
+          if (!ch.classList.contains('hidden') && !ch.classList.contains('tb-moved-hidden')) cnt++;
+        }
+        return cnt;
+      };
+      const leftVis = countVisibleChildren(leftSlot);
+      const rightVis = countVisibleChildren(rightSlot);
+      if (leftSlot) leftSlot.classList.toggle('hidden', leftVis === 0);
+      if (leftSep) leftSep.classList.toggle('hidden', leftVis === 0);
+      if (rightSlot) rightSlot.classList.toggle('hidden', rightVis === 0);
       if (moreSlot) moreSlot.classList.toggle('hidden', moreCount === 0);
       if (moreDiv) moreDiv.classList.toggle('hidden', moreCount === 0);
       if (typeof updateToolbarOverflow === 'function') {
@@ -15090,7 +15154,10 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         const curLoc = resolveToolbarItemLoc(item.id, layout);
         const seg = document.createElement('div');
         seg.className = 'tb-cfg-seg';
-        [['toolbar', '상단 툴바'], ['more', '더보기']].forEach(([loc, text]) => {
+        const choices = item.toolbarOnly
+          ? [['left', '왼쪽'], ['right', '오른쪽']]
+          : [['left', '왼쪽'], ['right', '오른쪽'], ['more', '더보기']];
+        choices.forEach(([loc, text]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = text;
