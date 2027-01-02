@@ -688,10 +688,11 @@
       white-space: nowrap;
     }
     #selectLineHeight {
-      width: auto;
-      min-width: calc(var(--tb-font) * 6.2);
-      max-width: none;
-      padding: 0 22px 0 var(--tb-pad-x);
+      width: calc(var(--tb-font) * 2.2 + var(--tb-pad-x) + 22px);
+      min-width: 0;
+      max-width: calc(var(--tb-font) * 2.2 + var(--tb-pad-x) + 22px);
+      padding: 0 20px 0 max(6px, calc(var(--tb-pad-x) - 1px));
+      text-overflow: ellipsis;
     }
     #selectLayout {
       width: auto;
@@ -1571,7 +1572,7 @@
     @media (max-width: 760px) {
       .reader-toolbar { gap: 3px; padding: 4px 6px; }
       .tb-search-txt, .tb-help-txt { display: none; }
-      #selectLineHeight { min-width: 0; padding: 0 4px; }
+      #selectLineHeight { width: calc(var(--tb-font) * 2.2 + 24px); max-width: calc(var(--tb-font) * 2.2 + 24px); min-width: 0; padding: 0 18px 0 6px; }
       .reader-toolbar .ctrl-select { padding: 0 20px 0 6px; background-position: right 5px center; }
       .reader-toolbar .btn-sm { padding: 0 6px; }
       .size-ctrl button { min-width: 0; padding: 0 6px; }
@@ -4811,7 +4812,7 @@
 
         <span class="tb-sep"></span>
 
-        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 10~21pt)">
+        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 9~24pt)">
           <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)" aria-label="글자 작게">-</button>
           <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12</span>
           <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)" aria-label="글자 크게">+</button>
@@ -6447,7 +6448,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const p = JSON.parse(rs);
           const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
           if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
-          if (p.fontSize >= 13 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
+          if (p.fontSize >= 12 && p.fontSize <= 32) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
           if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
@@ -8990,7 +8991,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const p = raw.settings;
           const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
           if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
-          if (p.fontSize >= 13 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
+          if (p.fontSize >= 12 && p.fontSize <= 32) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
           if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
@@ -9729,8 +9730,8 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return vis.length ? vis : all;
     }
 
-    const FONT_PT_MIN = 10;
-    const FONT_PT_MAX = 21;
+    const FONT_PT_MIN = 9;
+    const FONT_PT_MAX = 24;
     function pxToFontPt(px) {
       return Math.max(FONT_PT_MIN, Math.min(FONT_PT_MAX, Math.round(Number(px || 16) * 0.75)));
     }
@@ -9753,7 +9754,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
       const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
-      const uiBody = Math.max(13, Math.min(24, +(fs - 1).toFixed(1)));
+      const uiBody = Math.max(11.5, Math.min(28, +(fs - 1).toFixed(1)));
       const uiFont = Math.max(12.5, Math.min(18, +(13.5 + (fs - 16) * 0.4).toFixed(1)));
       const uiSm = Math.max(11, Math.min(15.5, +(12 + (fs - 16) * 0.3).toFixed(1)));
       const uiTitle = Math.max(15, Math.min(22, +(16.5 + (fs - 16) * 0.45).toFixed(1)));
