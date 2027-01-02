@@ -4811,7 +4811,7 @@
 
         <span class="tb-sep"></span>
 
-        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 10.5~21pt)">
+        <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 10~21pt)">
           <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)">가-</button>
           <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12pt</span>
           <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)">가+</button>
@@ -6447,7 +6447,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const p = JSON.parse(rs);
           const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
           if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
-          if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
+          if (p.fontSize >= 13 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
           if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
@@ -8990,7 +8990,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           const p = raw.settings;
           const normTheme = p.theme === 'midnight' ? 'forest' : p.theme;
           if (['light', 'dark', 'sepia', 'sage', 'slate', 'forest', 'espresso', 'custom'].includes(normTheme)) state.settings.theme = normTheme;
-          if (p.fontSize >= 14 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
+          if (p.fontSize >= 13 && p.fontSize <= 28) state.settings.fontSize = Number(p.fontSize);
           if (p.lineHeight >= 1.1 && p.lineHeight <= 2.6) state.settings.lineHeight = Number(p.lineHeight);
           if (typeof p.boldText === 'boolean') state.settings.boldText = p.boldText;
           if (typeof p.alwaysShowNotes === 'boolean') state.settings.alwaysShowNotes = p.alwaysShowNotes;
@@ -9729,9 +9729,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       return vis.length ? vis : all;
     }
 
+    const FONT_PT_MIN = 10;
+    const FONT_PT_MAX = 21;
+    function pxToFontPt(px) {
+      return Math.max(FONT_PT_MIN, Math.min(FONT_PT_MAX, Math.round(Number(px || 16) * 0.75)));
+    }
+    function fontPtToPx(pt) {
+      const clamped = Math.max(FONT_PT_MIN, Math.min(FONT_PT_MAX, Math.round(Number(pt || 12))));
+      return +(clamped * 4 / 3).toFixed(2);
+    }
     function formatFontSizePt(px) {
-      const pt = Math.round(Number(px || 16) * 0.75 * 10) / 10;
-      return Number.isInteger(pt) ? `${pt}pt` : `${pt.toFixed(1)}pt`;
+      return `${pxToFontPt(px)}pt`;
     }
 
     function applySettings() {
@@ -9745,7 +9753,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       const tbPadX = Math.max(7, Math.min(12, Math.round(9 + (fs - 16) * 0.3)));
       const tbGap = Math.max(4, Math.min(9, Math.round(6 + (fs - 16) * 0.25)));
       const tbMenuFont = Math.max(13, Math.min(17, +(tbFont + 0.5).toFixed(1)));
-      const uiBody = Math.max(13, Math.min(24, fs - 1));
+      const uiBody = Math.max(13, Math.min(24, +(fs - 1).toFixed(1)));
       const uiFont = Math.max(12.5, Math.min(18, +(13.5 + (fs - 16) * 0.4).toFixed(1)));
       const uiSm = Math.max(11, Math.min(15.5, +(12 + (fs - 16) * 0.3).toFixed(1)));
       const uiTitle = Math.max(15, Math.min(22, +(16.5 + (fs - 16) * 0.45).toFixed(1)));
@@ -9766,7 +9774,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         _fsVal.title = `현재 글자 크기 (${fsPt})`;
       }
       const _sizeCtrl = $('sizeCtrl');
-      if (_sizeCtrl) _sizeCtrl.title = `글자 크기 (${fsPt}, 10.5~21pt)`;
+      if (_sizeCtrl) _sizeCtrl.title = `글자 크기 (${fsPt}, ${FONT_PT_MIN}~${FONT_PT_MAX}pt)`;
       const _btnDec = $('btnFontDec');
       if (_btnDec) _btnDec.title = `글자 작게 (현재 ${fsPt})`;
       const _btnInc = $('btnFontInc');
@@ -21833,22 +21841,20 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         saveSession();
       });
 
-      const FONT_SIZE_MIN = 14;
-      const FONT_SIZE_MAX = 28;
       let _fontZoomHudTimer = null;
       let _fontZoomSaveTimer = null;
       let _zoomWheelAccum = 0;
       let _zoomWheelLastAt = 0;
       let _gestureActive = false;
-      let _gestureBaseFontSize = state.settings.fontSize;
+      let _gestureBasePt = pxToFontPt(state.settings.fontSize);
       let _touchPinchActive = false;
       let _touchPinchStartDist = 0;
-      let _touchPinchBaseFontSize = state.settings.fontSize;
+      let _touchPinchBasePt = pxToFontPt(state.settings.fontSize);
 
-      const showFontZoomHud = (size, limitHint = '') => {
+      const showFontZoomHud = (ptVal, limitHint = '') => {
         const hud = $('fontZoomHud');
         if (!hud) return;
-        const ptLabel = formatFontSizePt(size);
+        const ptLabel = `${ptVal}pt`;
         hud.textContent = limitHint ? `글자 크기 ${ptLabel} (${limitHint})` : `글자 크기 ${ptLabel}`;
         hud.classList.add('show');
         if (_fontZoomHudTimer) clearTimeout(_fontZoomHudTimer);
@@ -21873,11 +21879,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }, 200);
       };
 
-      const setReaderFontSize = (nextSize, opts = {}) => {
-        const clamped = Math.max(FONT_SIZE_MIN, Math.min(FONT_SIZE_MAX, Math.round(Number(nextSize) || 16)));
-        const changed = clamped !== state.settings.fontSize;
+      const setReaderFontPt = (nextPt, opts = {}) => {
+        const curPt = pxToFontPt(state.settings.fontSize);
+        const clampedPt = Math.max(FONT_PT_MIN, Math.min(FONT_PT_MAX, Math.round(Number(nextPt) || 12)));
+        const changed = clampedPt !== curPt;
         if (changed) {
-          state.settings.fontSize = clamped;
+          state.settings.fontSize = fontPtToPx(clampedPt);
           applySettings();
           if (opts.immediateSave) {
             if (_fontZoomSaveTimer) { clearTimeout(_fontZoomSaveTimer); _fontZoomSaveTimer = null; }
@@ -21888,15 +21895,15 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         }
         if (opts.showHud) {
           let limitHint = '';
-          if (!changed && opts.attemptDir > 0 && clamped >= FONT_SIZE_MAX) limitHint = '최대';
-          else if (!changed && opts.attemptDir < 0 && clamped <= FONT_SIZE_MIN) limitHint = '최소';
-          showFontZoomHud(clamped, limitHint);
+          if (!changed && opts.attemptDir > 0 && clampedPt >= FONT_PT_MAX) limitHint = '최대';
+          else if (!changed && opts.attemptDir < 0 && clampedPt <= FONT_PT_MIN) limitHint = '최소';
+          showFontZoomHud(clampedPt, limitHint);
         }
         return changed;
       };
 
-      $('btnFontDec').addEventListener('click', () => { setReaderFontSize(state.settings.fontSize - 1, { immediateSave: true }); });
-      $('btnFontInc').addEventListener('click', () => { setReaderFontSize(state.settings.fontSize + 1, { immediateSave: true }); });
+      $('btnFontDec').addEventListener('click', () => { setReaderFontPt(pxToFontPt(state.settings.fontSize) - 1, { immediateSave: true }); });
+      $('btnFontInc').addEventListener('click', () => { setReaderFontPt(pxToFontPt(state.settings.fontSize) + 1, { immediateSave: true }); });
 
       // Ctrl/Cmd + 마우스 휠 및 터치패드 확대·축소로 글자 크기 변경 (비활성화 창·비활성 패널 포함, 포커스 불필요)
       window.addEventListener('wheel', e => {
@@ -21917,17 +21924,17 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (isDiscreteMouse) {
           _zoomWheelAccum = 0;
           const dir = dy < 0 ? 1 : -1;
-          setReaderFontSize(state.settings.fontSize + dir, { showHud: true, attemptDir: dir });
+          setReaderFontPt(pxToFontPt(state.settings.fontSize) + dir, { showHud: true, attemptDir: dir });
           return;
         }
         _zoomWheelAccum += dy;
-        const PINCH_WHEEL_STEP = 18;
+        const PINCH_WHEEL_STEP = 22;
         if (Math.abs(_zoomWheelAccum) >= PINCH_WHEEL_STEP) {
           const rawSteps = Math.trunc(_zoomWheelAccum / PINCH_WHEEL_STEP);
           _zoomWheelAccum -= rawSteps * PINCH_WHEEL_STEP;
           const delta = -rawSteps;
           const dir = delta > 0 ? 1 : -1;
-          setReaderFontSize(state.settings.fontSize + delta, { showHud: true, attemptDir: dir });
+          setReaderFontPt(pxToFontPt(state.settings.fontSize) + delta, { showHud: true, attemptDir: dir });
         }
       }, { passive: false, capture: true });
 
@@ -21935,17 +21942,18 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       window.addEventListener('gesturestart', e => {
         e.preventDefault();
         _gestureActive = true;
-        _gestureBaseFontSize = state.settings.fontSize;
+        _gestureBasePt = pxToFontPt(state.settings.fontSize);
       }, { passive: false, capture: true });
       window.addEventListener('gesturechange', e => {
         e.preventDefault();
         if (!_gestureActive) return;
         const sc = Number(e.scale) || 1;
-        const delta = Math.round((sc - 1) * 14);
-        const target = _gestureBaseFontSize + delta;
+        const delta = Math.round((sc - 1) * 10);
+        const target = _gestureBasePt + delta;
+        const curPt = pxToFontPt(state.settings.fontSize);
         const dir = sc > 1 ? 1 : (sc < 1 ? -1 : 0);
-        if (target !== state.settings.fontSize || (dir && (target > FONT_SIZE_MAX || target < FONT_SIZE_MIN))) {
-          setReaderFontSize(target, { showHud: true, attemptDir: dir });
+        if (target !== curPt || (dir && (target > FONT_PT_MAX || target < FONT_PT_MIN))) {
+          setReaderFontPt(target, { showHud: true, attemptDir: dir });
         }
       }, { passive: false, capture: true });
       window.addEventListener('gestureend', e => {
@@ -21968,7 +21976,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         if (dist >= 10) {
           _touchPinchActive = true;
           _touchPinchStartDist = dist;
-          _touchPinchBaseFontSize = state.settings.fontSize;
+          _touchPinchBasePt = pxToFontPt(state.settings.fontSize);
         }
       }, { passive: true, capture: true });
       window.addEventListener('touchmove', e => {
@@ -21976,11 +21984,12 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         e.preventDefault();
         const dist = _getTouchPairDist(e.touches);
         const ratio = dist / _touchPinchStartDist;
-        const delta = Math.round((ratio - 1) * 14);
-        const target = _touchPinchBaseFontSize + delta;
+        const delta = Math.round((ratio - 1) * 10);
+        const target = _touchPinchBasePt + delta;
+        const curPt = pxToFontPt(state.settings.fontSize);
         const dir = ratio > 1 ? 1 : (ratio < 1 ? -1 : 0);
-        if (target !== state.settings.fontSize || (dir && (target > FONT_SIZE_MAX || target < FONT_SIZE_MIN))) {
-          setReaderFontSize(target, { showHud: true, attemptDir: dir });
+        if (target !== curPt || (dir && (target > FONT_PT_MAX || target < FONT_PT_MIN))) {
+          setReaderFontPt(target, { showHud: true, attemptDir: dir });
         }
       }, { passive: false, capture: true });
       window.addEventListener('touchend', e => {
