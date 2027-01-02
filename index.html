@@ -5765,7 +5765,7 @@
             <li><strong>키보드만으로 편하게 넘기고 싶을 때</strong>: <span class="help-kbd">↑</span> / <span class="help-kbd">↓</span> 키로 한 절씩 오르내리고, <span class="help-kbd">←</span> / <span class="help-kbd">→</span> 키로 이전·다음 장으로 넘어갑니다.</li>
             <li><strong>방금 보던 구절로 되돌아가고 싶을 때</strong>: 맨 위 <span class="help-kbd">↩</span> / <span class="help-kbd">↪</span> 버튼, 키보드 <span class="help-kbd">Alt+←</span> / <span class="help-kbd">Alt+→</span>, 또는 <strong>마우스 옆면 뒤로 · 앞으로 버튼</strong>을 누르면 직전에 읽던 구절로 바로 오갈 수 있습니다.</li>
             <li><strong>오늘 지나온 구절이나 자주 오가는 구절을 바로 찾아가고 싶을 때</strong>: <span class="help-kbd">더보기 → 최근 기록 · 고정 핀</span>에서 방금 보던 구절로 돌아가거나, 자주 오가는 구절에 <strong>고정 핀(📌, 최대 5개)</strong>을 꽂아 둘 수 있습니다. 절을 <strong>우클릭 → 고정 핀 추가</strong>로도 바로 등록되며, 키보드 <span class="help-kbd">Alt+1</span> ~ <span class="help-kbd">Alt+5</span>로 즉시 이동합니다.</li>
-            <li><strong>여러 절을 한 번에 복사하거나 복사 양식을 바꾸고 싶을 때</strong>: 절을 <strong>우클릭 → 여러 절 · 비교 복사</strong>를 누르면 원하는 절 범위(+3절·+5절·장 전체)와 번역본(2개 이상 고르면 절별 비교 복사), 복사 양식 4가지를 미리 보고 한 번에 복사할 수 있습니다. 고른 양식은 <strong>이 절 복사</strong>에도 그대로 적용됩니다.</li>
+            <li><strong>여러 절을 한 번에 복사하거나 복사 양식을 바꾸고 싶을 때</strong>: 절을 <strong>우클릭 → 여러 절 · 비교 복사</strong>를 누르면 원하는 절 범위(+3절·+5절·장 전체)와 번역본(2개 이상 고르면 절별 비교 복사), 복사 양식 4가지를 미리 보고 한 번에 복사할 수 있습니다. <strong>여러 절을 미리 드래그한 뒤</strong> 열면 드래그한 절 범위가 자동으로 잡히며, 고른 양식은 <strong>이 절 복사</strong>에도 그대로 적용됩니다.</li>
           </ul>
         </section>
 
@@ -13649,10 +13649,38 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
         menu.appendChild(btn);
       };
 
+      let dragStartV = effV;
+      let dragEndV = effV;
+      if (crossSegs.length > 0) {
+        const vs = crossSegs.map(s => Number(s.verse) || 0).filter(n => n > 0);
+        if (vs.length) {
+          dragStartV = Math.min(...vs);
+          dragEndV = Math.max(...vs);
+        }
+      } else if (samePaneSel && activeRange) {
+        const getVNum = (node) => {
+          const el = node && node.nodeType === 1 ? node : node?.parentElement;
+          const vEl = el && typeof el.closest === 'function' ? el.closest('[data-verse-num]') : null;
+          return vEl ? (parseInt(vEl.getAttribute('data-verse-num') || '0', 10) || 0) : 0;
+        };
+        const sv = getVNum(activeRange.startContainer);
+        const ev = getVNum(activeRange.endContainer);
+        if (sv > 0 && ev > 0) {
+          dragStartV = Math.min(sv, ev);
+          dragEndV = Math.max(sv, ev);
+        }
+      }
+      const hasMultiVerseDrag = dragEndV > dragStartV;
+
       if (selText) {
         addBtn('📋 선택한 텍스트 복사', () => {
           copyText(selText, '선택한 내용을 복사했어요.');
         });
+        if (hlOnly && hasMultiVerseDrag) {
+          addBtn(`📑 ${dragStartV}~${dragEndV}절 복사 · 비교`, () => {
+            openCopyRangeModal(targetBook, targetChapter, dragStartV, doc, dragEndV);
+          });
+        }
         if (!hlOnly) {
           const sep = document.createElement('div');
           sep.className = 'ctx-sep';
@@ -13667,8 +13695,11 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           copyText(formatted, `${bObj.abbr} ${targetChapter}:${effV} 복사했어요.`);
         });
 
-        addBtn('📑 여러 절 · 비교 복사', () => {
-          openCopyRangeModal(targetBook, targetChapter, effV, doc);
+        const multiLabel = hasMultiVerseDrag
+          ? `📑 여러 절 · 비교 복사 (${dragStartV}~${dragEndV}절)`
+          : '📑 여러 절 · 비교 복사';
+        addBtn(multiLabel, () => {
+          openCopyRangeModal(targetBook, targetChapter, dragStartV, doc, dragEndV);
         });
 
         const isPinnedNow = isPassagePinned(targetBook, targetChapter, effV);
@@ -16613,7 +16644,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       updateCopyRangePreview();
     }
 
-    function openCopyRangeModal(book, chapter, verse, activeDoc) {
+    function openCopyRangeModal(book, chapter, verse, activeDoc, endVerse = null) {
       const openDocs = (typeof getCurrentOpenCompareDocs === 'function') ? getCurrentOpenCompareDocs() : getValidSources('bdb').slice(0, 2);
       const pool = [];
       const seen = new Set();
@@ -16634,12 +16665,14 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
           for (const vk of cm.keys()) if (vk > maxV) maxV = vk;
         }
       });
-      const vSafe = Math.max(1, Math.min(maxV, Number(verse) || 1));
+      const startSafe = Math.max(1, Math.min(maxV, Number(verse) || 1));
+      const rawEnd = (endVerse != null && Number.isFinite(Number(endVerse))) ? Number(endVerse) : startSafe;
+      const endSafe = Math.max(startSafe, Math.min(maxV, rawEnd));
       _copyRangeState = {
         book: Number(book) || state.book,
         chapter: Number(chapter) || state.chapter,
-        startV: vSafe,
-        endV: vSafe,
+        startV: startSafe,
+        endV: endSafe,
         maxV,
         docIds: [pool[0].id],
         poolDocs: pool
