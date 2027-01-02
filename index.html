@@ -770,8 +770,8 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--text-secondary);
-      padding: 0 5px;
-      min-width: 34px;
+      padding: 0 4px;
+      min-width: 24px;
       text-align: center;
       line-height: 1;
       user-select: none;
@@ -4813,7 +4813,7 @@
 
         <div id="sizeCtrl" class="size-ctrl" data-overflow-priority="8" title="글자 크기 (12pt, 10~21pt)">
           <button type="button" id="btnFontDec" title="글자 작게 (현재 12pt)">가-</button>
-          <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12pt</span>
+          <span id="fontSizeVal" title="현재 글자 크기 (12pt)" aria-live="polite">12</span>
           <button type="button" id="btnFontInc" title="글자 크게 (현재 12pt)">가+</button>
         </div>
         <button type="button" id="btnToggleBold" class="btn btn-soft btn-sm btn-bold-toggle" data-overflow-priority="4" title="본문 굵게 전환" aria-pressed="false">B</button>
@@ -9770,7 +9770,7 @@ Read-Host "엔터 키를 누르면 닫힙니다"`;
       document.documentElement.style.setProperty('--verse-line-height', String(state.settings.lineHeight));
       const _fsVal = $('fontSizeVal');
       if (_fsVal) {
-        _fsVal.textContent = fsPt;
+        _fsVal.textContent = String(pxToFontPt(fs));
         _fsVal.title = `현재 글자 크기 (${fsPt})`;
       }
       const _sizeCtrl = $('sizeCtrl');
